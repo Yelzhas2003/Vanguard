@@ -696,6 +696,11 @@ tr.payflash td{animation:payFl 2.4s ease-out}
 @keyframes jvTx{from{opacity:0;letter-spacing:.12em}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.view.enter .jv,.view.enter .jv .v,.view.enter .jv h3,.view.enter .jv .kh{animation:none}}
 
+/* спокойные разделы: аналитика, лиды, финансы */
+.view.calm.enter>*{animation:calmIn .5s ease both}
+@keyframes calmIn{from{opacity:0}to{opacity:1}}
+.view.calm.enter .kcard{animation:none}
+
 </style>
 </head>
 <body>
@@ -703,7 +708,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:55</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:59</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1178,10 +1183,11 @@ function render(){
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
-  try{fxView(v,entering)}catch(e){}
+  const CALM=['analytics','sales','leads','expenses'].includes(r);v.classList.toggle('calm',CALM);
+  try{fxView(v,entering,CALM)}catch(e){}
   try{fxBoard(v);if(entering){v.querySelectorAll('.kcard,.ev').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,18)));
     const J='.phead,.mebanner,.todaybar,.kpi,.chartbox,.card,.tablewrap,.funnel,.week,.col,.note';let k=0;
-    v.querySelectorAll(J).forEach(el=>{if(el.parentElement.closest(J))return;el.classList.add('jv');el.style.setProperty('--j',Math.min(k++,22))})}}catch(e){}
+    if(!v.classList.contains('calm'))v.querySelectorAll(J).forEach(el=>{if(el.parentElement.closest(J))return;el.classList.add('jv');el.style.setProperty('--j',Math.min(k++,22))})}}catch(e){}
 }
 
 /* ===== ДОСКА ===== */
@@ -1812,7 +1818,7 @@ async function saveClient(){
     if(good(data)&&!good(old))momentWin(X);
     else if(data.status==='bron'&&(!old||old.status!=='bron'))momentBron(X);
     else if(data.status==='decide'&&(!old||old.status!=='decide'))momentDecide(X);
-    else if(data.status==='process'&&data.examDate&&(!old||old.status!=='process'))momentDate(X);
+
   }catch(e){}
 }
 async function syncSlot(oldId,newId_,cid,kind){
@@ -1825,7 +1831,7 @@ async function setClientStatus(id,status){
   if(status==='offered'||status==='retake'||status==='closed'||(status==='decide'&&!S.clients[id].decideReason)||(status==='process'&&!c.examDate)||(status==='bron'&&!(c.level&&c.target&&c.deadline)&&!c.infoLater)){openClient(id,false,status);return}
   const hist=[...(c.history||[]),{at:nowIso(),by:S.uid||'',action:'статус → '+statusById(status).name}].slice(-60);
   const wasClosed=isClosed(c)&&status!=='closed';
-  if(status==='bron')setTimeout(()=>momentBron(c),150);else if(status==='decide')setTimeout(()=>momentDecide(c),150);else if(status==='process'&&c.examDate)setTimeout(()=>momentDate(c),150);
+  if(status==='bron')setTimeout(()=>momentBron(c),150);else if(status==='decide')setTimeout(()=>momentDecide(c),150);
   try{await updDoc(BASE+'/clients/'+id,{status,updatedAt:nowIso(),updatedBy:S.uid||'',history:hist,...(wasClosed?{closed:null,refund:0,refundPct:'',refundMode:'sum',refundComment:''}:{})});if(wasClosed)toast('Итог сделки (доволен / недоволен, возврат) убран')}catch(e){}
 }
 async function archiveClient(id,val){
@@ -2673,10 +2679,10 @@ function vgRegister(){if(vgReg||!window.Chart)return;vgReg=true;
 }
 const WAVE='<svg viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M0 10 Q30 0 60 10 T120 10 T180 10 T240 10 V20 H0Z"/></svg>';
 function parseVal(t){t=String(t||'');const m=t.match(/-?\d[\d\s  ]*(?:[.,]\d+)?/);if(!m)return null;return {n:Number(m[0].replace(/[\s  ]/g,'').replace(',','.')),pre:t.slice(0,m.index),post:t.slice(m.index+m[0].length),dec:/[.,]\d+/.test(m[0])}}
-function fxView(v,enter){
+function fxView(v,enter,calm){
   const tiles=[...v.querySelectorAll('.kpi')];
   const groups={};tiles.forEach(k=>{const el=k.querySelector('.v');const p=el&&parseVal(el.textContent);if(!p)return;const u=/₸/.test(p.post)?'m':/%/.test(p.post)?'p':'c';(groups[u]=groups[u]||[]).push([k,p])});
-  Object.entries(groups).forEach(([u,arr])=>{const mx=Math.max(1,...arr.map(x=>Math.abs(x[1].n)));
+  if(!calm)Object.entries(groups).forEach(([u,arr])=>{const mx=Math.max(1,...arr.map(x=>Math.abs(x[1].n)));
     arr.forEach(([k,p],i)=>{if(k.querySelector('.liq'))return;const lv=u==='p'?Math.max(6,Math.min(80,p.n*.8)):p.n?14+60*Math.abs(p.n)/mx:6;
       const d=document.createElement('div');d.className='liq'+(enter?' rise':'');d.style.setProperty('--lv',lv.toFixed(1)+'%');d.style.setProperty('--wd',(5+(i%4)*1.3)+'s');d.style.setProperty('--dl',(i*70)+'ms');
       d.innerHTML='<div class="tank"><div class="w w2">'+WAVE+WAVE+'</div><div class="w w1">'+WAVE+WAVE+'</div><div class="body"></div></div>';k.prepend(d)})});
