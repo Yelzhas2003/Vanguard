@@ -1,0 +1,17 @@
+{
+  "name": "Vanguard CRM",
+  "short_name": "Vanguard",
+  "description": "CRM Vanguard — подготовка к экзаменам",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0C0805",
+  "theme_color": "#0C0805",
+  "lang": "ru",
+  "icons": [
+    {"src": "assets/app-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/app-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/app-1024.png", "sizes": "1024x1024", "type": "image/png"}
+  ]
+}
