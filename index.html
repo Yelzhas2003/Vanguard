@@ -555,6 +555,23 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
 @keyframes vIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view.enter>*{animation:none}}
 
+/* жидкость в плитках */
+.kpi{position:relative}
+.kpi>.kh,.kpi>.kv{position:relative;z-index:1}
+.liq{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;--lc:59,130,246}
+:root[data-theme="dark"] .liq{--lc:249,115,22}
+.liq .tank{position:absolute;left:0;right:0;bottom:0;height:var(--lv)}
+.liq.rise .tank{animation:liqRise 1.6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--dl)}
+@keyframes liqRise{from{height:0}}
+.liq .body{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--lc),.16),rgba(var(--lc),.05))}
+.liq .w{position:absolute;left:0;bottom:100%;width:200%;height:12px;display:flex;animation:liqWave var(--wd) linear infinite;margin-bottom:-1px}
+.liq .w svg{width:50%;height:100%;flex:none}
+.liq .w1 svg path{fill:rgba(var(--lc),.16)}
+.liq .w2{animation-duration:calc(var(--wd)*1.6);animation-direction:reverse;height:15px;opacity:.6}
+.liq .w2 svg path{fill:rgba(var(--lc),.10)}
+@keyframes liqWave{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.liq .w{animation:none}.liq.rise .tank{animation:none}}
+
 </style>
 </head>
 <body>
@@ -562,7 +579,7 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:07</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:14</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1012,6 +1029,7 @@ function render(){
   if(!S.canWrite)html='<div class="note">Режим просмотра: у вашего доступа нет прав на изменение данных.</div>'+html;
   if(ownerSetupMode()&&(r==='staff'||r==='settings'))html='<div class="note"><b>Первая настройка.</b> Пока ни один тренер не привязан, любой вошедший видит всё. Добавьте себя в «Игроки» с галочкой «Тренер» и своим логином <b>'+esc(emailToLogin(S.email))+'</b> — после этого остальные будут видеть только своё.</div>'+html;
   html=pageHead(r)+html;
+  const entering=S._lastR!==r;if(entering)S.animUntil=Date.now()+1600;
   if(S._lastR!==r){S._lastR=r;v.classList.add('enter');clearTimeout(S._enterT);S._enterT=setTimeout(()=>v.classList.remove('enter'),450)}
   v.innerHTML=html;
   const nb=$('.board',v);if(nb)nb.scrollLeft=bl;
@@ -1026,6 +1044,7 @@ function render(){
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
+  try{fxView(v,entering)}catch(e){}
 }
 
 /* ===== ДОСКА ===== */
@@ -2087,7 +2106,9 @@ function chartOpts(horizontal,single){
   const moneyTick=v=>Math.abs(v)>=1e6?(v/1e6).toLocaleString('ru-RU')+' млн':Math.abs(v)>=1e3?(v/1e3).toLocaleString('ru-RU')+' тыс':v;
   const valAx={grid:{color:line},border:{display:false},ticks:{color:mut,callback:moneyTick}};
   const catAx={grid:{display:false},border:{display:false},ticks:{color:tx}};
+  vgRegister();const go=Date.now()<(S.animUntil||0);
   return {responsive:true,maintainAspectRatio:false,indexAxis:horizontal?'y':'x',interaction:{mode:'index',intersect:false},
+    animation:go?{duration:1300,easing:'easeOutQuart',delay:c=>c.type==='data'&&c.mode==='default'?c.dataIndex*90+c.datasetIndex*160:0}:false,
     plugins:{legend:{display:!single,position:'top',align:'start',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,color:tx}},
       tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+(c.dataset.isCount?nfmt(c.raw):money(c.raw))}}},
     scales:horizontal?{x:valAx,y:catAx}:{x:catAx,y:valAx}};
@@ -2104,8 +2125,8 @@ function drawAnalytics(){
     const ts=buckets.map(b=>fin(a.city,b.rng));
     const el=id=>document.getElementById(id);
     if(el('ch-time'))S.charts.push(new Chart(el('ch-time'),{type:'line',data:{labels:buckets.map(b=>b.label),datasets:[
-      {label:'Выручка за период',data:ts.map(s=>s.revenue),borderColor:cA,backgroundColor:cA,borderWidth:2,pointRadius:4,tension:.25},
-      {label:'Чистые Vanguard',data:ts.map(s=>s.net),borderColor:cB,backgroundColor:cB,borderWidth:2,pointRadius:4,tension:.25}]},options:chartOpts()}));
+      {label:'Выручка за период',data:ts.map(s=>s.revenue),borderColor:cA,backgroundColor:areaFill(cA),fill:true,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,pointBackgroundColor:cA,tension:.38,vgGlow:true},
+      {label:'Чистые Vanguard',data:ts.map(s=>s.net),borderColor:cB,backgroundColor:areaFill(cB),fill:true,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,pointBackgroundColor:cB,tension:.38,vgGlow:true}]},options:{...chartOpts(),...lineAnim(buckets.length)}}));
     const cityStats=CITIES.map(c=>fin(c.id,rng));
     if(el('ch-city'))S.charts.push(new Chart(el('ch-city'),{type:'bar',data:{labels:CITIES.map(c=>c.name),datasets:[
       {label:'Выручка за период',data:cityStats.map(s=>s.revenue),backgroundColor:cA,borderRadius:4,maxBarThickness:36},
@@ -2483,6 +2504,40 @@ function showMyWork(){
   (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);num.textContent=Math.round(n*e);
     circ.forEach(c=>c.setAttribute('stroke-dasharray',(Math.max(0,+c.dataset.len)*e)+' '+C));
     if(k<1)requestAnimationFrame(f);else setTimeout(()=>ov.querySelector('.fxw-ph').classList.add('in'),100)})(t0);
+}
+
+/* ===== Анимированная аналитика ===== */
+function areaFill(col){return c=>{const ch=c.chart,a=ch.chartArea;if(!a)return 'transparent';const g=ch.ctx.createLinearGradient(0,a.top,0,a.bottom);
+  const rgb=hexRgb(col);g.addColorStop(0,`rgba(${rgb},.38)`);g.addColorStop(.6,`rgba(${rgb},.10)`);g.addColorStop(1,`rgba(${rgb},0)`);return g}}
+function hexRgb(h){h=String(h||'').trim();if(h.startsWith('rgb'))return h.replace(/rgba?\(|\)/g,'').split(',').slice(0,3).join(',');h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return [(n>>16)&255,(n>>8)&255,n&255].join(',')}
+function lineAnim(n){if(Date.now()>=(S.animUntil||0))return {animation:false};const D=1500/Math.max(1,n);
+  const prevY=c=>c.index===0?c.chart.scales.y.getPixelForValue(0):c.chart.getDatasetMeta(c.datasetIndex).data[c.index-1].getProps(['y'],true).y;
+  return {animation:{x:{type:'number',easing:'linear',duration:D,from:NaN,delay(c){if(c.type!=='data'||c.xStarted)return 0;c.xStarted=true;return c.index*D+c.datasetIndex*120}},
+    y:{type:'number',easing:'linear',duration:D,from:prevY,delay(c){if(c.type!=='data'||c.yStarted)return 0;c.yStarted=true;return c.index*D+c.datasetIndex*120}}}}}
+let vgReg=false;
+function vgRegister(){if(vgReg||!window.Chart)return;vgReg=true;
+  Chart.register({id:'vgGlow',beforeDatasetDraw(ch,args){const ds=ch.data.datasets[args.index];if(!ds.vgGlow)return;const x=ch.ctx;x.save();x.shadowColor=ds.borderColor;x.shadowBlur=14},
+    afterDatasetDraw(ch,args){const ds=ch.data.datasets[args.index];if(!ds.vgGlow)return;ch.ctx.restore()}});
+  Chart.register({id:'vgBars',beforeDatasetDraw(ch,args){if(ch.config.type!=='bar'||document.documentElement.dataset.theme!=='dark')return;const x=ch.ctx;x.save();x.shadowColor='rgba(249,115,22,.45)';x.shadowBlur=12},
+    afterDatasetDraw(ch){if(ch.config.type!=='bar'||document.documentElement.dataset.theme!=='dark')return;ch.ctx.restore()}});
+}
+const WAVE='<svg viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M0 10 Q30 0 60 10 T120 10 T180 10 T240 10 V20 H0Z"/></svg>';
+function parseVal(t){t=String(t||'');const m=t.match(/-?\d[\d\s  ]*(?:[.,]\d+)?/);if(!m)return null;return {n:Number(m[0].replace(/[\s  ]/g,'').replace(',','.')),pre:t.slice(0,m.index),post:t.slice(m.index+m[0].length),dec:/[.,]\d+/.test(m[0])}}
+function fxView(v,enter){
+  const tiles=[...v.querySelectorAll('.kpi')];
+  const groups={};tiles.forEach(k=>{const el=k.querySelector('.v');const p=el&&parseVal(el.textContent);if(!p)return;const u=/₸/.test(p.post)?'m':/%/.test(p.post)?'p':'c';(groups[u]=groups[u]||[]).push([k,p])});
+  Object.entries(groups).forEach(([u,arr])=>{const mx=Math.max(1,...arr.map(x=>Math.abs(x[1].n)));
+    arr.forEach(([k,p],i)=>{if(k.querySelector('.liq'))return;const lv=u==='p'?Math.max(6,Math.min(80,p.n*.8)):p.n?14+60*Math.abs(p.n)/mx:6;
+      const d=document.createElement('div');d.className='liq'+(enter?' rise':'');d.style.setProperty('--lv',lv.toFixed(1)+'%');d.style.setProperty('--wd',(5+(i%4)*1.3)+'s');d.style.setProperty('--dl',(i*70)+'ms');
+      d.innerHTML='<div class="tank"><div class="w w2">'+WAVE+WAVE+'</div><div class="w w1">'+WAVE+WAVE+'</div><div class="body"></div></div>';k.prepend(d)})});
+  if(!enter||noMotion())return;
+  const nums=[...v.querySelectorAll('.kpi .v,.tb-big,.tb-v,.mb-big')];
+  const t0=performance.now(),D=1200;
+  const items=nums.map(el=>{const p=parseVal(el.textContent);return p&&p.n?{el,p}:null}).filter(Boolean);
+  items.forEach(x=>x.el.textContent=x.p.pre+'0'+x.p.post);
+  (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);
+    items.forEach(({el,p})=>{if(!document.body.contains(el))return;const val=p.n*e;el.textContent=p.pre+(p.dec?val.toLocaleString('ru-RU',{maximumFractionDigits:1}):nfmt(Math.round(val)))+p.post});
+    if(k<1)requestAnimationFrame(f)})(t0);
 }
 
 /* ===== Конфетти при «Доволен» ===== */
