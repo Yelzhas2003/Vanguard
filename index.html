@@ -656,7 +656,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:23</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:31</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -725,7 +725,7 @@ function calcClient(c){
   if(!ie&&c.techId) add(c.techId,'tech',r.tech);
   if(c.soldBy && c.soldBy!=='self') add(c.soldBy,'sales',r.sales);
   (r.extras||[]).forEach(x=>{if(x&&x.empId) add(x.empId,'extra',x.pct,x.ruleId)});
-  if(split){const A=rtAmounts(c.retake,fee);[[c.teacherId,'teacher',A.t],[c.techId,'tech',A.h]].forEach(([id,role,a])=>{a=isNoPay(id)?0:a;if(id&&a)shares.push({empId:id,role,pct:fee?Math.round(a/fee*1000)/10:0,amount:a,ruleId:null,retake:true})})}
+  if(split){const A=rtAmounts(c.retake,fee);[[c.retake.teacherId||c.teacherId,'teacher',A.t],[c.retake.techId||c.techId,'tech',A.h]].forEach(([id,role,a])=>{a=isNoPay(id)?0:a;if(id&&a)shares.push({empId:id,role,pct:fee?Math.round(a/fee*1000)/10:0,amount:a,ruleId:null,retake:true})})}
   const sharesTotal=shares.reduce((s,x)=>s+x.amount,0);
   const rexp=c.retake&&c.retake.kind==='expense'?Math.round(num(c.retake.fee)):0;
   const expense=0;
@@ -1303,9 +1303,10 @@ function busyOf(pid,date,excl){
     (x.type==='session'&&sessLive(x)&&x.clientId!==excl)||(x.type==='slot'&&slotOwner(x)&&slotOwner(x)!==excl)||(x.type!=='slot'&&x.type!=='session')))
     .map(x=>[toMin(x.start),toMin(x.start)+num(x.dur||60)]);
   const L=cfg().sessionMin;const live=id=>id&&S.sched[id]&&(sessLive(S.sched[id])||(S.sched[id].type==='slot'&&!S.sched[id].deleted&&slotOwner(S.sched[id])));
-  Object.values(S.clients||{}).forEach(c=>{if(c.deleted||c.archived||c.id===excl||(c.teacherId!==pid&&c.techId!==pid))return;
-    if(!isClosed(c)&&c.examDate===date&&c.examTime&&!live(c.sessionId)&&!live(c.slotId))out.push([toMin(c.examTime),toMin(c.examTime)+L]);
-    const r=c.retake;if(r&&r.date===date&&r.time&&!live(r.sessionId)&&!live(r.slotId))out.push([toMin(r.time),toMin(r.time)+L])});
+  Object.values(S.clients||{}).forEach(c=>{if(c.deleted||c.archived||c.id===excl)return;
+    const r0=c.retake;const inMain=c.teacherId===pid||c.techId===pid,inRt=r0&&((r0.teacherId||c.teacherId)===pid||(r0.techId||c.techId)===pid);if(!inMain&&!inRt)return;
+    if(inMain&&!isClosed(c)&&c.examDate===date&&c.examTime&&!live(c.sessionId)&&!live(c.slotId))out.push([toMin(c.examTime),toMin(c.examTime)+L]);
+    const r=c.retake;if(inRt&&r&&r.date===date&&r.time&&!live(r.sessionId)&&!live(r.slotId))out.push([toMin(r.time),toMin(r.time)+L])});
   return out;
 }
 function freeIntervals(pid,date,ws,we){const L=cfg().sessionMin;let iv=[[ws,we]];
@@ -1371,7 +1372,7 @@ function applyPick(key,i){
   if(key==='main'){F.sess={...o};F.examDate=o.date;F.examTime=o.start;
     if(F.techId!==o.techId){F.techId=o.techId;applyRates(['tech'])}
     if(F.teacherId!==o.teacherId){F.teacherId=o.teacherId;applyRates(['teacher'])}}
-  else{F.retake.sess={...o};F.retake.date=o.date;F.retake.time=o.start}
+  else{F.retake.sess={...o};F.retake.date=o.date;F.retake.time=o.start;F.retake.teacherId=o.teacherId||F.retake.teacherId||'';F.retake.techId=o.techId||F.retake.techId||''}
 }
 function approveOffer(i){
   const o=F.offers&&F.offers[i];if(!o)return;
@@ -1501,6 +1502,8 @@ function drawClientForm(){
             ${fld('t','Учителю')}${fld('h','Тех специалисту')}${fld('v','<b>Vanguard (чистыми)</b>')}</div>
             <div class="tiny" id="rt-sum" style="margin-top:4px"></div></div>`})()}`:''}
       ${rt&&rt.kind==='expense'?`<div class="field"><label class="lbl">Стоимость экзамена за наш счёт, ₸ <span class="muted">(уйдёт в расходы по клиенту)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmt(num(rt.fee))}" style="max-width:240px"></div>`:''}
+      <div class="grid2"><div class="field"><label class="lbl">Учитель на пересдаче</label><select class="select" id="rt-teacherId"><option value="">${c.teacherId?"Тот же — "+esc(empName(c.teacherId)):"— не выбран —"}</option>${teacherList(c.city,rt&&rt.teacherId).filter(e=>e.id!==c.teacherId).map(e=>`<option value="${e.id}" ${rt&&rt.teacherId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>
+        <div class="field"><label class="lbl">Тех специалист на пересдаче</label><select class="select" id="rt-techId"><option value="">${c.techId?"Тот же — "+esc(empName(c.techId)):"— не выбран —"}</option>${techList(c.city,rt&&rt.techId).filter(e=>e.id!==c.techId).map(e=>`<option value="${e.id}" ${rt&&rt.techId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div></div>
       <div class="field"><label class="lbl">Дата пересдачи</label>${dateBlock('retake')}</div>
       <div class="field" style="margin-bottom:0"><label class="lbl">Комментарий к пересдаче</label><textarea class="input" id="rt-comment" rows="2">${esc(rt?rt.comment:'')}</textarea></div>
     </div>`:''}
@@ -1629,6 +1632,7 @@ function bindClientForm(box){
   const md=$('#main-date',box);if(md)md.onchange=()=>{F.examDate=md.value};const mt=$('#main-time',box);if(mt)mt.onchange=()=>{F.examTime=mt.value};
   const rd=$('#retake-date',box);if(rd)rd.onchange=()=>{F.retake.date=rd.value};const rtm=$('#retake-time',box);if(rtm)rtm.onchange=()=>{F.retake.time=rtm.value};
   const rc=$('#rt-comment',box);if(rc)rc.oninput=()=>{F.retake.comment=rc.value};
+  ['teacherId','techId'].forEach(k=>{const el=$('#rt-'+k,box);if(el)el.onchange=()=>{F.retake[k]=el.value;if(F.retake.sess&&F.retake.sess[k]!==el.value){F.retake.sess=null;F.retake.slotId='';if(F.retake.dateMode==='slot'){F.retake.dateMode='manual'}toast('Время связки сброшено — выберите время для нового состава')}drawClientForm()}});
   [['cl-date','date'],['cl-score','score'],['cl-result','result'],['cl-attempts','attempts'],['cl-comment','comment']].forEach(([id,k])=>{const el=$('#'+id,box);if(el)el.oninput=()=>{F.closed[k]=el.value}});
   $$('[data-reason]',box).forEach(el=>el.onchange=()=>{const r=new Set(F.closed.reasons||[]);el.checked?r.add(el.dataset.reason):r.delete(el.dataset.reason);F.closed.reasons=[...r]});
   const moneyIn=(id,get,set)=>{const el=$('#'+id,box);if(!el)return;
@@ -1698,7 +1702,7 @@ async function saveClient(){
   if(c.retake&&c.retake.dateMode==='slot'&&!chk(c.retake.sess,old&&old.retake&&old.retake.sessionId)){toast('Время пересдачи у связки уже занято — выберите другое');F.retake.sess=null;drawClientForm();return}
   if(c.sess&&c.retake&&c.retake.sess&&sameOpt(c.sess,c.retake.sess)){toast('Для пересдачи выберите другое время');return}
   const mainSess=c.dateMode==='slot'?c.sess:null;const rtSess=c.retake&&c.retake.dateMode==='slot'?c.retake.sess:null;
-  const rt=c.retake?{kind:c.retake.kind||'free',fee:(c.retake.kind==='paid'||c.retake.kind==='expense')?Math.round(num(c.retake.fee)):0,...(c.retake.kind==='paid'&&('tPct' in c.retake)?{tPct:num(c.retake.tPct),hPct:num(c.retake.hPct),vPct:num(c.retake.vPct),...Object.fromEntries(['t','h','v'].flatMap(k=>[[k+'Mode',rtMode(c.retake,k)],[k+'Sum',Math.round(num(c.retake[k+'Sum']))]]))}:{}),comment:String(c.retake.comment||'').trim(),
+  const rt=c.retake?{kind:c.retake.kind||'free',fee:(c.retake.kind==='paid'||c.retake.kind==='expense')?Math.round(num(c.retake.fee)):0,...(c.retake.kind==='paid'&&('tPct' in c.retake)?{tPct:num(c.retake.tPct),hPct:num(c.retake.hPct),vPct:num(c.retake.vPct),...Object.fromEntries(['t','h','v'].flatMap(k=>[[k+'Mode',rtMode(c.retake,k)],[k+'Sum',Math.round(num(c.retake[k+'Sum']))]]))}:{}),comment:String(c.retake.comment||'').trim(),teacherId:(rtSess&&rtSess.teacherId)||c.retake.teacherId||'',techId:(rtSess&&rtSess.techId)||c.retake.techId||'',
     dateMode:rtSess||c.retake.slotId?'slot':(c.retake.date?'manual':'tbd'),slotId:rtSess?'':(c.retake.slotId||''),sessionId:'',date:c.retake.date||'',time:c.retake.time||''}:null;
   const data={name:c.name.trim(),address:String(c.address||'').trim(),exam:c.exam,examOther:c.exam==='Другое'?String(c.examOther||'').trim():'',city:c.city,
     dateMode:c.dateMode,slotId:c.dateMode==='slot'&&!mainSess?(c.slotId||''):'',sessionId:'',examDate:c.dateMode==='tbd'?'':(c.examDate||''),examTime:c.dateMode==='tbd'?'':(c.examTime||''),payDate:c.payDate||'',
@@ -3019,7 +3023,7 @@ function viewMe(){
       <div class="mb-mid">${nextEv?`<div class="mb-lbl">${icon('cal')} Ближайшее</div><div class="mb-ev">${esc(nextEv.type||'Запись')}${nextEv.title?' · '+esc(nextEv.title):''}</div>
           <div class="mb-evs">${WD[(new Date(nextEv.date+'T00:00:00').getDay()+6)%7]}, ${dshow(nextEv.date)}${nextEv.start?' · '+nextEv.start:''}${nextEv.city&&CITY_NAME[nextEv.city]?' · '+CITY_NAME[nextEv.city]:''}</div>${nextEv.arrive?`<div class="mb-arr">⏰ Экзамен в ${nextEv.start} — будьте на месте в <b>${nextEv.arrive}</b></div>`:''}<div class="mb-cd">${cdown(nextEv)}</div>`
           :`<div class="mb-lbl">${icon('cal')} Ближайшее</div><div class="mb-ev">Записей пока нет</div><div class="mb-evs">Добавьте свободное время — вас предложат в связку</div>`}</div>
-      <div class="mb-right"><div class="mb-lbl">${icon('wallet')} К выплате</div><div class="mb-flrow"><div class="mb-big">${money(due)}</div>${flaskHtml(me.id,due,potential)}</div>
+      <div class="mb-right"><div class="mb-lbl">${icon('wallet')} К выплате</div><div class="mb-big">${money(due)}</div>
         <div class="mb-evs">${pastDue>0?'ждёт выплаты '+money(pastDue)+' · ':''}за текущий период ${money(curDue)} — выплата ${dshow(curEnd).slice(0,5)}</div>
         <div class="mb-btns"><button class="btn sm" data-act="myWork">Сколько клиентов в работе?</button><button class="btn sm" data-act="myFree">+ Слот</button><button class="btn sm" data-act="goSched">Мои записи</button><a class="btn sm" href="#payouts">Мои выплаты</a></div></div>
     </div>
@@ -3092,7 +3096,7 @@ function buildItems(from,to,pf){
   liveClients().filter(c=>!c.archived&&pf.cl(c)).forEach(c=>{
     if(!live(c.sessionId)&&!live(c.slotId)&&c.examDate&&c.examDate>=from&&c.examDate<=to)items.push({kind:'exam',id:c.id,date:c.examDate,start:c.examTime||'',arrive:c.examTime?fromMin(toMin(c.examTime)-ARRIVE_MIN):'',end:'',color:EXAM_COLOR,type:'Экзамен '+(c.exam==='Другое'&&c.examOther?c.examOther:c.exam||''),title:c.name,who:[empName(c.techId),empName(c.teacherId)].filter(x=>x!=='—').join(' + '),city:c.city,conf:false});
     const r=c.retake;
-    if(r&&!live(r.sessionId)&&!live(r.slotId)&&r.date&&r.date>=from&&r.date<=to)items.push({kind:'exam',id:c.id,date:r.date,start:r.time||'',arrive:r.time?fromMin(toMin(r.time)-ARRIVE_MIN):'',end:'',color:RETAKE_COLOR,type:'Пересдача',title:c.name,who:[empName(c.techId),empName(c.teacherId)].filter(x=>x!=='—').join(' + '),city:c.city,conf:false});
+    if(r&&!live(r.sessionId)&&!live(r.slotId)&&r.date&&r.date>=from&&r.date<=to)items.push({kind:'exam',id:c.id,date:r.date,start:r.time||'',arrive:r.time?fromMin(toMin(r.time)-ARRIVE_MIN):'',end:'',color:RETAKE_COLOR,type:'Пересдача',title:c.name,who:[empName(r.techId||c.techId),empName(r.teacherId||c.teacherId)].filter(x=>x!=='—').join(' + '),city:c.city,conf:false});
   });
   return items.sort((a,b)=>(a.date+(a.start||'99')).localeCompare(b.date+(b.start||'99')));
 }
@@ -3106,10 +3110,10 @@ function schItems(from,to){
   const me=myEmp();const f=S.sch;const mine=schMine()&&me;
   return buildItems(from,to,{free:f.slots!==false,
     ev:x=>(!f.city||(x.type==='slot'&&!slotOwner(x)?(hasRole(emp(x.playerId),f.city,'teacher')||hasRole(emp(x.playerId),f.city,'tech')):x.city===f.city))&&(!f.player||partIds(x).includes(f.player))&&(!mine||partIds(x).includes(me.id)),
-    cl:c=>(!f.city||c.city===f.city)&&(!f.player||c.teacherId===f.player||c.techId===f.player||c.ieltsOrgId===f.player)&&(!mine||c.teacherId===me.id||c.techId===me.id||c.ieltsOrgId===me.id)});
+    cl:c=>{const rt=c.retake||{};const has=id=>c.teacherId===id||c.techId===id||c.ieltsOrgId===id||rt.teacherId===id||rt.techId===id;return (!f.city||c.city===f.city)&&(!f.player||has(f.player))&&(!mine||has(me.id))}});
 }
 function schItemsFor(empId,from,to){
-  return buildItems(from,to,{free:false,ev:x=>partIds(x).includes(empId),cl:c=>c.teacherId===empId||c.techId===empId||c.ieltsOrgId===empId}).map(it=>({...it,who:it.kind==='session'?it.who:''}));
+  return buildItems(from,to,{free:false,ev:x=>partIds(x).includes(empId),cl:c=>c.teacherId===empId||c.techId===empId||c.ieltsOrgId===empId||(c.retake&&(c.retake.teacherId===empId||c.retake.techId===empId))}).map(it=>({...it,who:it.kind==='session'?it.who:''}));
 }
 /* добавление свободного времени пачкой */
 function openSlots(date,pid){
