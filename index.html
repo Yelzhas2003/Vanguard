@@ -726,14 +726,6 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 @media (display-mode:standalone) and (max-width:860px){
   :root[data-theme="dark"] .top{margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-top:0!important;top:0!important}
 }
-.insthint{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:13000;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;
-  background:var(--card);border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ihIn .5s cubic-bezier(.2,1.2,.4,1) both}
-:root[data-theme="dark"] .insthint{background:rgba(var(--t20_13_9),.95)}
-.insthint img{width:44px;height:44px;border-radius:11px;flex:none}
-.insthint .ih-t{font-size:14px;font-weight:700}.insthint .ih-s{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
-.insthint .ih-s svg{width:15px;height:15px;vertical-align:-3px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.insthint button{margin-left:auto;flex:none;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:4px}
-@keyframes ihIn{from{transform:translateY(120%);opacity:0}}
 
 </style>
 </head>
@@ -742,7 +734,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:06</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:07</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2800,14 +2792,8 @@ function accPal(){return [cssv('--acc')||'#F97316',cssv('--acc2')||'#FB923C',css
 /* ===== Приложение на iPhone (экран «Домой») ===== */
 (function(){
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   if(standalone)document.documentElement.classList.add('app');
-  if(!ios||standalone)return;
-  try{const t=+localStorage.getItem('vg-insthint')||0;if(Date.now()-t<7*864e5)return}catch(e){}
-  setTimeout(()=>{if(document.querySelector('.insthint'))return;const d=document.createElement('div');d.className='insthint';
-    d.innerHTML='<img src="assets/apple-touch-icon.png" alt=""><div><div class="ih-t">Установите приложение Vanguard</div><div class="ih-s">Нажмите <svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> «Поделиться» внизу, затем «На экран Домой»</div></div><button aria-label="Закрыть">×</button>';
-    document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('vg-insthint',String(Date.now()))}catch(e){}}},4500);
 })();
 
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
