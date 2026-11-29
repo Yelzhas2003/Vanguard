@@ -572,6 +572,83 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
 @keyframes liqWave{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.liq .w{animation:none}.liq.rise .tank{animation:none}}
 
+/* ---- переходы: по очереди ---- */
+.view.enter .kpi,.view.enter .kcard,.view.enter .chartbox,.view.enter .ev{animation:vIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes vIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+/* ---- скелетоны ---- */
+.skel{display:grid;gap:14px}.sk-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.sk{border-radius:14px;background:linear-gradient(90deg,var(--soft) 25%,color-mix(in srgb,var(--soft) 40%,var(--line2)) 50%,var(--soft) 75%);background-size:300% 100%;animation:skSh 1.4s ease-in-out infinite;border:1px solid var(--line)}
+.sk-h{height:44px;width:320px;max-width:70%}.sk-k{height:96px}.sk-b{height:320px}
+@keyframes skSh{from{background-position:100% 0}to{background-position:0 0}}
+/* ---- гонка топа ---- */
+.race{display:flex;flex-direction:column;gap:10px;padding:10px 0 2px}
+.rc{display:flex;align-items:center;gap:10px}
+.rc-rank{width:26px;text-align:center;font-weight:800;color:var(--muted);font-size:15px;flex:none}
+.rc.p1 .rc-rank,.rc.p2 .rc-rank,.rc.p3 .rc-rank{font-size:20px}
+.rc-main{flex:1;min-width:0}
+.rc-top{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:5px}.rc-top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-v{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-track{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.rc-fill{height:100%;width:var(--w);border-radius:999px;position:relative;overflow:hidden;background:linear-gradient(90deg,#FB923C,#F97316)}
+.rc.p1 .rc-fill{background:linear-gradient(90deg,#FDE68A,#F59E0B);box-shadow:0 0 14px rgba(245,158,11,.6)}
+.rc.p2 .rc-fill{background:linear-gradient(90deg,#E5E7EB,#9CA3AF)}
+.rc.p3 .rc-fill{background:linear-gradient(90deg,#FDBA74,#B45309)}
+.rc-fill.go{animation:rcGo 1.5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*120ms + .2s)}
+@keyframes rcGo{from{width:0}}
+.rc-fill i{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:rcSh 2.4s linear infinite}
+@keyframes rcSh{from{background-position:150% 0}to{background-position:-50% 0}}
+.rc.p1 .ava{box-shadow:0 0 0 2px #F59E0B,0 0 12px rgba(245,158,11,.7)}
+/* ---- колба ---- */
+.mb-flrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flask{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.fl-glass{position:relative;width:44px;height:58px;border-radius:12px 12px 20px 20px;border:2px solid rgba(255,255,255,.55);overflow:hidden;background:rgba(255,255,255,.06);box-shadow:inset 0 0 12px rgba(255,255,255,.12)}
+.fl-liq{position:absolute;left:0;right:0;bottom:0;height:var(--lv);background:linear-gradient(180deg,#FBBF24,#F97316);animation:liqRise 1.8s cubic-bezier(.2,.8,.2,1) both}
+.fl-w{position:absolute;bottom:100%;left:0;width:200%;height:8px;display:flex;margin-bottom:-1px;animation:liqWave 2.6s linear infinite}
+.fl-w svg{width:50%;height:100%;flex:none}.fl-w path{fill:#FBBF24}
+.fl-shine{position:absolute;left:6px;top:6px;width:6px;height:60%;border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent)}
+.fl-drop{position:absolute;left:50%;top:-14px;width:9px;height:12px;margin-left:-4.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#FBBF24;opacity:0}
+.flask.drop .fl-drop{animation:flDrop 1.1s .5s ease-in both}
+@keyframes flDrop{0%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(calc(58px - var(--lv) * .58 + 8px))}100%{opacity:0;transform:translateY(calc(58px - var(--lv) * .58 + 12px)) scale(1.6,.4)}}
+.fl-pct{font-size:11px;font-weight:700;opacity:.8}
+/* ---- расписание: «сейчас» ---- */
+.nowline{position:relative;height:0;border-top:2px solid #F97316;margin:9px 0 9px;box-shadow:0 0 8px #F97316}
+.nowline:before{content:"";position:absolute;left:-4px;top:-6px;width:10px;height:10px;border-radius:50%;background:#F97316;box-shadow:0 0 10px #F97316;animation:livePulse 1.6s infinite}
+.nowline span{position:absolute;right:0;top:-9px;font-size:10.5px;font-weight:700;color:#fff;background:#F97316;border-radius:6px;padding:0 6px;line-height:16px}
+.ev.evnext{animation:evPulse 2.2s ease-in-out infinite}
+@keyframes evPulse{50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--ec) 60%,transparent),0 0 18px color-mix(in srgb,var(--ec) 50%,transparent)}}
+@keyframes livePulse{50%{opacity:.35}}
+/* ---- доска: перелёт и счётчики ---- */
+.kcard.landed{animation:kLand .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes kLand{0%{transform:translateY(-18px) scale(.92);opacity:.2;box-shadow:0 0 0 2px var(--sc),0 0 26px var(--sc)}60%{box-shadow:0 0 0 2px var(--sc),0 0 20px var(--sc)}100%{transform:none;opacity:1}}
+.cnt.bump{display:inline-block;animation:cBump .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cBump{40%{transform:scale(1.5);color:#F97316}}
+/* ---- выплаты ---- */
+tr.payflash td{animation:payFl 2.4s ease-out}
+@keyframes payFl{0%,30%{background:rgba(34,197,94,.28)}100%{background:transparent}}
+.paychk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#22C55E;color:#fff;font-size:12px;font-weight:800;margin-right:6px;animation:chkPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chkPop{from{transform:scale(0)}}
+.paidfx .pd-coin{width:64px;height:64px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#7C2D12;background:radial-gradient(circle at 35% 30%,#FDE68A,#F59E0B 60%,#B45309);box-shadow:0 0 24px rgba(245,158,11,.6);animation:coinSpin 1.4s ease-out}
+@keyframes coinSpin{from{transform:rotateY(720deg) scale(.4)}}
+.paidfx .pd-sum{font-size:40px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em;color:#22C55E}
+.paidfx .pd-pot{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+/* ---- воронка лидов ---- */
+.funnel{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.fn-st{display:flex;align-items:center;gap:12px}
+.fn-bar{flex:none;width:min(55%,520px);height:22px;display:flex;justify-content:center}
+.fn-flow{width:var(--w);height:100%;border-radius:8px;background:repeating-linear-gradient(110deg,var(--fc) 0 14px,color-mix(in srgb,var(--fc) 70%,#fff) 14px 22px);background-size:200% 100%;animation:fnFlow 1.6s linear infinite,fnIn 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:0s,calc(var(--i)*.25s);box-shadow:0 0 14px color-mix(in srgb,var(--fc) 45%,transparent)}
+@keyframes fnFlow{to{background-position:-44px 0}}
+@keyframes fnIn{from{width:0}}
+.fn-tx{font-size:13.5px}.fn-lost{font-size:12.5px;color:var(--muted);margin-top:2px}
+/* ---- splash ---- */
+#splash{position:fixed;inset:0;z-index:20000;background:radial-gradient(ellipse at center,#1a0f07,#050302 75%);display:grid;place-items:center;cursor:pointer;transition:opacity .6s}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#splash .sp-hi{position:absolute;top:calc(50% + 120px);left:0;right:0;text-align:center;color:#FFF4EC;font-size:22px;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
+#splash .sp-hi b{color:#FB923C}
+#splash .sp-sub{position:absolute;top:calc(50% + 158px);left:0;right:0;text-align:center;color:#B39A88;letter-spacing:.4em;font-size:12px;opacity:0;transition:opacity .8s .2s}
+#splash.hi .sp-hi{opacity:1;transform:none}#splash.hi .sp-sub{opacity:1}
+#splash.out{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.rc-fill.go,.fl-liq,.fn-flow,.ev.evnext,.kcard.landed{animation:none}}
+
 </style>
 </head>
 <body>
@@ -579,7 +656,7 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:14</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 06:23</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -590,7 +667,7 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
       <button class="iconbtn hide" id="logout" aria-label="Выйти" title="Выйти" onclick="SB&&SB.auth.signOut()"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></button>
       <button class="iconbtn" id="theme" aria-label="Тема" title="Светлая / тёмная тема"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </header>
-    <div class="view" id="view"><div class="loading">Загрузка данных…</div></div>
+    <div class="view" id="view"><div class="skel"><div class="sk sk-h"></div><div class="sk-row"><div class="sk sk-k"></div><div class="sk sk-k"></div><div class="sk sk-k"></div><div class="sk sk-k"></div></div><div class="sk sk-b"></div></div></div>
   </div>
 </div>
 <div id="modals"></div>
@@ -1009,7 +1086,7 @@ function render(){
   const a=document.activeElement;const fid=a&&a.id&&v.contains(a)?a.id:null;let sel=null;try{sel=fid?[a.selectionStart,a.selectionEnd]:null}catch(e){}
   const bs=$('.board',v);const bl=bs?bs.scrollLeft:0;
   S.charts.forEach(c=>{try{c.destroy()}catch(e){}});S.charts=[];
-  if(!S.got.emps||!S.got.clients){v.innerHTML='<div class="loading">Загрузка данных…</div>';return}
+  if(!S.got.emps||!S.got.clients){v.innerHTML=skeletonHtml();return}
   if(!isOwner()&&!myEmp()){v.innerHTML=noAccess();bindNoAccess();return}
   let html='';
   const r=S.route;
@@ -1030,7 +1107,7 @@ function render(){
   if(ownerSetupMode()&&(r==='staff'||r==='settings'))html='<div class="note"><b>Первая настройка.</b> Пока ни один тренер не привязан, любой вошедший видит всё. Добавьте себя в «Игроки» с галочкой «Тренер» и своим логином <b>'+esc(emailToLogin(S.email))+'</b> — после этого остальные будут видеть только своё.</div>'+html;
   html=pageHead(r)+html;
   const entering=S._lastR!==r;if(entering)S.animUntil=Date.now()+1600;
-  if(S._lastR!==r){S._lastR=r;v.classList.add('enter');clearTimeout(S._enterT);S._enterT=setTimeout(()=>v.classList.remove('enter'),450)}
+  if(S._lastR!==r){S._lastR=r;v.classList.add('enter');clearTimeout(S._enterT);S._enterT=setTimeout(()=>v.classList.remove('enter'),1300)}
   v.innerHTML=html;
   const nb=$('.board',v);if(nb)nb.scrollLeft=bl;
   if(fid){const n=document.getElementById(fid);if(n){n.focus();if(sel)try{n.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -1045,6 +1122,7 @@ function render(){
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
   try{fxView(v,entering)}catch(e){}
+  try{fxBoard(v);if(entering)v.querySelectorAll('.kpi,.kcard,.chartbox,.rc,.ev').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,18)))}catch(e){}
 }
 
 /* ===== ДОСКА ===== */
@@ -1866,7 +1944,8 @@ function viewPayouts(){
   const sum=k=>rows.reduce((a,r)=>a+(typeof k==='function'?k(r):r[k]),0);
   const body=rows.map(r=>{const e=emp(r.empId);const open=S.pay.open[r.empId];
     const pays=paymentsOf(key,r.empId);
-    return `<tr class="click" data-pay-open="${r.empId}"><td><b>${esc(e?e.name:'')}</b> <span class="muted small">${open?'▾':'▸'}</span></td>${R(r.base.byRole.teacher)}${R(r.base.byRole.tech)}${R(r.base.byRole.sales)}${RI(r.base.byRole.ielts)}${R(r.base.byRole.extra)}
+    const fl=S.payFlash&&Date.now()<S.payFlash.until&&S.payFlash.ids.includes(r.empId);
+    return `<tr class="click ${fl?'payflash':''}" data-pay-open="${r.empId}"><td>${fl?'<span class="paychk">✓</span>':''}<b>${esc(e?e.name:'')}</b> <span class="muted small">${open?'▾':'▸'}</span></td>${R(r.base.byRole.teacher)}${R(r.base.byRole.tech)}${R(r.base.byRole.sales)}${RI(r.base.byRole.ielts)}${R(r.base.byRole.extra)}
       <td class="r">${r.corrSum?(r.corrSum>0?'+':'')+nfmt(r.corrSum):'—'}</td><td class="r"><b>${nfmt(r.total)}</b></td>${R(r.paid)}<td class="r"><b style="color:${r.due>0?'var(--accent)':r.due<0?'var(--danger)':'inherit'}">${r.due<0?'переплата '+nfmt(-r.due):nfmt(r.due)}</b></td>
       <td>${own?(r.due>0?`<button class="btn sm pri" data-pay="${r.empId}" ${S.canWrite?'':'disabled'}>Выплачено</button>`:(pays.length?'<span class="chip acc">✓ '+dshow(pays[pays.length-1].date)+'</span>':'')):(pays.length?'<span class="chip acc">✓ '+dshow(pays[pays.length-1].date)+'</span>':'')}</td></tr>
       ${open?`<tr class="sub"><td colspan="${hasI?11:10}" style="white-space:normal">
@@ -1893,7 +1972,8 @@ function payDialog(empIds,key){
     closeModal();
     const cur=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
     rows.forEach(r=>{(cur.byEmp[r.empId]=cur.byEmp[r.empId]||[]).push({amount:one?amt:r.due,date,at:nowIso(),by:S.uid||''})});
-    try{await setDoc(BASE+'/payments/'+key,cur);toast('Выплата отмечена')}catch(e){}
+    S.payFlash={ids:rows.map(r=>r.empId),until:Date.now()+2600};
+    try{await setDoc(BASE+'/payments/'+key,cur);toast('Выплата отмечена ✓')}catch(e){}
   };
 }
 async function unpay(key,empId,i){
@@ -2071,7 +2151,7 @@ function viewAnalytics(){
     <div class="chartbox" style="grid-column:1/-1"><div class="row"><h3 class="grow">Выручка и чистые</h3><div class="tabs"><button data-anser="decade" class="${a.series==='decade'?'on':''}">По 10-дневкам</button><button data-anser="month" class="${a.series==='month'?'on':''}">По месяцам</button></div></div>
       <div class="small muted">Выручка — экзамены периода; чистые — закрытые сделки после возвратов и долей команды</div><div class="cv"><canvas id="ch-time"></canvas></div></div>
     <div class="chartbox"><h3>Сравнение городов</h3><div class="small muted">За выбранный период</div><div class="cv"><canvas id="ch-city"></canvas></div></div>
-    <div class="chartbox"><h3>Топ игроков по заработку</h3><div class="small muted">Закрытые сделки за выбранный период (по дате закрытия)</div><div class="cv"><canvas id="ch-emp"></canvas></div></div>
+    <div class="chartbox"><h3>Топ игроков по заработку</h3><div class="small muted">Закрытые сделки за выбранный период (по дате закрытия)</div><div class="race" id="race-emp"></div></div>
     <div class="chartbox"><h3>Экзамены</h3><div class="small muted">Количество клиентов</div><div class="cv"><canvas id="ch-exam"></canvas></div></div>
     <div class="chartbox"><h3>Воронка статусов</h3><div class="small muted">Доля успешных = довольные ÷ все закрытые сделки${s.success===null?'':': <b>'+s.success+'%</b>'}</div><div class="cv"><canvas id="ch-status"></canvas></div></div>
     <div class="chartbox w2"><h3>Ожидаемые деньги по неделям</h3><div class="small muted">Сумма клиентов по датам экзаменов, которые ещё впереди</div><div class="cv"><canvas id="ch-weeks"></canvas></div></div>
@@ -2134,7 +2214,7 @@ function drawAnalytics(){
     const s=stats(a.city,rng);
     const ce={};liveClients().filter(c=>isClosed(c)&&(S.an.city==='all'||!S.an.city||c.city===S.an.city)).forEach(c=>{const d=closedDate(c);if(!d||d<rng.start||d>rng.end)return;Object.entries(calcClient(c).byEmp).forEach(([id,v])=>{if(v>0)ce[id]=(ce[id]||0)+v})});
     const top=Object.entries(ce).sort((x,y)=>y[1]-x[1]).slice(0,8);
-    if(el('ch-emp'))S.charts.push(new Chart(el('ch-emp'),{type:'bar',data:{labels:top.map(([id])=>empName(id)),datasets:[{label:'Заработано',data:top.map(x=>x[1]),backgroundColor:c1,borderRadius:4,maxBarThickness:22}]},options:chartOpts(true,true)}));
+    if(el('race-emp'))drawRace(el('race-emp'),top);
     const exams=EXAMS.map(x=>s.byExam[x]||0);
     const co=chartOpts(true,true);co.scales.x.ticks.callback=v=>v;co.scales.x.ticks.precision=0;
     if(el('ch-exam'))S.charts.push(new Chart(el('ch-exam'),{type:'bar',data:{labels:EXAMS,datasets:[{label:'Клиентов',isCount:true,data:exams,backgroundColor:c3,borderRadius:4,maxBarThickness:22}]},options:co}));
@@ -2227,8 +2307,13 @@ function viewLeads(){
   const cols=LEAD_ST.map(s=>{const items=list.filter(l=>(l.status||'new')===s.id);
     return `<div class="col" data-lcol="${s.id}"><div class="colh"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="cnt">${items.length}</span></div>
       ${items.map(l=>leadCard(l,s)).join('')||`<div class="muted small" style="padding:12px 6px">${s.id==='new'?'Нажмите «+ Добавить лид», когда пришла заявка':'Перетащите карточку сюда'}</div>`}</div>`}).join('');
-  return tb+`<div class="board" id="lboard">${cols}</div>`;
+  return tb+leadFunnel(list)+`<div class="board" id="lboard">${cols}</div>`;
 }
+function leadFunnel(list){const n=list.length;if(!n)return '';const c=id=>list.filter(l=>(l.status||'new')===id).length;
+  const work=c('pending')+c('booked'),bk=c('booked'),lost=c('lost');const pc=x=>Math.round(x/n*100);
+  const st=[['Все лиды',n,100,'#F97316'],['Дошли до разговора',work,Math.max(8,pc(work)),'#FBBF24'],['Получена бронь',bk,Math.max(8,pc(bk)),'#22C55E']];
+  return `<div class="funnel">${st.map(([nm,v,w,col],i)=>`<div class="fn-st" style="--w:${w}%;--fc:${col};--i:${i}"><div class="fn-bar"><div class="fn-flow"></div></div><div class="fn-tx"><b>${v}</b> ${nm}${i?` <span class="muted">· ${pc(v)}%</span>`:''}</div></div>`).join('')}
+    <div class="fn-lost">Отказ: <b>${lost}</b> (${pc(lost)}%)</div></div>`}
 function leadCard(l,s){
   const cl=l.clientId&&S.clients[l.clientId]&&!S.clients[l.clientId].deleted?S.clients[l.clientId]:null;
   return `<div class="kcard" draggable="${S.canWrite}" data-lid="${l.id}" style="--sc:${s.color}">
@@ -2538,6 +2623,71 @@ function fxView(v,enter){
   (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);
     items.forEach(({el,p})=>{if(!document.body.contains(el))return;const val=p.n*e;el.textContent=p.pre+(p.dec?val.toLocaleString('ru-RU',{maximumFractionDigits:1}):nfmt(Math.round(val)))+p.post});
     if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ===== Анимации: топ, колба, splash, выплаты, скелетоны ===== */
+function skeletonHtml(){return '<div class="skel"><div class="sk sk-h"></div><div class="sk-row"><div class="sk sk-k"></div><div class="sk sk-k"></div><div class="sk sk-k"></div><div class="sk sk-k"></div></div><div class="sk sk-b"></div></div>'}
+function drawRace(box,top){
+  if(!top.length){box.innerHTML='<div class="muted small" style="padding:20px 0">Пока нет закрытых сделок за период</div>';return}
+  const mx=Math.max(...top.map(x=>x[1]));const md=['🥇','🥈','🥉'];const go=Date.now()<(S.animUntil||0)&&!noMotion();
+  box.innerHTML=top.map(([id,v],i)=>{const e=S.emps[id]||{id,name:empName(id)};const w=Math.max(4,v/mx*100);
+    return `<div class="rc ${i<3?'p'+(i+1):''}" style="--w:${w}%;--i:${i}"><div class="rc-rank">${md[i]||(i+1)}</div>${avatar(e,30)}<div class="rc-main"><div class="rc-top"><b>${esc(e.name||'')}</b><span class="rc-v" data-v="${v}">${go?'0 ₸':money(v)}</span></div><div class="rc-track"><div class="rc-fill ${go?'go':''}"><i></i></div></div></div></div>`}).join('');
+  if(go){const els=[...box.querySelectorAll('.rc-v')];const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0-200)/1400);const e=k<0?0:1-Math.pow(1-k,4);els.forEach(x=>x.textContent=money(Math.round(+x.dataset.v*e)));if(k<1)requestAnimationFrame(f)})(t0)}
+}
+function flaskHtml(id,due,pot){due=Math.max(0,due);pot=Math.max(0,pot);const tot=due+pot;const lv=tot>0?Math.max(8,Math.min(92,due/tot*100)):6;
+  let drop=false;try{const k='vg-due-'+id;const old=+localStorage.getItem(k);if(localStorage.getItem(k)!==null&&due>old)drop=true;localStorage.setItem(k,String(due))}catch(e){}
+  return `<div class="flask ${drop?'drop':''}" title="Заработано ${money(due)} из возможных ${money(tot)}" style="--lv:${lv.toFixed(1)}%"><div class="fl-glass"><div class="fl-liq"><div class="fl-w">${WAVE}${WAVE}</div></div><div class="fl-drop"></div><div class="fl-shine"></div></div><div class="fl-pct">${Math.round(due/(tot||1)*100)}%</div></div>`}
+let splashDone=false;
+function splashCheck(){
+  if(splashDone||!S.got.emps)return;splashDone=true;
+  try{if(sessionStorage.getItem('vg-splash'))return;sessionStorage.setItem('vg-splash','1')}catch(e){}
+  if(noMotion())return;
+  const m=myEmp();const hr=new Date().getHours();const hi=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  const nm=m?m.name:(isTrainer()?'Тренер':'');
+  const ov=document.createElement('div');ov.id='splash';ov.innerHTML='<canvas></canvas><div class="sp-hi">'+esc(hi)+(nm?', <b>'+esc(nm)+'</b>':'')+'</div><div class="sp-sub">VANGUARD</div>';document.body.appendChild(ov);
+  const cv=ov.querySelector('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+  const o=document.createElement('canvas');const S2=Math.min(260,W*.5);o.width=o.height=S2;const og=o.getContext('2d');og.fillStyle='#fff';og.font='900 '+Math.round(S2*.95)+'px -apple-system,BlinkMacSystemFont,Inter,sans-serif';og.textAlign='center';og.textBaseline='middle';og.fillText('V',S2/2,S2/2+S2*.04);
+  const px=og.getImageData(0,0,S2,S2).data;const T=[];const step=W<700?5:6;for(let y=0;y<S2;y+=step)for(let x=0;x<S2;x+=step)if(px[(y*S2+x)*4+3]>128)T.push([W/2-S2/2+x,H/2-S2/2-30+y]);
+  const P=T.map(t=>{const a=Math.random()*6.28,r=Math.max(W,H)*(.5+Math.random()*.4);return {x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,tx:t[0],ty:t[1],d:Math.random()*350}});
+  const t0=performance.now();let end=false;const close=()=>{if(end)return;end=true;ov.classList.add('out');setTimeout(()=>ov.remove(),600)};ov.onclick=close;
+  (function f(t){if(end&&!document.body.contains(ov))return;const el=t-t0;g.clearRect(0,0,W,H);
+    P.forEach(p=>{const k=Math.max(0,Math.min(1,(el-p.d)/1100)),e=1-Math.pow(1-k,3);const x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e;const tw=k>=1?.6+.4*Math.sin(el/180+p.tx):1;
+      g.fillStyle=`rgba(251,146,60,${(.25+.75*e)*tw})`;g.shadowColor='#F97316';g.shadowBlur=8;g.beginPath();g.arc(x,y,1.7+e*.6,0,7);g.fill()});
+    g.shadowBlur=0;if(el>1300)ov.classList.add('hi');if(el>2900)close();if(!end||el<3600)requestAnimationFrame(f)})(t0);
+}
+function paidCheck(){
+  if(!S.got.payments||!S.got.emps)return;const me=myEmp();if(!me)return;const k='vg-paidseen-'+me.id;let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+  const mine=[];Object.entries(S.payments||{}).forEach(([key,p])=>((p&&p.byEmp&&p.byEmp[me.id])||[]).forEach(x=>mine.push({...x,key})));
+  const last=mine.reduce((a,x)=>x.at&&x.at>a?x.at:a,'');
+  if(seen===null){try{localStorage.setItem(k,last||nowIso())}catch(e){}return}
+  const fresh=mine.filter(x=>x.at&&x.at>seen);if(!fresh.length)return;
+  try{localStorage.setItem(k,last)}catch(e){}
+  const sum=fresh.reduce((a,x)=>a+num(x.amount),0);if(sum<=0)return;
+  let pot=0,openN=0;try{const em=empMoney(me.id);pot=em.potential;openN=em.openN}catch(e){}
+  setTimeout(()=>paidShow(me,sum,fresh,pot,openN),600);
+}
+function paidShow(me,sum,fresh,pot,openN){
+  const ov=document.createElement('div');ov.className='fxwork paidfx';
+  ov.innerHTML=`<div class="fxw-card"><button class="iconbtn fxw-x" aria-label="Закрыть">✕</button><div class="pd-coin">₸</div><div class="fxw-lbl">Вам выплачено</div>
+    <div class="pd-sum">0 ₸</div><div class="small muted">${fresh.map(x=>periodLabel(x.key)).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}</div>
+    <div class="pd-pot">${pot>0?`А ещё вы можете заработать <b>${money(pot)}</b><br><span class="muted small">по ${openN} ${plural(openN,'клиенту','клиентам','клиентам')} в работе</span>`:'Отличная работа! 🔥'}</div>
+    <div class="fxw-ph in">${esc(pickOne(['Так держать 🔥','Деньги любят тех, кто работает 💪','Красиво! Дальше — больше 🚀']))}</div></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  const close=()=>{ov.classList.remove('in');setTimeout(()=>ov.remove(),350)};ov.onclick=e=>{if(e.target===ov||e.target.closest('.fxw-x'))close()};
+  const el=ov.querySelector('.pd-sum'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0-300)/1300),e=k<0?0:1-Math.pow(1-k,4);el.textContent=money(Math.round(sum*e));if(k<1)requestAnimationFrame(f)})(t0);
+  if(!noMotion())setTimeout(()=>{try{celebrateBurst()}catch(e){}},900);
+}
+function celebrateBurst(){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9989';document.body.appendChild(cv);setTimeout(()=>cv.remove(),2600);
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const P=[];for(let i=0;i<90;i++){const a=Math.random()*6.28,v=5+Math.random()*8;P.push({x:W/2,y:H/2-140,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,l:1,c:['#F97316','#FBBF24','#FDE68A','#22C55E'][i%4]})}
+  (function f(){g.clearRect(0,0,W,H);let alive=false;P.forEach(p=>{p.vy+=.18;p.x+=p.vx;p.y+=p.vy;p.l-=.018;if(p.l>0){alive=true;g.globalAlpha=p.l;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill()}});if(alive)requestAnimationFrame(f);else cv.remove()})()}
+/* следим за переходами карточек и счётчиками */
+const FXS={st:{},cnt:{}};
+function fxBoard(v){
+  v.querySelectorAll('.kcard[data-cid],.kcard[data-lid]').forEach(el=>{const id=el.dataset.cid||el.dataset.lid;const col=el.closest('.col');const st=col?(col.dataset.col||col.dataset.lcol||''):'';
+    if(FXS.st[id]!==undefined&&FXS.st[id]!==st&&!noMotion())el.classList.add('landed');FXS.st[id]=st});
+  v.querySelectorAll('.col').forEach(c=>{const k=(c.dataset.col||c.dataset.lcol||'')+location.hash;const n=c.querySelector('.cnt');if(!n||!k)return;
+    if(FXS.cnt[k]!==undefined&&FXS.cnt[k]!==n.textContent&&!noMotion())n.classList.add('bump');FXS.cnt[k]=n.textContent});
 }
 
 /* ===== Конфетти при «Доволен» ===== */
@@ -2869,7 +3019,7 @@ function viewMe(){
       <div class="mb-mid">${nextEv?`<div class="mb-lbl">${icon('cal')} Ближайшее</div><div class="mb-ev">${esc(nextEv.type||'Запись')}${nextEv.title?' · '+esc(nextEv.title):''}</div>
           <div class="mb-evs">${WD[(new Date(nextEv.date+'T00:00:00').getDay()+6)%7]}, ${dshow(nextEv.date)}${nextEv.start?' · '+nextEv.start:''}${nextEv.city&&CITY_NAME[nextEv.city]?' · '+CITY_NAME[nextEv.city]:''}</div>${nextEv.arrive?`<div class="mb-arr">⏰ Экзамен в ${nextEv.start} — будьте на месте в <b>${nextEv.arrive}</b></div>`:''}<div class="mb-cd">${cdown(nextEv)}</div>`
           :`<div class="mb-lbl">${icon('cal')} Ближайшее</div><div class="mb-ev">Записей пока нет</div><div class="mb-evs">Добавьте свободное время — вас предложат в связку</div>`}</div>
-      <div class="mb-right"><div class="mb-lbl">${icon('wallet')} К выплате</div><div class="mb-big">${money(due)}</div>
+      <div class="mb-right"><div class="mb-lbl">${icon('wallet')} К выплате</div><div class="mb-flrow"><div class="mb-big">${money(due)}</div>${flaskHtml(me.id,due,potential)}</div>
         <div class="mb-evs">${pastDue>0?'ждёт выплаты '+money(pastDue)+' · ':''}за текущий период ${money(curDue)} — выплата ${dshow(curEnd).slice(0,5)}</div>
         <div class="mb-btns"><button class="btn sm" data-act="myWork">Сколько клиентов в работе?</button><button class="btn sm" data-act="myFree">+ Слот</button><button class="btn sm" data-act="goSched">Мои записи</button><a class="btn sm" href="#payouts">Мои выплаты</a></div></div>
     </div>
@@ -3151,7 +3301,11 @@ function viewSchedule(){
   }
   const items=schItems(mon,sun);const td=today();
   const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i);const its=items.filter(x=>x.date===d);
-    return `<div class="day ${d===td?'today':''}"><div class="dayh"><span>${WD[i]}</span><b>${Number(d.slice(8))}</b></div><div class="dayb">${its.map(it=>evHtml(it,!f.city)).join('')}
+    let body=its.map(it=>evHtml(it,!f.city)).join('');
+    if(d===td){const nh=nowHM();let placed=false,nextDone=false;body=its.map(it=>{let pre='';const up=it.start&&it.start>nh;
+        if(!placed&&up){placed=true;pre=`<div class="nowline"><span>Сейчас ${nh}</span></div>`}
+        let h=evHtml(it,!f.city);if(up&&!it.free&&!nextDone){nextDone=true;h=h.replace('<div class="ev ','<div class="ev evnext ')}return pre+h}).join('')+(placed?'':`<div class="nowline"><span>Сейчас ${nh}</span></div>`)}
+    return `<div class="day ${d===td?'today':''}"><div class="dayh"><span>${WD[i]}</span><b>${Number(d.slice(8))}</b></div><div class="dayb">${body}
       ${S.canWrite?`<div class="row" style="gap:4px;margin-top:auto"><button class="add" style="flex:1;margin:0" data-addq="${d}">+ клиент</button><button class="add" style="flex:1;margin:0" data-addslot="${d}">+ слот</button></div>`:''}</div></div>`}).join('');
   return tb+`<div class="week">${days}</div>
     <div class="row small muted" style="margin-top:12px;gap:16px"><span class="row" style="gap:6px"><span class="dot" style="background:${SLOT_FREE}"></span>Свободное время</span><span class="row" style="gap:6px"><span class="dot" style="background:${EXAM_COLOR}"></span>Экзамен клиента</span><span class="row" style="gap:6px"><span class="dot" style="background:${RETAKE_COLOR}"></span>Пересдача</span><span class="row" style="gap:6px"><span class="dot" style="background:${OFFER_COLOR}"></span>Предложено (держится ${HOLD_HOURS} ч)</span></div>`;
@@ -3407,6 +3561,7 @@ async function init(){
 }
 let viewerDone=false;
 function afterData(){
+  try{splashCheck();paidCheck()}catch(e){}
   if(!viewerDone&&S.uid&&S.fresh.viewers&&S.canWrite){viewerDone=true;const v=S.viewers[S.uid];const d=today();
     const login=emailToLogin(S.email);
     if(!v)setDoc(BASE+'/viewers/'+S.uid,{firstSeen:nowIso(),lastSeen:d,login}).catch(()=>{});
