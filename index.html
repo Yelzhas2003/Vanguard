@@ -6,9 +6,7 @@
 <title>Vanguard CRM</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
-<meta name="apple-mobile-web-app-title" content="Vanguard">
-<meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0C0805">
+<meta name="theme-color" content="#111A2B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -703,25 +701,6 @@ tr.payflash td{animation:payFl 2.4s ease-out}
 @keyframes calmIn{from{opacity:0}to{opacity:1}}
 .view.calm.enter .kcard{animation:none}
 
-/* ---- как приложение на iPhone ---- */
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-@media (max-width:860px){.input,.select,textarea.input,.toolbar .input,.toolbar .select{font-size:16px!important}}
-.side .nav a,.btn,.iconbtn,.seg button,.logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@media (display-mode:standalone){
-  html,body{overscroll-behavior-y:none}
-  .top{padding-top:env(safe-area-inset-top)!important;height:calc(56px + env(safe-area-inset-top))!important}
-  .side{padding-top:calc(18px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
-  .view{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-  .mf{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
-  .toasts{bottom:calc(16px + env(safe-area-inset-bottom))!important}
-  .modal .mh{padding-top:calc(16px + env(safe-area-inset-top))}
-  #login{padding-top:env(safe-area-inset-top)}
-}
-@media (display-mode:standalone) and (min-width:861px){.modal .mh{padding-top:16px}}
-@media (display-mode:standalone) and (max-width:860px){
-  :root[data-theme="dark"] .top{margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-top:0!important;top:0!important}
-}
-
 </style>
 </head>
 <body>
@@ -729,7 +708,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:12</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:13</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2784,13 +2763,6 @@ function fxBoard(v){
 
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function accPal(){return [cssv('--acc')||'#F97316',cssv('--acc2')||'#FB923C',cssv('--acc3')||'#FDBA74']}
-/* ===== Приложение на iPhone (экран «Домой») ===== */
-(function(){
-  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
-  const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-  if(standalone)document.documentElement.classList.add('app');
-})();
-
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
 function soundIcon(){const b=document.getElementById('sound');if(!b)return;b.innerHTML=soundOn()?'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>'}
