@@ -450,7 +450,7 @@ div.mb-ava{background:#fff!important;color:#1C3354!important}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 20.11 · 02:38</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 02:59</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -564,7 +564,11 @@ function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const r=perio
 function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function happened(date,time){if(!date)return false;const td=today();if(date<td)return true;if(date>td)return false;return !time||time<=nowHM()}
 function examPassed(c){return happened(c.examDate,c.examTime)}
-function calcAt(c){const r=c.retake;if(r&&(r.kind==='paid'||r.kind==='expense')&&!happened(r.date,r.time))return calcClient({...c,retake:{...r,kind:'free',fee:0}});return calcClient(c)}
+function stageShare(c){const pl=planOf(c),P=PAY_PLANS[pl];if(!P||P.length<2)return 1;return (100-P[P.length-1])/100}
+function scaleCalc(r,f){if(f>=1)return r;const k=x=>Math.round(num(x)*f);const o={...r,paid:k(r.paid),fee:k(r.fee),revenue:k(r.revenue),sharesTotal:k(r.sharesTotal),vanguard:k(r.vanguard),curator:k(r.curator),vcom:k(r.vcom),base:k(r.base),staged:f,
+  shares:r.shares.map(x=>({...x,amount:k(x.amount)})),byEmp:Object.fromEntries(Object.entries(r.byEmp).map(([i,v])=>[i,k(v)]))};return o}
+function calcAt(c){const r=c.retake;const base=(r&&(r.kind==='paid'||r.kind==='expense')&&!happened(r.date,r.time))?calcClient({...c,retake:{...r,kind:'free',fee:0}}):calcClient(c);
+  return isClosed(c)?base:scaleCalc(base,stageShare(c))}
 function isClosed(c){return (LEGACY_STATUS[c.status]||c.status)==='closed'}
 function closedDate(c){return (c.closed&&c.closed.date)||c.examDate||(c.updatedAt?String(c.updatedAt).slice(0,10):null)||c.payDate}
 function accrualDate(c,mode){
@@ -1812,8 +1816,9 @@ function fin(city,rng){
     team:R_.reduce((a,r)=>a+r.sharesTotal+(r.curator||0),0),curator:R_.reduce((a,r)=>a+(r.curator||0),0),refund:R_.reduce((a,r)=>a+r.refund,0),cexp:R_.reduce((a,r)=>a+r.expense,0),gexp,
     waitSum:wait.reduce((a,c)=>a+calcClient(c).cost,0),waitN:wait.length,waitList:wait,
     waitPList:wait.filter(c=>c.examDate&&c.examDate>=rng.start&&c.examDate<=rng.end),
-    revenue:revCl.reduce((a,c)=>a+calcClient({...c,retake:null}).paid,0)+rtFee,revN:revCl.length,
+    revenue:revCl.reduce((a,c)=>a+Math.round(calcClient({...c,retake:null}).paid*stageShare(c)),0)+closed.filter(c=>stageShare(c)<1&&c.examDate&&examPassed(c)).reduce((a,c)=>a+Math.round(calcClient({...c,retake:null}).paid*(1-stageShare(c))),0)+rtFee,revN:revCl.length,
     potential:closed.reduce((a,c)=>{const r=c.retake&&c.retake.kind==='expense'?{...c.retake,kind:'free',fee:0}:c.retake;return a+calcAt({...c,refund:0,expense:0,retake:r}).vanguard},0)};
+  const tail=all.filter(c=>!c.archived&&!isClosed(c)&&examPassed(c)&&stageShare(c)<1);f.tailSum=tail.reduce((a,c)=>a+calcClient(c).revenue-calcAt(c).revenue,0);f.tailN=tail.length;
   f.waitPSum=f.waitPList.reduce((a,c)=>a+calcClient(c).cost,0);f.waitPN=f.waitPList.length;
   f.expenses=f.gexp;f.net=R_.reduce((a,r)=>a+r.vanguard,0);f.netExp=f.net-f.gexp;f.potential=f.team+f.refund+f.net;f.clients=f.bankN+f.waitN;
   const good=closed.filter(c=>closedOutcome(c)==='good').length,bad=closed.filter(c=>closedOutcome(c)==='bad').length;f.success=good+bad?Math.round(good/(good+bad)*100):null;
@@ -1901,9 +1906,9 @@ function viewAnalytics(){
     ${kpi('undo','Возвраты',money(f.refund),{...E('refund'),sub:'по закрытым сделкам'})}
     ${kpi('coins','Чистые Vanguard',money(f.net),{...E('net'),hero:true,sub:'закрытые сделки (после возвратов) − команда. Расходы — во вкладке «Расходы»'})}
     ${kpi('trend','Потенциальные Vanguard',money(f.potential),{...E('potential'),sub:'команда + возвраты + чистые = все деньги закрытых сделок'})}
-    ${kpi('layers','Выручка за период',money(f.revenue),{...E('revenue'),sub:'экзамен в этом периоде и уже прошёл: '+f.revN})}
+    ${kpi('layers','Выручка за период',money(f.revenue),{...E('revenue'),sub:'экзамен в этом периоде и уже прошёл: '+f.revN+'. Оплата частями (50/50, 60/40, 40/30/30): в день экзамена — всё, кроме последнего платежа; последний платёж — когда сделка закрыта'})}
     ${kpi('cal','Ожидается в этом периоде',money(f.waitPSum),{sub:'клиентов: '+f.waitPN+' — дата экзамена в этом периоде, но ещё не наступила'})}
-    ${kpi('clock','Ожидается всего',money(f.waitSum),{sub:'клиентов: '+f.waitN+' — экзамен ещё впереди или без даты'})}
+    ${kpi('clock','Ожидается всего',money(f.waitSum),{sub:'клиентов: '+f.waitN+' — экзамен ещё впереди или без даты'+(f.tailN?' · плюс последние платежи до закрытия сделки: '+money(f.tailSum)+' ('+f.tailN+')':'')})}
     ${kpi('users','Клиентов',nfmt(f.clients),{...E('clients'),sub:'в банке '+f.bankN+' · ожидается '+f.waitN})}
     ${kpi('target','Доля успешных',f.success===null?'—':f.success+'%',{sub:'довольные среди закрытых в периоде'})}
   </div>
