@@ -710,7 +710,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:18</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:58</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -950,7 +950,7 @@ const S={db:null,user:null,uid:null,ownerAcc:false,canWrite:true,route:'',
   got:{},fresh:{},names:{},mode:'board',
   f:{q:'',exam:'',status:'',emp:'',from:'',to:'',arch:false},
   an:{city:'all',mode:'month',period:'',month:'',from:'',to:'',series:'decade'},
-  pay:{period:'',open:{}},exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
+  pay:{period:'',open:{}},exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
 
 function withDecide(st){if(st.some(x=>x.id==='decide'))return st;const out=st.slice();const i=out.findIndex(x=>x.id==='process');out.splice(i>=0?i+1:out.length,0,{id:'decide',name:'Нужно решить',color:'#E8743B'});return out}
 function cfg(){const c=S.config||{};return {priority:c.priority||null,retakeSplit:c.retakeSplit||{},statuses:withDecide((c.statusesV>=4&&c.statuses&&c.statuses.length)?c.statuses:DEFAULT_STATUSES),accrual:c.accrual||'exam',rules:c.rules||[],sessionMin:300}}
@@ -1184,6 +1184,7 @@ function render(){
     const rm=$('[data-act="rmPhoto"]',v);if(rm&&me)rm.onclick=async e=>{e.preventDefault();try{await updDoc(BASE+'/employees/'+me.id,{photo:'',updatedAt:nowIso()});toast('Фото убрано')}catch(x){}}}
   if(r==='leads')bindLeads(v);
   if(r==='tasks')bindTasks(v);
+  if(r==='settings')$$('[data-wag]',v).forEach(x=>x.onchange=()=>waToggleGroup(x.dataset.wag,x.checked));
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
@@ -1906,6 +1907,7 @@ function drawEmpForm(){
   box.innerHTML=`<div class="mh"><h2>${E.id?'Игрок':'Новый игрок'}</h2><button class="iconbtn" data-x>✕</button></div>
   <div class="mb">
    <div class="field"><label class="lbl">Имя</label><input class="input" id="e-name" value="${esc(E.name)}" autocomplete="off"></div>
+   <div class="field"><label class="lbl">WhatsApp <span class="muted" style="font-weight:400">— номер для команд бота в группах</span></label><input class="input" id="e-wa" value="${esc(E.wa||'')}" inputmode="tel" placeholder="+7 701 123 45 67" autocomplete="off"></div>
    <div class="field"><label class="lbl">Фото</label><div class="row" style="gap:12px;align-items:center">${avatar(E.name?E:{name:'?',photo:E.photo},56)}
      <label class="btn sm" style="cursor:pointer">${E.photo?'Заменить фото':'Загрузить фото'}<input type="file" accept="image/*" id="e-photo" hidden></label>${E.photo?'<button class="btn sm ghost" type="button" id="e-photo-del">Убрать</button>':''}</div></div>
    <div class="field"><label class="lbl">Роли и проценты</label>
@@ -1932,6 +1934,7 @@ function drawEmpForm(){
   <div class="mf"><button class="btn pri big" data-save ${S.canWrite?'':'disabled'}>Сохранить</button><button class="btn" data-x>Отмена</button></div>`;
   $$('[data-x]',box).forEach(b=>b.onclick=()=>closeModal());
   $('#e-name',box).oninput=e=>E.name=e.target.value;
+  {const w=$('#e-wa',box);if(w)w.oninput=e=>E.wa=e.target.value}
   const ph=$('#e-photo',box);if(ph)ph.onchange=()=>photoFromFile(ph.files[0],d=>{E.photo=d;drawEmpForm()});
   const pd=$('#e-photo-del',box);if(pd)pd.onclick=()=>{E.photo='';drawEmpForm()};
   $$('[data-role-on]',box).forEach(el=>el.onchange=()=>{const R=ROLE_BOX.find(x=>x.id===el.dataset.roleOn);const rc=E.rc[R.id];rc.on=el.checked;if(rc.on&&(R.allCities||!rc.cities.length))rc.cities=R.def.slice();drawEmpForm()});
@@ -1961,7 +1964,7 @@ async function saveEmp(){
   const rates={};CITIES.forEach(c=>{const rs=rolesByCity[c.id];const r=(E.rates||{})[c.id]||{};
     rates[c.id]={teacher:rs.includes('teacher')?num(r.teacher):0,tech:rs.includes('tech')?num(r.tech):0,sales:rs.includes('sales')&&!E.noSales?num(r.sales):0,ielts:rs.includes('ielts')?num(r.ielts):0}});
   const roles=[...new Set(Object.values(rolesByCity).flat())];if(E.owner)roles.push('owner');
-  const data={name:E.name.trim(),cities,rolesByCity,roles,rates,remote:E.rc.teacher.on&&E.rc.teacher.cities.length===CITIES.length,noSales:!!E.noSales,noPay:E.access==='captain'?true:(E.noPay===undefined?isNoPayE(E):!!E.noPay),access:E.owner?'':(E.access||''),anScope:E.access==='analyst'?(E.anScope||'all'):'',ielts:!!E.ielts&&!E.owner,active:E.active!==false,userId:E.userId||'',email,photo:E.photo||'',deleted:false,
+  const data={name:E.name.trim(),wa:String(E.wa||'').trim(),cities,rolesByCity,roles,rates,remote:E.rc.teacher.on&&E.rc.teacher.cities.length===CITIES.length,noSales:!!E.noSales,noPay:E.access==='captain'?true:(E.noPay===undefined?isNoPayE(E):!!E.noPay),access:E.owner?'':(E.access||''),anScope:E.access==='analyst'?(E.anScope||'all'):'',ielts:!!E.ielts&&!E.owner,active:E.active!==false,userId:E.userId||'',email,photo:E.photo||'',deleted:false,
     createdAt:old?old.createdAt:nowIso(),updatedAt:nowIso()};
   closeModal();
   try{await setDoc(BASE+'/employees/'+id,data);toast(old?'Игрок сохранён':'Игрок добавлен')}catch(e){}
@@ -2767,6 +2770,27 @@ function fxBoard(v){
 
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function accPal(){return [cssv('--acc')||'#F97316',cssv('--acc2')||'#FB923C',cssv('--acc3')||'#FDBA74']}
+/* ===== WhatsApp-бот: статус, QR и группы (сам бот работает на сервере, папка bot/) ===== */
+function waBotCard(){
+  if(!isTrainer())return '';
+  const b=(S.bot||{}).state||{};const beat=b.beat?Date.now()-new Date(b.beat).getTime():1e12;
+  const online=b.status==='online'&&beat<12*60*1000;const st=online?'online':b.status==='qr'?'qr':b.status?'offline':'none';
+  const groups=Object.entries(b.groups||{}).sort((x,y)=>String(x[1].name).localeCompare(y[1].name,'ru'));
+  const noWa=liveEmps().filter(e=>e.active!==false&&!e.wa).map(e=>e.name);
+  return `<div class="card" style="margin-bottom:16px"><div class="row"><div class="sectiontitle grow" style="margin:0">WhatsApp-бот</div>
+    <span class="chip" style="${st==='online'?'color:#16a34a;border-color:#16a34a':st==='qr'?'color:var(--warn);border-color:var(--warn)':'color:var(--danger);border-color:var(--danger)'}">${st==='online'?'🟢 онлайн':st==='qr'?'🟡 ждёт QR':st==='none'?'⚪ ещё не запущен':'🔴 офлайн'}</span></div>
+    ${st==='none'?`<p class="small muted">Бот ещё ни разу не запускался на сервере. Инструкция — в файле bot/README.md в репозитории сайта.</p>`:''}
+    ${st==='qr'&&b.qr?`<div class="row" style="gap:18px;align-items:flex-start;margin-top:12px"><img src="${b.qr}" alt="QR" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:8px">
+      <div class="small"><b>Подключите номер бота:</b><br>1. Откройте WhatsApp на телефоне с SIM бота<br>2. Настройки → Связанные устройства → Привязка устройства<br>3. Наведите камеру на этот QR<br><span class="muted">QR обновляется сам каждые ~20 секунд.</span></div></div>`:''}
+    ${st==='online'?`<p class="small" style="margin:10px 0 0">Номер бота: <b>+${esc(b.me||'')}</b>. Добавьте его в группу WhatsApp или отправьте боту в личку ссылку-приглашение на группу. В группе напишите <b>/помощь</b>.</p>`:''}
+    ${st==='offline'&&b.beat?`<p class="small muted" style="margin:10px 0 0">Последний раз на связи: ${dshow(b.beat.slice(0,10))} ${b.beat.slice(11,16)}. Если сервер работает — бот переподключится сам.</p>`:''}
+    ${groups.length?`<div class="sectiontitle" style="margin:16px 0 6px;font-size:13px">Группы, где есть бот</div><div class="list">${groups.map(([k,g])=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-wag="${esc(k)}" ${g.on!==false?'checked':''}> <span class="grow">${esc(g.name)}</span><span class="small muted">${g.on!==false?'отвечает':'молчит'}</span></label>`).join('')}</div>`:''}
+    ${noWa.length?`<p class="small muted" style="margin:12px 0 0">Бот отвечает только игрокам с номером WhatsApp в карточке. Без номера: ${noWa.map(esc).join(', ')}.</p>`:''}
+    ${b.status&&b.status!=='none'?`<div class="row" style="margin-top:12px"><button class="btn sm" data-act="waLogout">Отвязать номер и показать новый QR</button></div>`:''}
+  </div>`}
+async function waToggleGroup(k,on){const b=(S.bot||{}).state||{};const g={...(b.groups||{})};if(!g[k])return;g[k]={...g[k],on};try{await S.db.doc(BASE+'/bot/state').update({groups:g});toast(on?'Бот отвечает в группе':'Бот молчит в группе')}catch(e){}}
+async function waLogout(){if(!await ask('Отвязать номер бота?','Бот выйдет из WhatsApp, и здесь появится новый QR-код для подключения.'))return;try{await S.db.doc(BASE+'/bot/state').update({cmd:'logout'});toast('Команда отправлена боту')}catch(e){}}
+
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
 function soundIcon(){const b=document.getElementById('sound');if(!b)return;b.innerHTML=soundOn()?'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>'}
@@ -3060,6 +3084,7 @@ function viewSettings(){
   log.sort((a,b)=>String(b.at).localeCompare(a.at));resolveNames([...new Set(log.slice(0,100).map(h=>h.by))]);
   const used=id=>Object.values(S.clients).some(x=>!x.deleted&&x.status===id);
   return `
+  ${waBotCard()}
   <div class="card"><div class="sectiontitle" style="margin-top:0">Дата клиента в аналитике</div>
     ${seg('accrual',[{id:'exam',name:'По дате экзамена'},{id:'payment',name:'По дате брони'}],c.accrual)}
     <p class="small muted">Определяет, в какой период клиент попадает в аналитике. Выплаты игрокам всегда считаются только по закрытым сделкам — по дате закрытия.</p></div>
@@ -3642,6 +3667,7 @@ function bindView(r){
     if(d.act==='newExp')return openExp(null);
     if(d.act==='newLead')return openLead(null);
     if(d.act==='newTask')return openTask(null);
+    if(d.act==='waLogout')return waLogout();
     if(d.act==='importLeads')return importLeads();
     if(d.act==='clearLd'){S.ld={q:'',city:'',seller:''};return render()}
     if(d.act==='goSched'){S.sch.mine=true;location.hash='schedule';return}
@@ -3705,7 +3731,7 @@ async function init(){
   SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
   const st=makeStore(SB);S.db=st.db;S.uid=session.user.id;S.email=(session.user.email||'').toLowerCase();S.ownerAcc=false;
   const col=(name,key)=>S.db.collection(BASE+'/'+name).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]={id:d.id,...d.data()});S[key]=o;S.got[key]=true;S.fresh[key]=true;schedule();afterData()});
-  col('employees','emps');col('clients','clients');col('expenses','expenses');col('periods','periods');col('payments','payments');col('viewers','viewers');col('schedule','sched');col('leads','leads');col('tasks','tasks');col('log','log');
+  col('employees','emps');col('clients','clients');col('expenses','expenses');col('periods','periods');col('payments','payments');col('viewers','viewers');col('schedule','sched');col('leads','leads');col('tasks','tasks');col('log','log');col('bot','bot');
   S.db.doc(BASE+'/config/app').onSnapshot(d=>{S.config=d.exists?d.data():null;S.got.config=true;S.fresh.config=true;schedule();afterData()});
   try{await st.loadAll()}catch(e){
     if(e&&e.code==='invalid_argument'){await SB.auth.signOut();return}

@@ -1,0 +1,16 @@
+{
+  "name": "vanguard-whatsapp-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp-бот Vanguard: команды в группах и брони прямо в CRM",
+  "main": "bot.js",
+  "scripts": { "start": "node bot.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "@whiskeysockets/baileys": "6.7.24",
+    "acorn": "^8.19.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}
