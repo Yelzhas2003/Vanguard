@@ -734,7 +734,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:07</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:09</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2791,7 +2791,7 @@ function cssv(n){return getComputedStyle(document.documentElement).getPropertyVa
 function accPal(){return [cssv('--acc')||'#F97316',cssv('--acc2')||'#FB923C',cssv('--acc3')||'#FDBA74']}
 /* ===== Приложение на iPhone (экран «Домой») ===== */
 (function(){
-  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
   const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   if(standalone)document.documentElement.classList.add('app');
 })();

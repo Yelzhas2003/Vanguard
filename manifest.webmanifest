@@ -2,7 +2,7 @@
   "name": "Vanguard CRM",
   "short_name": "Vanguard",
   "description": "CRM Vanguard — подготовка к экзаменам",
-  "start_url": "./?source=app",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
