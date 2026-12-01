@@ -717,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 15:27</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 16:26</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2060,6 +2060,7 @@ function viewPayouts(){
   const tb=`<div class="toolbar">${seg('paymode',[{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],md)}${sel}${rng?`<span class="chip ${rng.end<today()?'':'acc'}">${rng.end<today()?(S.periods[S.pay.period]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span>`:''}<div class="grow"></div>
     ${!own&&me?`<button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="xlsx">Скачать Excel</button><button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="pdf">Скачать PDF</button>`:''}
     ${own?`<button class="btn sm" data-act="payExport" data-fmt="xlsx" title="Сводка по всем игрокам">Excel (все)</button><button class="btn sm" data-act="payExport" data-fmt="pdf" title="Сводка по всем игрокам">PDF (все)</button>
+    <button class="btn" data-act="bonusAll" ${S.canWrite?'':'disabled'}>🎁 Бонусы выплатить</button>
     <button class="btn pri" data-act="payAll" ${rows.some(r=>r.due>0)&&S.canWrite?'':'disabled'}>Выплатить всем</button>`:''}</div>`;
   if(!own&&!me)return tb+'<div class="card empty"><b>Аккаунт не привязан к игроку</b>Попросите тренера привязать ваш аккаунт в разделе «Игроки», чтобы видеть свои заработки.</div>';
   const scopeName=md==='all'?'за всё время':md==='month'?'за '+monthLabel(S.pay.month).toLowerCase():'за '+periodLabel(S.pay.period);
@@ -2990,6 +2991,27 @@ function bonusShow(sum,why){
   const el=ov.querySelector('.pd-sum'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0-300)/1300),e=k<0?0:1-Math.pow(1-k,4);el.textContent='+'+money(Math.round(sum*e));if(k<1)requestAnimationFrame(f)})(t0);
   if(!noMotion())setTimeout(()=>{try{celebrateBurst()}catch(e){}},900)}
 
+function bonusAllDialog(){
+  const L=liveEmps().filter(e=>e.active!==false);if(!L.length)return;
+  const m=openModal(`<div class="mh"><h2>🎁 Бонусы выплатить</h2><button class="iconbtn" data-x>✕</button></div><div class="mb">
+    <p class="small muted" style="margin-top:0">Впишите бонус тем, кому нужно. Пусто или 0 — бонуса нет. Бонусы не уменьшают «К выплате» и вычитаются из «Чистых Vanguard».</p>
+    <div class="grid2"><div class="field"><label class="lbl">Дата</label><input type="date" class="input" id="ba-date" value="${today()}"></div>
+    <div class="field"><label class="lbl">За что (для всех) <span class="muted" style="font-weight:400">— по желанию</span></label><input class="input" id="ba-reason" placeholder="например: итоги месяца"></div></div>
+    <div class="list" id="ba-list">${L.map(e=>`<div class="item" style="gap:10px;flex-wrap:wrap">${avatar(e,30)}<b class="grow" style="min-width:110px">${esc(e.name)}</b>
+      <input class="input num" data-ba="${e.id}" inputmode="numeric" placeholder="0 ₸" style="width:130px">
+      <input class="input" data-bar="${e.id}" placeholder="за что (по желанию)" style="flex:1;min-width:150px"></div>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><b>Всего: <span id="ba-tot">0 ₸</span></b><span class="small muted" id="ba-n"></span></div>
+  </div><div class="mf"><button class="btn pri big" data-ok>Выплатить бонусы</button><button class="btn" data-x>Отмена</button></div>`,{cls:'wide'});
+  $$('[data-x]',m).forEach(b=>b.onclick=()=>closeModal());
+  const read=()=>$$('[data-ba]',m).map(i=>({id:i.dataset.ba,a:num(i.value.replace(/\D/g,'')),r:($(`[data-bar="${i.dataset.ba}"]`,m).value||'').trim()})).filter(x=>x.a>0);
+  const upd=()=>{const x=read();$('#ba-tot',m).textContent=money(x.reduce((a,y)=>a+y.a,0));$('#ba-n',m).textContent=x.length?'· игроков: '+x.length:''};
+  $$('[data-ba]',m).forEach(i=>i.oninput=()=>{const d=i.value.replace(/\D/g,'');i.value=d?nfmt(Number(d)):'';upd()});
+  m.querySelector('[data-ok]').onclick=async()=>{const x=read();if(!x.length){toast('Впишите хотя бы один бонус');return}
+    const date=$('#ba-date',m).value||today(),all=$('#ba-reason',m).value.trim();closeModal();
+    S.payFlash={ids:x.map(y=>y.id),until:Date.now()+2600};
+    try{for(const y of x)await addBonus(y.id,y.a,date,y.r||all);toast('🎁 Бонусы выданы: '+x.length+' · '+money(x.reduce((a,y)=>a+y.a,0)))}catch(e){}};
+}
+
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
 function soundIcon(){const b=document.getElementById('sound');if(!b)return;b.innerHTML=soundOn()?'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>'}
@@ -3092,10 +3114,10 @@ function taskIsAssignee(t){const me=meId();return !!me&&t.assigneeId===me}
 function taskIsCreator(t){const me=meId();return !!me&&t.createdBy===me}
 function taskCanAct(t){return taskIsAssignee(t)||isTrainer()}
 function taskCanReview(t){return taskIsCreator(t)||isTrainer()}
-function taskCanEdit(t){return taskIsCreator(t)||isOwner()}
+function taskCanEdit(t){return taskIsCreator(t)||isTrainer()}
 function myOpenTasks(){const me=meId();if(!me)return 0;return liveTasks().filter(t=>(t.assigneeId===me&&(t.status==='sent'&&!t.declined||t.status==='work'))||(t.createdBy===me&&(t.status==='review'||t.declined))).length}
 function viewTasks(){
-  const me=meId();const f=S.tk.f;const all=liveTasks();const own=isOwner();
+  const me=meId();const f=S.tk.f;const all=liveTasks();const own=isTrainer();
   const vis=own?all:all.filter(t=>t.assigneeId===me||t.createdBy===me);
   const list=vis.filter(t=>f==='all'?true:f==='mine'?t.assigneeId===me:t.createdBy===me)
     .sort((a,b)=>String(b.statusAt||b.createdAt).localeCompare(String(a.statusAt||a.createdAt)));
@@ -3874,6 +3896,7 @@ function bindView(r){
     if(d.act==='waLogout')return waLogout();
     if(d.act==='payStmt'){e.stopPropagation();return exportStatement(d.emp,d.fmt)}
     if(d.act==='bonus'){e.stopPropagation();return bonusDialog(d.emp)}
+    if(d.act==='bonusAll'){e.stopPropagation();return bonusAllDialog()}
     if(d.unbonus){e.preventDefault();e.stopPropagation();return unBonus(d.unbonus)}
     if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
     if(d.act==='meBack'){S.meAs='';return render()}
