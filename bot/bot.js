@@ -202,7 +202,7 @@ async function book(e, o, city, det) {
     const created = Object.values(S.clients).find((c) => !before.has(c.id) && c.name === F.name);
     if (!created) return '⚠️ Не получилось: ' + (lastToast || 'проверьте данные');
     const n = ctx.liveClients().filter((c) => String(c.createdAt || '').slice(0, 7) === ctx.today().slice(0, 7)).length;
-    return `✅ *Есть бронь!*\n${F.name} — ${F.exam}, ${money(F.cost)}${det.plan !== '100' ? ' (' + det.plan + ')' : ''}\n${wd(o.date)} ${dd(o.date)} · ${o.start} · ${ctx.empName(o.techId)} + ${ctx.empName(o.teacherId)}\n${ctx.CITY_NAME[city]}${n >= 5 ? `\n🔥 Это уже ${n}-я бронь за месяц` : ''}\n\nКарточка на сайте: ${SITE}#${city}`;
+    return `✅ *Есть бронь!*${created.no ? ' #' + created.no : ''}\n${F.name} — ${F.exam}, ${money(F.cost)}${det.plan !== '100' ? ' (' + det.plan + ')' : ''}\n${wd(o.date)} ${dd(o.date)} · ${o.start} · ${ctx.empName(o.techId)} + ${ctx.empName(o.teacherId)}\n${ctx.CITY_NAME[city]}${n >= 5 ? `\n🔥 Это уже ${n}-я бронь за месяц` : ''}\n\nКарточка на сайте: ${SITE}#${city}`;
   });
 }
 

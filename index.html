@@ -703,6 +703,13 @@ tr.payflash td{animation:payFl 2.4s ease-out}
 @keyframes calmIn{from{opacity:0}to{opacity:1}}
 .view.calm.enter .kcard{animation:none}
 
+.cno{font-variant-numeric:tabular-nums;font-size:.82em;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.rtlist{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:240px;overflow:auto}
+.rtopt{text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
+.rtopt:hover{border-color:var(--accent)}
+.rtsel{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-soft);font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rtsel .btn{margin-left:auto}
+
 </style>
 </head>
 <body>
@@ -710,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 29.11 · 07:58</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 13:25</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -950,7 +957,7 @@ const S={db:null,user:null,uid:null,ownerAcc:false,canWrite:true,route:'',
   got:{},fresh:{},names:{},mode:'board',
   f:{q:'',exam:'',status:'',emp:'',from:'',to:'',arch:false},
   an:{city:'all',mode:'month',period:'',month:'',from:'',to:'',series:'decade'},
-  pay:{period:'',open:{}},exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
+  pay:{period:'',open:{},mode:'p10',month:''},meAs:'',exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
 
 function withDecide(st){if(st.some(x=>x.id==='decide'))return st;const out=st.slice();const i=out.findIndex(x=>x.id==='process');out.splice(i>=0?i+1:out.length,0,{id:'decide',name:'Нужно решить',color:'#E8743B'});return out}
 function cfg(){const c=S.config||{};return {priority:c.priority||null,retakeSplit:c.retakeSplit||{},statuses:withDecide((c.statusesV>=4&&c.statuses&&c.statuses.length)?c.statuses:DEFAULT_STATUSES),accrual:c.accrual||'exam',rules:c.rules||[],sessionMin:300}}
@@ -1081,7 +1088,7 @@ const ROUTES=[
   {id:'schedule',name:'Расписание',ic:'cal'},
   {id:'upcoming',name:'Ближайшие записи',ic:'clock'},
   {id:'tasks',name:'Задачи',ic:'check'},
-  {id:'payouts',name:'Выплаты по 10 дням',ic:'wallet'},
+  {id:'payouts',name:'Выплата',ic:'wallet'},
   {id:'staff',name:'Игроки',ic:'users',tr:1},
   {grp:'Продажи'},
   {id:'leads',name:'Лиды',ic:'funnel'},{id:'sales',name:'Аналитика продаж',ic:'trend',an:1},
@@ -1089,7 +1096,9 @@ const ROUTES=[
   {id:'analytics',name:'Аналитика',ic:'chart',an:1},{id:'expenses',name:'Расходы',ic:'receipt',own:1},
   {grp:'Система'},
   {id:'journal',name:'Журнал изменений',ic:'doc'},{id:'settings',name:'Настройки',ic:'gear',own:1}];
-function routeVis(r){return (!r.own||isOwner())&&(!r.tr||isTrainer())&&(!r.an||canSeeAnalytics())&&(!r.me||!!myEmp())}
+function routeVis(r){return (!r.own||isOwner())&&(!r.tr||isTrainer())&&(!r.an||canSeeAnalytics())&&(!r.me||!!myEmp()||isOwner())}
+function mePicker(){const me=cabEmp(),my=myEmp();return `<div class="toolbar"><span class="small muted">Кабинет игрока:</span><select class="select" id="me-as">${!my?'<option value="">— выберите игрока —</option>':''}${liveEmps().filter(e=>e.active!==false).map(e=>`<option value="${e.id}" ${me&&me.id===e.id?'selected':''}>${esc(e.name)}${my&&e.id===my.id?' (я)':''}</option>`).join('')}</select>${me&&my&&me.id!==my.id?'<button class="btn sm ghost" data-act="meBack">← Мой кабинет</button>':''}${me&&my&&me.id!==my.id?'<span class="chip acc">Вы смотрите кабинет: '+esc(me.name)+'</span>':''}</div>`}
+function cabEmp(){if(isOwner()&&S.meAs&&emp(S.meAs)&&!emp(S.meAs).deleted)return emp(S.meAs);return myEmp()}
 function routeOk(id){const r=ROUTES.find(x=>x.id===id);return r&&r.id&&routeVis(r)}
 function homeRoute(){return !isOwner()&&myEmp()?'me':'astana'}
 function readHash(){const h=location.hash.replace('#','');S.route=routeOk(h)?h:(S.route&&S.route!=='astana'&&routeOk(S.route)?S.route:homeRoute())}
@@ -1106,7 +1115,7 @@ function renderNav(){
 }
 
 const PAGE_SUB={me:'Ваши клиенты, записи и выплаты',schedule:'Слоты, экзамены и события команды',upcoming:'Ближайшие экзамены и пересдачи',tasks:'Задачи команды: передано → в процессе → feedback → окончено',
-  payouts:'Начисления по 10-дневным периодам — только закрытые сделки',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
+  payouts:'Начисления только по закрытым сделкам · 10 дней, месяц или всё время',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
   expenses:'Расходы и чистая прибыль',journal:'Последние 500 изменений',settings:'Статусы, правила и параметры'};
 function pageHead(r){const t=ROUTES.find(x=>x.id===r);if(!t)return '';let sub=PAGE_SUB[r]||'';
   if(CITY_NAME[r]||r==='all'){const L=liveClients().filter(c=>!c.archived&&(r==='all'||c.city===r));const op=L.filter(c=>!isClosed(c));sub=op.length+' в работе · '+money(op.reduce((a,c)=>a+calcClient(c).cost,0))+' сумма открытых сделок'}
@@ -1159,7 +1168,7 @@ function render(){
   if(CITY_NAME[r]&&r!=='general'||r==='all')html=viewBoard(r);
   else if(r==='staff')html=viewStaff();
   else if(r==='schedule')html=viewSchedule();
-  else if(r==='me')html=viewMe();
+  else if(r==='me')html=(isOwner()?mePicker():'')+viewMe();
   else if(r==='payouts')html=viewPayouts();
   else if(r==='analytics')html=viewAnalytics();
   else if(r==='expenses')html=viewExpenses();
@@ -1184,6 +1193,7 @@ function render(){
     const rm=$('[data-act="rmPhoto"]',v);if(rm&&me)rm.onclick=async e=>{e.preventDefault();try{await updDoc(BASE+'/employees/'+me.id,{photo:'',updatedAt:nowIso()});toast('Фото убрано')}catch(x){}}}
   if(r==='leads')bindLeads(v);
   if(r==='tasks')bindTasks(v);
+  if(r==='payouts'){const g=$('[data-seg="paymode"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay.mode=b.dataset.v;S.pay.open={};render()}}
   if(r==='settings')$$('[data-wag]',v).forEach(x=>x.onchange=()=>waToggleGroup(x.dataset.wag,x.checked));
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
@@ -1201,7 +1211,7 @@ function clientMatches(c,city){
   if(city!=='all'&&c.city!==city)return false;
   if(!f.arch&&c.archived)return false;
   if(f.arch&&!c.archived)return false;
-  if(f.q){const s=(c.name+' '+(c.comment||'')+' '+empName(c.teacherId)+' '+empName(c.techId)).toLowerCase();if(!s.includes(f.q.toLowerCase()))return false}
+  if(f.q){const s=(c.name+' '+(c.comment||'')+' '+empName(c.teacherId)+' '+empName(c.techId)+(c.no?' #'+c.no+' '+c.no:'')).toLowerCase();if(!s.includes(f.q.toLowerCase().trim()))return false}
   if(f.exam&&c.exam!==f.exam)return false;
   if(f.status&&c.status!==f.status)return false;
   if(f.emp){const ids=[c.teacherId,c.techId,c.soldBy,...((c.rates&&c.rates.extras)||[]).map(x=>x.empId)];if(!ids.includes(f.emp))return false}
@@ -1220,7 +1230,7 @@ function viewBoard(city){
     <div class="tabs"><button class="${S.mode==='board'?'on':''}" data-mode="board">Доска</button><button class="${S.mode==='table'?'on':''}" data-mode="table">Таблица</button></div>
   </div>
   <div class="toolbar">
-    <input class="input" id="f-q" placeholder="Поиск по имени…" value="${esc(S.f.q)}" style="min-width:200px">
+    <input class="input" id="f-q" placeholder="Поиск по имени или #номеру…" value="${esc(S.f.q)}" style="min-width:200px">
     <select class="select" data-f="exam"><option value="">Все экзамены</option>${EXAMS.map(x=>`<option ${S.f.exam===x?'selected':''}>${x}</option>`).join('')}</select>
     <select class="select" data-f="status"><option value="">Все статусы</option>${st.map(s=>`<option value="${s.id}" ${S.f.status===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <select class="select" data-f="emp"><option value="">Все игроки</option>${emps.map(e=>`<option value="${e.id}" ${S.f.emp===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
@@ -1269,7 +1279,8 @@ async function dropFlag(id,k){const c=S.clients[id];if(!c)return;
 function kcard(c,s,own,me,showCity){
   const r=calcClient(c);const open=!!(S.kopen&&S.kopen[c.id]);
   return `<div class="kcard ${open?'open':''}" draggable="${S.canWrite}" data-cid="${c.id}" style="--sc:${s.color}">
-    <div class="nm"><span>${esc(c.name||'Без имени')}</span><span class="badge" style="display:inline-flex;align-items:center">${examLabel(c)}</span></div>
+    <div class="nm"><span>${c.no?'<span class="cno">#'+c.no+'</span> ':''}${esc(c.name||'Без имени')}</span><span class="badge" style="display:inline-flex;align-items:center">${examLabel(c)}</span></div>
+    ${c.retakeOf?`<div class="small" style="color:var(--warn);font-weight:650;margin:-2px 0 4px">↻ Пересдача · ранее #${esc((S.clients[c.retakeOf]||{}).no||'')}</div>`:''}
     ${kflags(c,r)}
     ${open?`
     <div class="meta">${showCity?esc(CITY_NAME[c.city]||'')+' · ':''}${c.examDate?'Экзамен: '+dshow(c.examDate)+(c.examTime?' '+c.examTime:'')+'<br>':(statusById(c.status).id==='bron'?'<span class="muted">Дата не выбрана</span><br>':statusById(c.status).id==='offered'?'':'<span style="color:var(--warn);font-weight:600">Дата пока не выбрана</span><br>')}
@@ -1331,6 +1342,7 @@ function openClient(id,copy,presetStatus){
   F=src?JSON.parse(JSON.stringify(src)):blankClient(city);
   if(!F.rates)F.rates={teacher:0,tech:0,sales:0,extras:[]};
   if(!F.rates.extras)F.rates.extras=[];
+  F.rtOn=!!F.retakeOf;
   if(!F.dateMode)F.dateMode=F.slotId?'slot':(F.examDate?'manual':'tbd');
   const ss=F.sessionId&&S.sched[F.sessionId]&&!S.sched[F.sessionId].deleted?S.sched[F.sessionId]:null;F.sess=ss?{date:ss.date,start:ss.start,dur:ss.dur,techId:ss.techId,teacherId:ss.teacherId}:null;
   if(F.retake){const rs=F.retake.sessionId&&S.sched[F.retake.sessionId]&&!S.sched[F.retake.sessionId].deleted?S.sched[F.retake.sessionId]:null;F.retake.sess=rs?{date:rs.date,start:rs.start,dur:rs.dur,techId:rs.techId,teacherId:rs.teacherId}:null}
@@ -1519,8 +1531,9 @@ function drawClientForm(){
   if(c.status==='closed'&&!c.closed)setFormStatus('closed');
   const rt=c.retake;
   box.innerHTML=`
-  <div class="mh"><h2>${c.id?esc(c.name||'Клиент'):'Новый клиент'}</h2><button class="iconbtn" data-x>✕</button></div>
+  <div class="mh"><h2>${c.id?esc(c.name||'Клиент')+(c.no?' <span class="cno">#'+c.no+'</span>':''):'Новый клиент'}</h2><button class="iconbtn" data-x>✕</button></div>
   <div class="mb">
+    ${rtOfBlock(c)}
     <div class="field"><label class="lbl">Имя клиента</label><input class="input" id="c-name" value="${esc(c.name)}" placeholder="Фамилия Имя" autocomplete="off"></div>
     <div class="field"><label class="lbl">Экзамен</label><div class="seg" data-seg="exam">${EXAMS.filter(x=>x!=='IELTS'||c.exam==='IELTS'||(canAddIelts()&&c.city==='shymkent')).map(x=>`<button type="button" data-v="${esc(x)}" class="${c.exam===x?'on':''}" style="display:inline-flex;align-items:center">${examIcon(x,16)}${esc(x)}</button>`).join('')}</div>
       ${c.exam==='Другое'?`<input class="input" id="c-examOther" style="margin-top:8px" placeholder="Какой экзамен?" value="${esc(c.examOther||'')}">`:''}</div>
@@ -1699,6 +1712,7 @@ function bindClientForm(box){
   const txt={'c-name':'name','c-address':'address','c-level':'level','c-target':'target','c-deadline':'deadline','c-examOther':'examOther','c-payDate':'payDate','c-comment':'comment','c-decideNote':'decideNote','c-refundComment':'refundComment'};
   Object.entries(txt).forEach(([id,k])=>{const el=$('#'+id,box);if(el)el.oninput=()=>{F[k]=el.value}});
   const il=$('#c-infoLater',box);if(il)il.onchange=()=>{F.infoLater=il.checked;drawClientForm()};
+  bindRtOf(box);
   const md=$('#main-date',box);if(md)md.onchange=()=>{F.examDate=md.value};const mt=$('#main-time',box);if(mt)mt.onchange=()=>{F.examTime=mt.value};
   const rd=$('#retake-date',box);if(rd)rd.onchange=()=>{F.retake.date=rd.value};const rtm=$('#retake-time',box);if(rtm)rtm.onchange=()=>{F.retake.time=rtm.value};
   const rc=$('#rt-comment',box);if(rc)rc.oninput=()=>{F.retake.comment=rc.value};
@@ -1747,6 +1761,7 @@ async function saveClient(){
   if(!num(c.cost)){toast('Введите стоимость');$('#c-cost').focus();return}
   if(c.exam==='Другое'&&!String(c.examOther||'').trim()){toast('Укажите, какой экзамен');return}
   {const was=c.id&&S.clients[c.id]&&S.clients[c.id].exam==='IELTS';if(c.exam==='IELTS'&&c.city!=='shymkent'){toast('IELTS можно только для клиентов Шымкента');return}if(c.exam==='IELTS'&&!was&&!canAddIelts()){toast('Нет доступа к IELTS');return}}
+  if(c.rtOn&&!c.retakeOf){toast('Выберите клиента, который пришёл на пересдачу');return}
   if(!c.soldBy){toast('Укажите, кто продал');const el=$('#c-soldBy');if(el){el.focus();el.scrollIntoView({block:'center'})}return}
   const need=(cond,msg,id)=>{if(cond){toast(msg);const el=id&&$('#'+id);if(el){el.focus();el.scrollIntoView({block:'center'})}return true}return false};
   if((c.status==='offered'||(c.status==='bron'&&!c.infoLater))&&(need(!String(c.level||'').trim(),'Укажите уровень клиента','c-level')||need(!String(c.target||'').trim(),'Укажите, сколько баллов нужно','c-target')||need(!c.deadline,'Укажите дедлайн сдачи','c-deadline')))return;
@@ -1774,7 +1789,7 @@ async function saveClient(){
   const mainSess=c.dateMode==='slot'?c.sess:null;const rtSess=c.retake&&c.retake.dateMode==='slot'?c.retake.sess:null;
   const rt=c.retake?{kind:c.retake.kind||'free',fee:(c.retake.kind==='paid'||c.retake.kind==='expense')?Math.round(num(c.retake.fee)):0,...(c.retake.kind==='paid'&&('tPct' in c.retake)?{tPct:num(c.retake.tPct),hPct:num(c.retake.hPct),vPct:num(c.retake.vPct),...Object.fromEntries(['t','h','v'].flatMap(k=>[[k+'Mode',rtMode(c.retake,k)],[k+'Sum',Math.round(num(c.retake[k+'Sum']))]]))}:{}),comment:String(c.retake.comment||'').trim(),teacherId:(rtSess&&rtSess.teacherId)||c.retake.teacherId||'',techId:(rtSess&&rtSess.techId)||c.retake.techId||'',
     dateMode:rtSess||c.retake.slotId?'slot':(c.retake.date?'manual':'tbd'),slotId:rtSess?'':(c.retake.slotId||''),sessionId:'',date:c.retake.date||'',time:c.retake.time||''}:null;
-  const data={name:c.name.trim(),address:String(c.address||'').trim(),exam:c.exam,examOther:c.exam==='Другое'?String(c.examOther||'').trim():'',city:c.city,
+  const data={no:old&&old.no?old.no:nextClientNo(),retakeOf:c.rtOn&&c.retakeOf?c.retakeOf:'',name:c.name.trim(),address:String(c.address||'').trim(),exam:c.exam,examOther:c.exam==='Другое'?String(c.examOther||'').trim():'',city:c.city,
     dateMode:c.dateMode,slotId:c.dateMode==='slot'&&!mainSess?(c.slotId||''):'',sessionId:'',examDate:c.dateMode==='tbd'?'':(c.examDate||''),examTime:c.dateMode==='tbd'?'':(c.examTime||''),payDate:c.payDate||'',
     cost:Math.round(num(c.cost)),payPlan:c.payPlan,payParts:c.payPlan==='custom'?[]:c.payParts,paidMode:c.payPlan==='100'?'100':'other',paidPct:c.payPlan==='custom'?num(c.paidPct):pctFromParts(c.payPlan,c.payParts),
     soldBy:c.soldBy||'self',teacherId:c.exam==='IELTS'?'':(c.teacherId||''),techId:c.exam==='IELTS'?'':(c.techId||''),ieltsOrgId:c.exam==='IELTS'?(c.ieltsOrgId||''):'',curator:c.exam==='IELTS'?Math.round(num(c.curator)):0,vcomMode:c.exam==='IELTS'&&c.vcomMode==='sum'?'sum':'pct',vcomPct:c.exam==='IELTS'?num(c.vcomPct):0,vcomSum:c.exam==='IELTS'?Math.round(num(c.vcomSum)):0,status:c.status,
@@ -1866,7 +1881,7 @@ function viewStaff(){
     <div class="small muted" style="line-height:1.7">${rolesSummary(e)}</div>
     ${isNoPay(e.id)?'<div class="note" style="margin-top:12px">'+(e.access==='captain'?'Капитан — ':'')+'не получает проценты, всегда 0 ₸</div>':(()=>{const m=empMoney(e.id,L);return `<div class="row" style="margin-top:14px;gap:18px;align-items:flex-end"><div><div class="tiny muted">Заработано за всё время</div><div class="num" style="font-size:20px">${money(m.earned)}</div></div>
       <div><div class="tiny muted">Потенциально</div><div class="num" style="font-size:16px">${money(m.potential)}</div><div class="tiny muted">${m.openN?m.openN+' '+plural(m.openN,'сделка','сделки','сделок')+' в работе':'нет сделок в работе'}</div></div></div>`})()}
-    <div class="row" style="margin-top:12px"><button class="btn sm" data-emp-card="${e.id}">Карточка и выплаты</button><button class="btn ib sm" data-emp-edit="${e.id}" title="Изменить" aria-label="Изменить"><svg class="i" viewBox="0 0 24 24">${KIC.pencil}</svg></button><button class="btn ib sm danger" data-emp-del="${e.id}" title="Удалить" aria-label="Удалить"><svg class="i" viewBox="0 0 24 24">${KIC.trash}</svg></button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-emp-card="${e.id}">Карточка и выплаты</button><button class="btn sm" data-act="meOpen" data-emp="${e.id}">Кабинет</button><button class="btn ib sm" data-emp-edit="${e.id}" title="Изменить" aria-label="Изменить"><svg class="i" viewBox="0 0 24 24">${KIC.pencil}</svg></button><button class="btn ib sm danger" data-emp-del="${e.id}" title="Удалить" aria-label="Удалить"><svg class="i" viewBox="0 0 24 24">${KIC.trash}</svg></button></div>
   </div>`).join('')}</div>`;
 }
 function rolesSummary(e){
@@ -2004,54 +2019,89 @@ function allPeriodKeys(){
   while(guard++<400){out.push(k);if(k===maxK)break;k=nextPeriod(k)}
   return out.reverse();
 }
-function viewPayouts(){
-  const own=isOwner();const me=myEmp();
-  const keys=allPeriodKeys();
+function payScope(){
+  const keys=allPeriodKeys();const md=S.pay.mode||'p10';
   if(!S.pay.period||!keys.includes(S.pay.period))S.pay.period=currentKey();
-  const key=S.pay.period;const L=ledger();const rng=periodRange(key);
-  const closed=rng.end<today();
+  const months=[...new Set(keys.map(k=>k.slice(0,7)))];
+  if(!S.pay.month||!months.includes(S.pay.month))S.pay.month=currentKey().slice(0,7);
+  const sk=md==='all'?keys:md==='month'?keys.filter(k=>k.startsWith(S.pay.month+'-')):[S.pay.period];
+  return {keys,months,md,sk}}
+function monthLabel(ym){const [y,m]=ym.split('-').map(Number);return MONTHS[m-1]+' '+y}
+function aggRow(sk,empId,L){
+  const o={empId,total:0,paid:0,due:0,corrSum:0,corr:[],base:{byRole:{teacher:0,tech:0,sales:0,extra:0,ielts:0},clients:{}},pays:[]};
+  sk.forEach(k=>{const r=payRow(k,empId,L);o.total+=r.total;o.paid+=r.paid;o.due+=r.due;o.corrSum+=r.corrSum;o.corr.push(...r.corr);
+    Object.keys(o.base.byRole).forEach(x=>o.base.byRole[x]+=num(r.base.byRole[x]));
+    Object.entries(r.base.clients||{}).forEach(([cid,x])=>{const t=o.base.clients[cid]||(o.base.clients[cid]={name:x.name,amount:0,roles:[]});t.amount+=num(x.amount);(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)})});
+    paymentsOf(k,empId).forEach((p,i)=>o.pays.push({...p,key:k,i}))});
+  o.pays.sort((a,b)=>String(a.at||a.date).localeCompare(String(b.at||b.date)));return o}
+function viewPayouts(){
+  const own=isOwner();const me=myEmp();const L=ledger();
+  const {keys,months,md,sk}=payScope();
+  const allTime=keys;
   let empIds=own?liveEmps().map(e=>e.id):(me?[me.id]:[]);
-  const rows=empIds.map(id=>payRow(key,id,L)).filter(r=>r.total||r.paid||r.corr.length||(own&&emp(r.empId).active!==false));
-  const sel=`<select class="select" id="pay-period">${keys.map(k=>`<option value="${k}" ${k===key?'selected':''}>${periodLabel(k)}${k===currentKey()?' (текущий)':''}</option>`).join('')}</select>`;
-  const tb=`<div class="toolbar">${sel}<span class="chip ${closed?'':'acc'}">${closed?(S.periods[key]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span><div class="grow"></div>
+  const rows=empIds.map(id=>aggRow(sk,id,L)).filter(r=>r.total||r.paid||r.corr.length||(own&&md!=='all'&&emp(r.empId).active!==false));
+  const debtAll=empIds.reduce((a,id)=>a+aggRow(allTime,id,L).due,0);
+  const sel=md==='p10'?`<select class="select" id="pay-period">${keys.map(k=>`<option value="${k}" ${k===S.pay.period?'selected':''}>${periodLabel(k)}${k===currentKey()?' (текущий)':''}</option>`).join('')}</select>`
+    :md==='month'?`<select class="select" id="pay-month">${months.map(m=>`<option value="${m}" ${m===S.pay.month?'selected':''}>${monthLabel(m)}${m===currentKey().slice(0,7)?' (текущий)':''}</option>`).join('')}</select>`:'';
+  const rng=md==='p10'?periodRange(S.pay.period):null;
+  const tb=`<div class="toolbar">${seg('paymode',[{id:'p10',name:'10 дней'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],md)}${sel}${rng?`<span class="chip ${rng.end<today()?'':'acc'}">${rng.end<today()?(S.periods[S.pay.period]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span>`:''}<div class="grow"></div>
     ${own?`<button class="btn sm" data-act="payExport" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="payExport" data-fmt="pdf">PDF</button>
-    <button class="btn pri" data-act="payAll" ${rows.some(r=>r.due>0)&&S.canWrite?'':'disabled'}>Отметить всех как выплачено</button>`:''}</div>`;
+    <button class="btn pri" data-act="payAll" ${rows.some(r=>r.due>0)&&S.canWrite?'':'disabled'}>Выплатить всем</button>`:''}</div>`;
   if(!own&&!me)return tb+'<div class="card empty"><b>Аккаунт не привязан к игроку</b>Попросите тренера привязать ваш аккаунт в разделе «Игроки», чтобы видеть свои заработки.</div>';
-  if(!rows.length)return tb+'<div class="card empty"><b>В этом периоде начислений нет</b>Начисления появятся, когда сделки будут закрыты в этом периоде.</div>';
+  const scopeName=md==='all'?'за всё время':md==='month'?'за '+monthLabel(S.pay.month).toLowerCase():'за '+periodLabel(S.pay.period);
+  const kp=`<div class="kpis">${kpi('wallet',own?'Общий долг за всё время':'Мне должны за всё время',money(debtAll),{hero:true,sub:'Сколько ещё не выплачено по всем закрытым сделкам за всё время'})}
+    ${kpi('clock','К выплате '+scopeName,money(rows.reduce((a,r)=>a+Math.max(0,r.due),0)))}
+    ${kpi('coins','Начислено '+scopeName,money(rows.reduce((a,r)=>a+r.total,0)))}
+    ${kpi('check','Выплачено '+scopeName,money(rows.reduce((a,r)=>a+r.paid,0)))}</div>`;
+  if(!rows.length)return tb+kp+'<div class="card empty"><b>Начислений нет</b>Начисления появятся, когда сделки будут закрыты.</div>'+payHistory(sk,empIds,own);
   const R=x=>`<td class="r">${nfmt(x)}</td>`;const hasI=rows.some(r=>r.base.byRole.ielts);const RI=x=>hasI?R(x||0):'';
   const sum=k=>rows.reduce((a,r)=>a+(typeof k==='function'?k(r):r[k]),0);
-  const body=rows.map(r=>{const e=emp(r.empId);const open=S.pay.open[r.empId];
-    const pays=paymentsOf(key,r.empId);
+  const body=rows.map(r=>{const e=emp(r.empId);const open=S.pay.open[r.empId];const pays=r.pays;
     const fl=S.payFlash&&Date.now()<S.payFlash.until&&S.payFlash.ids.includes(r.empId);
+    const lastPay=pays.length?'<span class="chip acc">✓ '+dshow(pays[pays.length-1].date)+'</span>':'';
     return `<tr class="click ${fl?'payflash':''}" data-pay-open="${r.empId}"><td>${fl?'<span class="paychk">✓</span>':''}<b>${esc(e?e.name:'')}</b> <span class="muted small">${open?'▾':'▸'}</span></td>${R(r.base.byRole.teacher)}${R(r.base.byRole.tech)}${R(r.base.byRole.sales)}${RI(r.base.byRole.ielts)}${R(r.base.byRole.extra)}
       <td class="r">${r.corrSum?(r.corrSum>0?'+':'')+nfmt(r.corrSum):'—'}</td><td class="r"><b>${nfmt(r.total)}</b></td>${R(r.paid)}<td class="r"><b style="color:${r.due>0?'var(--accent)':r.due<0?'var(--danger)':'inherit'}">${r.due<0?'переплата '+nfmt(-r.due):nfmt(r.due)}</b></td>
-      <td>${own?(r.due>0?`<button class="btn sm pri" data-pay="${r.empId}" ${S.canWrite?'':'disabled'}>Выплачено</button>`:(pays.length?'<span class="chip acc">✓ '+dshow(pays[pays.length-1].date)+'</span>':'')):(pays.length?'<span class="chip acc">✓ '+dshow(pays[pays.length-1].date)+'</span>':'')}</td></tr>
+      <td style="white-space:nowrap">${own&&r.due>0?`<button class="btn sm pri" data-pay="${r.empId}" ${S.canWrite?'':'disabled'}>Выплатить</button>`:lastPay}${own?` <button class="btn sm ghost" data-act="meOpen" data-emp="${r.empId}" title="Открыть кабинет игрока">Кабинет</button>`:''}</td></tr>
       ${open?`<tr class="sub"><td colspan="${hasI?11:10}" style="white-space:normal">
-        <div><b>Клиенты${r.frozen?' (на момент закрытия периода)':''}:</b> ${Object.entries(r.base.clients).map(([cid,x])=>esc(x.name)+(x.roles&&x.roles.length?' <span class="muted">('+x.roles.map(roleWord).join(', ')+')</span>':'')+' — '+money(x.amount)).join('; ')||'—'}</div>
+        <div><b>Клиенты:</b> ${Object.entries(r.base.clients).map(([cid,x])=>{const cc=S.clients[cid];return (cc&&cc.no?'<span class="cno">#'+cc.no+'</span> ':'')+esc(x.name)+(x.roles&&x.roles.length?' <span class="muted">('+x.roles.map(roleWord).join(', ')+')</span>':'')+' — '+money(x.amount)}).join('; ')||'—'}</div>
         ${r.corr.length?`<div style="margin-top:6px"><b>Корректировки после закрытия:</b> ${r.corr.map(x=>esc(x.name)+(x.removed?' (удалён/перенесён)':' (изменён)')+' '+(x.diff>0?'+':'−')+money(Math.abs(x.diff))).join('; ')}</div>`:''}
-        ${pays.length?`<div style="margin-top:6px"><b>Выплаты:</b> ${pays.map((p,i)=>dshow(p.date)+' — '+money(p.amount)+(own?` <a href="#" data-unpay="${r.empId}" data-i="${i}">отменить</a>`:'')).join('; ')}</div>`:''}
+        ${pays.length?`<div style="margin-top:6px"><b>Выплаты:</b> ${pays.map(p=>dshow(p.date)+' — '+money(p.amount)+(own?` <a href="#" data-unpay="${r.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a>`:'')).join('; ')}</div>`:''}
       </td></tr>`:''}`}).join('');
-  return tb+`<div class="tablewrap"><table class="t"><thead><tr><th>Игрок</th><th class="r">Как учитель</th><th class="r">Как тех</th><th class="r">За продажи</th>${hasI?'<th class="r">Организатор IELTS</th>':''}<th class="r">Доплаты</th><th class="r">Корректировки</th><th class="r">Итого</th><th class="r">Выплачено</th><th class="r">К выплате</th><th></th></tr></thead>
+  return tb+kp+`<div class="tablewrap"><table class="t"><thead><tr><th>Игрок</th><th class="r">Как учитель</th><th class="r">Как тех</th><th class="r">За продажи</th>${hasI?'<th class="r">Организатор IELTS</th>':''}<th class="r">Доплаты</th><th class="r">Корректировки</th><th class="r">Итого</th><th class="r">Выплачено</th><th class="r">К выплате</th><th></th></tr></thead>
   <tbody>${body}</tbody><tfoot><tr><td>Итого</td>${R(sum(r=>r.base.byRole.teacher))}${R(sum(r=>r.base.byRole.tech))}${R(sum(r=>r.base.byRole.sales))}${RI(sum(r=>r.base.byRole.ielts||0))}${R(sum(r=>r.base.byRole.extra))}${R(sum('corrSum'))}${R(sum('total'))}${R(sum('paid'))}${R(sum('due'))}<td></td></tr></tfoot></table></div>
-  <p class="small muted">Игрокам начисляется только по закрытым сделкам — в период даты закрытия (с учётом возвратов). Нажмите на строку, чтобы увидеть клиентов и корректировки. Если клиента изменили после закрытия периода, разница показывается в «Корректировках», а уже выплаченные суммы не меняются — остаток или переплата видны в «К выплате».</p>`;
+  <p class="small muted">Игрокам начисляется только по закрытым сделкам — в период даты закрытия (с учётом возвратов). «Выплатить» закрывает долг игрока в выбранном промежутке — после этого у него в кабинете «К выплате» снова 0. Нажмите на строку, чтобы увидеть клиентов.</p>`+payHistory(sk,empIds,own);
 }
-function payDialog(empIds,key){
-  const L=ledger();const rows=empIds.map(id=>payRow(key,id,L)).filter(r=>r.due>0);
+function payHistory(sk,empIds,own){
+  const list=[];sk.forEach(k=>empIds.forEach(id=>paymentsOf(k,id).forEach((p,i)=>list.push({...p,key:k,i,empId:id}))));
+  list.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
+  return `<div class="card" style="margin-top:16px"><div class="sectiontitle" style="margin-top:0">История выплат</div>
+    ${list.length?`<div class="tablewrap" style="box-shadow:none"><table class="t"><thead><tr><th>Дата</th><th>Игрок</th><th class="r">Сумма</th><th>За период</th><th>Кто отметил</th>${own?'<th></th>':''}</tr></thead><tbody>
+    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${money(p.amount)}</b></td><td>${periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td><a href="#" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a></td>`:''}</tr>`).join('')}</tbody></table></div>`
+    :'<div class="muted small">Выплат пока не было.</div>'}</div>`}
+function payDialog(empIds,keys){
+  keys=Array.isArray(keys)?keys:[keys];const L=ledger();
+  const order=keys.slice().sort((a,b)=>periodRange(a).start.localeCompare(periodRange(b).start));
+  const rows=empIds.map(id=>{const parts=order.map(k=>({k,due:payRow(k,id,L).due})).filter(x=>x.due>0);return {empId:id,parts,due:parts.reduce((a,x)=>a+x.due,0)}}).filter(r=>r.due>0);
   if(!rows.length)return;
   const one=rows.length===1;
-  const m=openModal(`<div class="mh"><h2>${one?'Выплата: '+esc(emp(rows[0].empId).name):'Выплатить всем'}</h2></div><div class="mb">
-    <p class="muted small" style="margin-top:0">${periodLabel(key)}</p>
+  const m=openModal(`<div class="mh"><h2>${one?'Выплатить: '+esc(emp(rows[0].empId).name):'Выплатить всем'}</h2></div><div class="mb">
+    <p class="muted small" style="margin-top:0">${keys.length===1?periodLabel(keys[0]):'Долг за '+(S.pay.mode==='all'?'всё время':monthLabel(S.pay.month).toLowerCase())}</p>
     ${one?`<div class="field"><label class="lbl">Сумма, ₸</label><input class="input num" id="p-amt" inputmode="numeric" value="${nfmt(rows[0].due)}"></div>`:`<div class="small">${rows.map(r=>esc(emp(r.empId).name)+': <b>'+money(r.due)+'</b>').join('<br>')}<div style="margin-top:8px">Всего: <b>${money(rows.reduce((a,r)=>a+r.due,0))}</b></div></div>`}
     <div class="field" style="margin-top:12px"><label class="lbl">Дата выплаты</label><input type="date" class="input" id="p-date" value="${today()}"></div>
-  </div><div class="mf"><button class="btn pri big" data-ok>Отметить как выплачено</button><button class="btn" data-no>Отмена</button></div>`,{cls:'narrow'});
+  </div><div class="mf"><button class="btn pri big" data-ok>Выплатить</button><button class="btn" data-no>Отмена</button></div>`,{cls:'narrow'});
   m.querySelector('[data-no]').onclick=()=>closeModal();
   m.querySelector('[data-ok]').onclick=async()=>{
     const date=$('#p-date').value||today();const amt=one?num($('#p-amt').value.replace(/\D/g,'')):null;
+    if(one&&!(amt>0)){toast('Введите сумму');return}
     closeModal();
-    const cur=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
-    rows.forEach(r=>{(cur.byEmp[r.empId]=cur.byEmp[r.empId]||[]).push({amount:one?amt:r.due,date,at:nowIso(),by:S.uid||''})});
+    const byKey={};const push=(k,id,a)=>{if(a<=0)return;(byKey[k]=byKey[k]||[]).push({id,a})};
+    rows.forEach(r=>{if(one){let rem=amt;r.parts.forEach((p,i)=>{const a=i===r.parts.length-1?rem:Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a});}
+      else r.parts.forEach(p=>push(p.k,r.empId,p.due))});
     S.payFlash={ids:rows.map(r=>r.empId),until:Date.now()+2600};
-    try{await setDoc(BASE+'/payments/'+key,cur);toast('Выплата отмечена ✓')}catch(e){}
+    try{for(const k of Object.keys(byKey)){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
+        byKey[k].forEach(x=>(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:Math.round(x.a),date,at:nowIso(),by:S.uid||''}));
+        await setDoc(BASE+'/payments/'+k,cur)}
+      toast('Выплачено ✓')}catch(e){}
   };
 }
 async function unpay(key,empId,i){
@@ -2645,7 +2695,7 @@ function calmDecide(name){
   if(!noMotion()){const w=document.createElement('div');w.className='fxwave';document.body.appendChild(w);setTimeout(()=>w.remove(),2600)}
   fxBanner('calm',`<div class="fx-t">${esc(pickOne(DECIDE_PHRASES))}</div><div class="fx-s">${esc(name||'')} — нужно решить</div>`,3200);
 }
-function myWorkClients(){const me=myEmp();if(!me)return [];
+function myWorkClients(){const me=cabEmp();if(!me)return [];
   const mine=c=>c.teacherId===me.id||c.techId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id);
   return liveClients().filter(c=>!c.archived&&mine(c)&&statusById(c.status).id!=='closed')}
 function showMyWork(){
@@ -2790,6 +2840,36 @@ function waBotCard(){
   </div>`}
 async function waToggleGroup(k,on){const b=(S.bot||{}).state||{};const g={...(b.groups||{})};if(!g[k])return;g[k]={...g[k],on};try{await S.db.doc(BASE+'/bot/state').update({groups:g});toast(on?'Бот отвечает в группе':'Бот молчит в группе')}catch(e){}}
 async function waLogout(){if(!await ask('Отвязать номер бота?','Бот выйдет из WhatsApp, и здесь появится новый QR-код для подключения.'))return;try{await S.db.doc(BASE+'/bot/state').update({cmd:'logout'});toast('Команда отправлена боту')}catch(e){}}
+
+/* ===== Номера клиентов (#1001…) и «пришёл на пересдачу» ===== */
+function nextClientNo(){let mx=1000;Object.values(S.clients||{}).forEach(c=>{const n=num(c.no);if(n>mx)mx=n});return mx+1}
+let numbering=false;
+async function assignClientNos(){
+  if(numbering||!isTrainer()||!S.canWrite||!S.fresh.clients)return;
+  const all=Object.values(S.clients||{});const seen=new Set();const todo=[];
+  all.slice().sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id))).forEach(c=>{const n=num(c.no);if(!n||seen.has(n))todo.push(c);else seen.add(n)});
+  if(!todo.length)return;numbering=true;let mx=Math.max(1000,...[...seen]);
+  try{for(const c of todo){mx++;await S.db.doc(BASE+'/clients/'+c.id).update({no:mx})}}catch(e){}
+  numbering=false}
+function rtOfBlock(c){
+  if(c.id&&!c.retakeOf){const next=Object.values(S.clients).filter(x=>!x.deleted&&x.retakeOf===c.id);
+    return next.length?`<div class="note small" style="margin-bottom:10px">↻ Пришёл снова на пересдачу: ${next.map(x=>'<b>#'+esc(x.no||'')+'</b> '+esc(statusById(x.status).name)).join(', ')}</div>`:''}
+  const src=c.retakeOf&&S.clients[c.retakeOf];
+  return `<div class="field rtof"><label class="row small" style="gap:8px;cursor:pointer"><input type="checkbox" id="c-rtOn" ${c.rtOn?'checked':''}> <b>Пришёл на пересдачу</b> <span class="muted">— клиент из закрытых сделок</span></label>
+    ${c.rtOn?(src?`<div class="rtsel"><span class="cno">#${esc(src.no||'')}</span> <b>${esc(src.name)}</b> · ${examLabel(src)} · ${esc(CITY_NAME[src.city]||'')}${src.closed&&src.closed.date?' · закрыт '+dshow(src.closed.date):''} <button type="button" class="btn sm ghost" id="c-rtClear">Сменить</button></div>
+      <div class="tiny muted" style="margin-top:4px">Это новая сделка. Прошлая сдача остаётся закрытой со своими расчётами и выплатами.</div>`
+      :`<input class="input" id="c-rtq" placeholder="Имя или #номер клиента…" value="${esc(c._rtq||'')}" autocomplete="off" style="margin-top:8px"><div id="rt-list" class="rtlist">${rtList(c._rtq)}</div>`):''}</div>`}
+function rtList(q){q=String(q||'').toLowerCase().replace('#','').trim();
+  const L=Object.values(S.clients).filter(x=>!x.deleted&&isClosed(x)).filter(x=>!q||(x.name||'').toLowerCase().includes(q)||String(x.no||'').includes(q))
+    .sort((a,b)=>String((b.closed&&b.closed.date)||'').localeCompare(String((a.closed&&a.closed.date)||''))).slice(0,8);
+  return L.length?L.map(x=>`<button type="button" class="rtopt" data-rtpick="${x.id}"><span class="cno">#${esc(x.no||'')}</span> <b>${esc(x.name)}</b> <span class="muted">· ${examLabel(x)} · ${esc(CITY_NAME[x.city]||'')}${x.closed&&x.closed.date?' · закрыт '+dshow(x.closed.date):''}</span></button>`).join(''):'<div class="tiny muted" style="padding:6px 2px">Нет закрытых сделок по такому запросу</div>'}
+function bindRtOf(box){
+  const on=$('#c-rtOn',box);if(on)on.onchange=()=>{F.rtOn=on.checked;if(!on.checked)F.retakeOf='';drawClientForm()};
+  const q=$('#c-rtq',box);if(q)q.oninput=()=>{F._rtq=q.value;const l=$('#rt-list',box);if(l)l.innerHTML=rtList(q.value)};
+  const l=$('#rt-list',box);if(l)l.onclick=e=>{const b=e.target.closest('[data-rtpick]');if(!b)return;const src=S.clients[b.dataset.rtpick];if(!src)return;
+    F.retakeOf=src.id;if(!String(F.name||'').trim())F.name=src.name;if(!F.id){F.city=src.city;if(src.exam&&src.exam!=='IELTS')F.exam=src.exam;if(src.examOther)F.examOther=src.examOther}drawClientForm()};
+  const cl=$('#c-rtClear',box);if(cl)cl.onclick=()=>{F.retakeOf='';drawClientForm()};
+}
 
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
@@ -3160,7 +3240,8 @@ function openRule(id){
 
 /* ===== МОЙ КАБИНЕТ ===== */
 function viewMe(){
-  const me=myEmp();if(!me)return '<div class="card empty"><b>Кабинет недоступен</b>Ваш аккаунт не привязан к игроку.</div>';
+  const me=cabEmp();const pick='';
+  if(!me)return pick+'<div class="card empty"><b>'+(isOwner()?'Выберите игрока':'Кабинет недоступен')+'</b>'+(isOwner()?'Здесь можно открыть кабинет любого игрока: его клиентов, записи и сколько выплаты он ждёт.':'Ваш аккаунт не привязан к игроку.')+'</div>';
   const L=ledger();const keys=allPeriodKeys();const cur=currentKey();const ym=today().slice(0,7);
   const hist=keys.map(k=>({k,...payRow(k,me.id,L)})).filter(r=>r.total||r.paid);
   const due=hist.reduce((a,r)=>a+r.due,0),paidAll=hist.reduce((a,r)=>a+r.paid,0),earnedAll=hist.reduce((a,r)=>a+r.total,0);
@@ -3222,7 +3303,7 @@ function viewMe(){
       :'<div class="card empty"><b>Пока нет клиентов</b>Клиенты появятся здесь, когда вас укажут в анкете.</div>'}`;
 }
 function drawMe(){
-  const me=myEmp();if(!me||!$('#ch-me'))return;
+  const me=cabEmp();if(!me||!$('#ch-me'))return;
   withChart(()=>{if(S.route!=='me'||!$('#ch-me'))return;const L=ledger();const cs=getComputedStyle(document.documentElement);
     let k=currentKey();const ks=[];for(let i=0;i<9;i++){ks.unshift(k);k=prevPeriod(k)}
     const rows=ks.map(x=>payRow(x,me.id,L));
@@ -3639,10 +3720,11 @@ function exportClients(fmt){
   exportTable('Клиенты_'+(CITY_NAME[city]||'Все')+'_'+today(),h,rows,fmt);
 }
 function exportPayouts(fmt){
-  const key=S.pay.period;const L=ledger();
-  const rows=liveEmps().map(e=>payRow(key,e.id,L)).filter(r=>r.total||r.paid).map(r=>{const p=paymentsOf(key,r.empId);return [empName(r.empId),r.base.byRole.teacher,r.base.byRole.tech,r.base.byRole.sales,r.base.byRole.ielts||0,r.base.byRole.extra,r.corrSum,r.total,r.paid,r.due,p.length?dshow(p[p.length-1].date):'']});
+  const {sk,md}=payScope();const L=ledger();
+  const rows=liveEmps().map(e=>aggRow(sk,e.id,L)).filter(r=>r.total||r.paid).map(r=>{const p=r.pays;return [empName(r.empId),r.base.byRole.teacher,r.base.byRole.tech,r.base.byRole.sales,r.base.byRole.ielts||0,r.base.byRole.extra,r.corrSum,r.total,r.paid,r.due,p.length?dshow(p[p.length-1].date):'']});
   const tot=['Итого',...[1,2,3,4,5,6,7,8,9].map(i=>rows.reduce((a,r)=>a+r[i],0)),''];
-  exportTable('Выплаты_'+periodLabel(key).replace(/\s/g,'_'),['Игрок','Как учитель','Как тех','За продажи','Организатор IELTS','Доплаты','Корректировки','Итого','Выплачено','К выплате','Дата выплаты'],[...rows,tot],fmt);
+  const nm=md==='all'?'всё_время':md==='month'?monthLabel(S.pay.month).replace(/\s/g,'_'):periodLabel(S.pay.period).replace(/\s/g,'_');
+  exportTable('Выплата_'+nm,['Игрок','Как учитель','Как тех','За продажи','Организатор IELTS','Доплаты','Корректировки','Итого','Выплачено','К выплате','Дата выплаты'],[...rows,tot],fmt);
 }
 
 /* ===== обработчики ===== */
@@ -3651,23 +3733,25 @@ function bindView(r){
   v.onclick=async e=>{
     if((r==='schedule'||r==='me')&&schedClick(e))return;
     if(e.target.closest('[data-act="myWork"]')){showMyWork();return}
-    if(e.target.closest('[data-act="myFree"]')){const m=myEmp();openSlots(null,m&&m.id);return}
+    if(e.target.closest('[data-act="myFree"]')){const m=cabEmp();openSlots(null,m&&m.id);return}
     const kf=e.target.closest('[data-kflag]');if(kf){e.stopPropagation();const [id,k]=kf.dataset.kflag.split('|');dropFlag(id,k);return}
     const kt=e.target.closest('[data-ktoggle]');if(kt){e.stopPropagation();const id=kt.dataset.ktoggle;S.kopen=S.kopen||{};S.kopen[id]=!S.kopen[id];const card=kt.closest('.kcard');const c=S.clients[id];
       if(card&&c){card.outerHTML=kcard(c,statusById(c.status),isOwner(),myEmp(),S.route==='all')}return}
     const t=e.target.closest('[data-act],[data-mode],[data-cid],[data-emp-edit],[data-emp-del],[data-emp-card],[data-staff],[data-pay],[data-pay-open],[data-unpay],[data-anmode],[data-anser],[data-exp],[data-rule-edit],[data-rule-del],[data-st-up],[data-st-del],[data-seg] button');
     if(!t)return;const d=t.dataset;
-    if(d.unpay!==undefined){e.preventDefault();e.stopPropagation();return unpay(S.pay.period,d.unpay,Number(d.i))}
+    if(d.unpay!==undefined){e.preventDefault();e.stopPropagation();return unpay(d.key||S.pay.period,d.unpay,Number(d.i))}
     if(d.act==='newClient'){if(!liveEmps().length){toast('Сначала добавьте игроков');location.hash='staff';return}return openClient(null)}
     if(d.act==='clearF'){S.f={q:'',exam:'',status:'',emp:'',from:'',to:'',arch:false};return render()}
     if(d.act==='exportClients')return exportClients(d.fmt);
     if(d.act==='newEmp')return openEmp(null);
-    if(d.act==='payAll')return payDialog(liveEmps().map(x=>x.id),S.pay.period);
+    if(d.act==='payAll')return payDialog(liveEmps().map(x=>x.id),payScope().sk);
     if(d.act==='payExport')return exportPayouts(d.fmt);
     if(d.act==='newExp')return openExp(null);
     if(d.act==='newLead')return openLead(null);
     if(d.act==='newTask')return openTask(null);
     if(d.act==='waLogout')return waLogout();
+    if(d.act==='meBack'){S.meAs='';return render()}
+    if(d.act==='meOpen'){S.meAs=d.emp;location.hash='#me';return}
     if(d.act==='importLeads')return importLeads();
     if(d.act==='clearLd'){S.ld={q:'',city:'',seller:''};return render()}
     if(d.act==='goSched'){S.sch.mine=true;location.hash='schedule';return}
@@ -3682,7 +3766,7 @@ function bindView(r){
     if(d.empDel)return deleteEmp(d.empDel);
     if(d.empCard)return openEmpCard(d.empCard);
     if(d.staff){S.staff.show=d.staff;return render()}
-    if(d.pay){e.stopPropagation();return payDialog([d.pay],S.pay.period)}
+    if(d.pay){e.stopPropagation();return payDialog([d.pay],payScope().sk)}
     if(d.payOpen){S.pay.open[d.payOpen]=!S.pay.open[d.payOpen];return render()}
     if(d.anmode){S.an.mode=d.anmode;return render()}
     if(d.anser){S.an.series=d.anser;return render()}
@@ -3700,6 +3784,8 @@ function bindView(r){
   on('#f-q','oninput',e=>{S.f.q=e.target.value;schedule()});
   $$('[data-f]',v).forEach(el=>el.onchange=()=>{const k=el.dataset.f;S.f[k]=el.type==='checkbox'?el.checked:el.value;render()});
   on('#pay-period','onchange',e=>{S.pay.period=e.target.value;S.pay.open={};render()});
+  on('#pay-month','onchange',e=>{S.pay.month=e.target.value;S.pay.open={};render()});
+  on('#me-as','onchange',e=>{S.meAs=e.target.value;render()});
   on('#an-city','onchange',e=>{S.an.city=e.target.value;render()});
   on('#an-period','onchange',e=>{S.an.period=e.target.value;render()});
   on('#an-month','onchange',e=>{S.an.month=e.target.value;render()});
@@ -3741,7 +3827,7 @@ async function init(){
 }
 let viewerDone=false;
 function afterData(){
-  try{splashCheck();paidCheck()}catch(e){}
+  try{splashCheck();paidCheck();assignClientNos()}catch(e){}
   if(!viewerDone&&S.uid&&S.fresh.viewers&&S.canWrite){viewerDone=true;const v=S.viewers[S.uid];const d=today();
     const login=emailToLogin(S.email);
     if(!v)setDoc(BASE+'/viewers/'+S.uid,{firstSeen:nowIso(),lastSeen:d,login}).catch(()=>{});
