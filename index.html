@@ -717,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 14:18</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 14:21</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -831,7 +831,14 @@ function prevPeriod(key){let [y,m,p]=key.split('-').map(Number);p--;if(p<1){p=3;
 function payDayOf(key){const [y,m,p]=key.split('-').map(Number);return p===1?isoDate(y,m,10):p===2?isoDate(y,m,20):(m===12?isoDate(y+1,1,1):isoDate(y,m+1,1))}
 function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const pd=payDayOf(key);
   return (p===1?'1–10 '+MONTHS_GEN[m-1]:p===2?'10–20 '+MONTHS_GEN[m-1]:'20 '+MONTHS_GEN[m-1]+' – 1 '+MONTHS_GEN[Number(pd.slice(5,7))-1])+' '+y+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
-function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+/* Время Астаны (UTC+5) — всегда, на любом устройстве */
+const KZ_OFF=300;
+function kzOf(t){const d=t instanceof Date?t:new Date(t===undefined?Date.now():t);return new Date(d.getTime()+(d.getTimezoneOffset()+KZ_OFF)*60000)}
+function kzNow(){return kzOf()}
+function kzMs(date,time){const [y,m,d]=String(date).split('-').map(Number);const [h,mi]=String(time||'00:00').split(':').map(Number);return Date.UTC(y,m-1,d,h||0,mi||0)-KZ_OFF*60000}
+function kzStamp(iso){if(!iso)return '';const d=kzOf(iso);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function kzDay(iso){if(!iso)return '';const d=kzOf(iso);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function nowHM(){const d=kzNow();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function happened(date,time){if(!date)return false;const td=today();if(date<td)return true;if(date>td)return false;return !time||time<=nowHM()}
 function examPassed(c){return happened(c.examDate,c.examTime)}
 function stageShare(c){const pl=planOf(c),P=PAY_PLANS[pl];if(!P||P.length<2)return 1;return (100-P[P.length-1])/100}
@@ -950,7 +957,7 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function money(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s ]/g,' ')+' ₸'}
 function nfmt(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s ]/g,' ')}
-function today(){const d=new Date();return isoDate(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function today(){const d=kzNow();return isoDate(d.getFullYear(),d.getMonth()+1,d.getDate())}
 function dshow(d){if(!d)return '—';const p=d.slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0]}
 function nowIso(){return new Date().toISOString()}
 
@@ -1382,7 +1389,7 @@ function partIds(x){return x.type==='session'?[x.techId,x.teacherId]:[x.playerId
 const HOLD_HOURS=12,OFFER_COLOR='#E0A400';
 function sessLive(x){if(!(x&&!x.deleted&&x.type==='session'&&x.clientId&&S.clients[x.clientId]&&!S.clients[x.clientId].deleted))return false;
   if(x.bookKind==='offer'){const c=S.clients[x.clientId];return !!x.expiresAt&&x.expiresAt>nowIso()&&statusById(c.status).id==='offered'}return true}
-function holdLabel(iso){if(!iso)return '';const d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinutes())+(isoOf(d)===today()?' сегодня':isoOf(d)===addDays(today(),1)?' завтра':' '+dshow(isoOf(d)).slice(0,5))}
+function holdLabel(iso){if(!iso)return '';const d=kzOf(iso);return pad(d.getHours())+':'+pad(d.getMinutes())+(isoOf(d)===today()?' сегодня':isoOf(d)===addDays(today(),1)?' завтра':' '+dshow(isoOf(d)).slice(0,5))}
 function offerExpired(c){return statusById(c.status).id==='offered'&&c.offerExpires&&c.offerExpires<=nowIso()}
 function busyOf(pid,date,excl){
   const out=liveSched().filter(x=>x.date===date&&partIds(x).includes(pid)&&(
@@ -1408,7 +1415,7 @@ function freeAt(pid,city,date,a,b,excl,gap){
   return inWindow(pid,date,a)&&!busyNear(pid,date,excl).some(([x])=>Math.abs(x-a)<L);
 }
 function pairOptions(city,excl,from,to){
-  const L=cfg().sessionMin;const td=today();const nm=new Date().getHours()*60+new Date().getMinutes();
+  const L=cfg().sessionMin;const td=today();const nm=kzNow().getHours()*60+kzNow().getMinutes();
   const techs=liveEmps().filter(e=>e.active!==false&&hasRole(e,city,'tech'));
   const teachers=liveEmps().filter(e=>e.active!==false&&hasRole(e,city,'teacher'));
   const out=[];const seen=new Set();
@@ -1631,7 +1638,7 @@ function drawClientForm(){
     </div>`:''}
     <div class="calc" id="calcbox"></div>
     ${c.id&&(c.history||[]).length&&own?`<details style="margin-top:16px"><summary class="small muted" style="cursor:pointer">Журнал изменений (${c.history.length})</summary>
-      <div class="small" style="margin-top:8px">${c.history.slice().reverse().map(h=>`<div style="padding:4px 0">${dshow(h.at)} ${String(h.at).slice(11,16)} — <b>${esc(accName(h.by))}</b>: ${esc(h.action)}</div>`).join('')}</div></details>`:''}
+      <div class="small" style="margin-top:8px">${c.history.slice().reverse().map(h=>`<div style="padding:4px 0">${kzStamp(h.at)} — <b>${esc(accName(h.by))}</b>: ${esc(h.action)}</div>`).join('')}</div></details>`:''}
   </div>
   <div class="mf">
     <button class="btn pri big" data-act="saveClient" ${S.canWrite?'':'disabled'}>Сохранить</button>
@@ -2413,7 +2420,7 @@ const LEAD_SRC=['Instagram','WhatsApp','TikTok','Telegram','Рекомендац
 const LOST_REASONS=['Дорого','Не отвечает','Передумал','Выбрал другую компанию','Не подходят сроки','Другое'];
 function liveLeads(){const L=Object.values(S.leads||{}).filter(x=>!x.deleted);return S.route==='sales'?L.filter(anOk):L}
 function leadSt(id){return LEAD_ST.find(s=>s.id===id)||LEAD_ST[0]}
-function leadDate(l){return String(l.createdAt||'').slice(0,10)}
+function leadDate(l){const v=String(l.createdAt||'');return v.length>10?kzDay(v):v}
 function daysAgo(iso){if(!iso)return '';const d=Math.floor((Date.now()-new Date(iso).getTime())/864e5);return d<=0?'сегодня':d===1?'вчера':d+' дн. назад'}
 function clientsWithoutLead(){const L=liveLeads();const names=new Set(L.map(l=>String(l.name||'').trim().toLowerCase()));const ids=new Set(L.map(l=>l.clientId).filter(Boolean));
   return liveClients().filter(c=>!c.archived&&!ids.has(c.id)&&!names.has(String(c.name||'').trim().toLowerCase()))}
@@ -2776,7 +2783,7 @@ function splashCheck(){
   if(splashDone||!S.got.emps)return;splashDone=true;
   try{if(sessionStorage.getItem('vg-splash'))return;sessionStorage.setItem('vg-splash','1')}catch(e){}
   if(noMotion())return;
-  const m=myEmp();const hr=new Date().getHours();const hi=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  const m=myEmp();const hr=kzNow().getHours();const hi=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
   const nm=m?m.name:(isTrainer()?'Тренер':'');
   const ov=document.createElement('div');ov.id='splash';ov.innerHTML='<canvas></canvas><div class="sp-hi">'+esc(hi)+(nm?', <b>'+esc(nm)+'</b>':'')+'</div><div class="sp-sub">VANGUARD</div>';document.body.appendChild(ov);
   const cv=ov.querySelector('canvas'),g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
@@ -2839,7 +2846,7 @@ function waBotCard(){
     ${st==='qr'&&b.qr?`<div class="row" style="gap:18px;align-items:flex-start;margin-top:12px"><img src="${b.qr}" alt="QR" style="width:220px;height:220px;border-radius:12px;background:#fff;padding:8px">
       <div class="small"><b>Подключите номер бота:</b><br>1. Откройте WhatsApp на телефоне с SIM бота<br>2. Настройки → Связанные устройства → Привязка устройства<br>3. Наведите камеру на этот QR<br><span class="muted">QR обновляется сам каждые ~20 секунд.</span></div></div>`:''}
     ${st==='online'?`<p class="small" style="margin:10px 0 0">Номер бота: <b>+${esc(b.me||'')}</b>. Добавьте его в группу WhatsApp или отправьте боту в личку ссылку-приглашение на группу. В группе напишите <b>/помощь</b>.</p>`:''}
-    ${st==='offline'&&b.beat?`<p class="small muted" style="margin:10px 0 0">Последний раз на связи: ${dshow(b.beat.slice(0,10))} ${b.beat.slice(11,16)}. Если сервер работает — бот переподключится сам.</p>`:''}
+    ${st==='offline'&&b.beat?`<p class="small muted" style="margin:10px 0 0">Последний раз на связи: ${kzStamp(b.beat)}. Если сервер работает — бот переподключится сам.</p>`:''}
     ${groups.length?`<div class="sectiontitle" style="margin:16px 0 6px;font-size:13px">Группы, где есть бот</div><div class="list">${groups.map(([k,g])=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-wag="${esc(k)}" ${g.on!==false?'checked':''}> <span class="grow">${esc(g.name)}</span><span class="small muted">${g.on!==false?'отвечает':'молчит'}</span></label>`).join('')}</div>`:''}
     ${noWa.length?`<p class="small muted" style="margin:12px 0 0">Бот отвечает только игрокам с номером WhatsApp в карточке. Без номера: ${noWa.map(esc).join(', ')}.</p>`:''}
     ${b.status&&b.status!=='none'?`<div class="row" style="margin-top:12px"><button class="btn sm" data-act="waLogout">Отвязать номер и показать новый QR</button></div>`:''}
@@ -2882,7 +2889,7 @@ function waitingList(){const own=isOwner(),me=myEmp();
   return liveClients().filter(c=>!c.archived&&statusById(c.status).id==='process'&&c.examDate&&examPassed(c))
     .filter(c=>own||!me||c.teacherId===me.id||c.techId===me.id||c.soldBy===me.id||c.ieltsOrgId===me.id)
     .sort((a,b)=>(a.examDate+(a.examTime||'')).localeCompare(b.examDate+(b.examTime||'')))}
-function agoText(date,time){const t=new Date(date+'T'+(time||'00:00')+':00').getTime();const h=Math.max(0,Math.floor((Date.now()-t)/36e5));
+function agoText(date,time){const t=kzMs(date,time);const h=Math.max(0,Math.floor((Date.now()-t)/36e5));
   return h<1?'меньше часа назад':h<24?h+' '+plural(h,'час','часа','часов')+' назад':Math.floor(h/24)+' '+plural(Math.floor(h/24),'день','дня','дней')+' назад'}
 function viewWaiting(){
   const L=waitingList();
@@ -2999,8 +3006,8 @@ function moment(o){
     if(am){const k=Math.max(0,Math.min(1,(el-900)/1300)),e=1-Math.pow(1-k,4);am.textContent='+'+money(Math.round(o.amount*e))}
     if(el>LIFE)close();if(!end)requestAnimationFrame(f)})(T0);
 }
-function monthCount(x){const m=today().slice(0,7);return liveClients().filter(c=>c.id!==x.id&&String(c.createdAt||'').slice(0,7)===m).length+(String(x.createdAt||nowIso()).slice(0,7)===m?1:0)}
-function weekGoodCount(x){const d=new Date();const wd=(d.getDay()+6)%7;const mon=addDays(today(),-wd),sun=addDays(mon,6);const inW=c=>c.closed&&c.closed.outcome==='good'&&c.closed.date>=mon&&c.closed.date<=sun;
+function monthCount(x){const m=today().slice(0,7);return liveClients().filter(c=>c.id!==x.id&&kzDay(c.createdAt).slice(0,7)===m).length+(kzDay(x.createdAt||nowIso()).slice(0,7)===m?1:0)}
+function weekGoodCount(x){const d=kzNow();const wd=(d.getDay()+6)%7;const mon=addDays(today(),-wd),sun=addDays(mon,6);const inW=c=>c.closed&&c.closed.outcome==='good'&&c.closed.date>=mon&&c.closed.date<=sun;
   return (inW(x)?1:0)+liveClients().filter(c=>c.id!==x.id&&isClosed(c)&&c.closed&&c.closed.outcome==='good'&&c.closed.date>=mon&&c.closed.date<=sun).length}
 const ORD=n=>n+'-я';
 function momentBron(c){const n=monthCount(c);
@@ -3108,7 +3115,7 @@ function openTask(id){
     <div class="grid2"><div class="field"><label class="lbl">Кому <span style="color:var(--danger)">*</span></label><select class="select" id="tk-who" ${edit?'':'disabled'}><option value="">— выберите —</option>${emps.map(e=>`<option value="${e.id}" ${t.assigneeId===e.id?'selected':''}>${esc(e.name)}${e.id===me?' (я)':''}</option>`).join('')}</select></div>
     <div class="field"><label class="lbl">Срок</label><input type="date" class="input" id="tk-due" value="${esc(t.due||'')}" ${edit?'':'disabled'}></div></div>
     ${id?`<div class="note small">Этап: <b>${taskSt(t.status).name}</b> · поставил(а): ${esc(taskWho(t.createdBy))}${t.declined?` · <span style="color:var(--danger)">отказано: ${esc(t.declineReason||'')}</span>`:''}</div>`:''}
-    ${hist.length?`<div class="field"><label class="lbl">История</label><div class="small">${hist.map(x=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)">${dshow(x.at)} ${String(x.at).slice(11,16)} · <b>${esc(taskWho(x.by))}</b>: ${esc(x.act)}${x.note?' — '+esc(x.note):''}</div>`).join('')}</div></div>`:''}
+    ${hist.length?`<div class="field"><label class="lbl">История</label><div class="small">${hist.map(x=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)">${kzStamp(x.at)} · <b>${esc(taskWho(x.by))}</b>: ${esc(x.act)}${x.note?' — '+esc(x.note):''}</div>`).join('')}</div></div>`:''}
   </div>${id&&taskActs(t).length?`<div class="mf" style="border-bottom:1px solid var(--line)"><span class="small muted">Действие:</span>${taskActs(t).map(([a,txt,cls])=>`<button class="btn ${cls||''}" data-mtact="${a}" ${S.canWrite?'':'disabled'}>${txt}</button>`).join('')}</div>`:''}<div class="mf">${edit?`<button class="btn ${id?'':'pri'} big" data-save ${S.canWrite?'':'disabled'}>${id?'Сохранить':'Передать'}</button>`:''}<button class="btn" data-x>Закрыть</button><div class="grow"></div>${id&&edit?`<button class="btn danger" data-del>Удалить</button>`:''}</div>`);
   $$('[data-x]',m).forEach(b=>b.onclick=()=>closeModal());
   $$('[data-mtact]',m).forEach(b=>b.onclick=()=>{closeModal();taskMove(id,b.dataset.mtact)});
@@ -3209,7 +3216,7 @@ function journalRows(){
 function viewJournal(){
   if(!S.jr)S.jr={area:'',q:''};const J=S.jr;const q=J.q.trim().toLowerCase();
   const rows=journalRows().filter(r=>(!J.area||r.area===J.area)&&(!q||(r.name+' '+r.action+' '+r.who).toLowerCase().includes(q)));
-  const t=iso=>{const d=new Date(iso);return isNaN(d)?'':pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+  const t=iso=>kzStamp(iso);
   return `<div class="toolbar"><select class="select" id="jr-area"><option value="">Все разделы</option>${Object.entries(LOG_AREA).map(([k,v])=>`<option value="${k}" ${J.area===k?'selected':''}>${v}</option>`).join('')}</select>
     <input class="input" id="jr-q" placeholder="Поиск: имя, действие, кто…" value="${esc(J.q)}" style="min-width:240px"><div class="grow"></div><span class="small muted">Последние ${LOG_MAX} изменений · показано ${rows.length}</span></div>
   ${rows.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Когда</th><th>Кто</th><th>Раздел</th><th>Что</th><th>Действие</th></tr></thead><tbody>
@@ -3330,10 +3337,10 @@ function viewMe(){
   const roleOf=c=>[c.ieltsOrgId===me.id?'организатор IELTS':'',c.teacherId===me.id?'учитель':'',c.techId===me.id?'тех':'',c.soldBy===me.id?'продажа':'',((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id)?'доплата':''].filter(Boolean).join(', ');
   const KI={'К выплате':'wallet','Ждёт выплаты':'wallet','Потенциальный заработок':'trend','Потеряно на возвратах':'undo','К выплате сейчас':'wallet','Текущий период':'clock','За этот месяц':'cal','Заработано за всё время':'coins','Мои клиенты':'users','Довольные клиенты':'smile','Записей на 2 недели':'cal','Свободно на неделе':'clock'};
   const k=(l,v,sub,h)=>kpi(KI[l]||(l.startsWith('Выплата')?'cal':''),l,v,{sub,hero:h});
-  const hr=new Date().getHours();const hi=hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
-  const now=new Date();const nowHM=pad(now.getHours())+':'+pad(now.getMinutes());
+  const hr=kzNow().getHours();const hi=hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  const now=kzNow();const nowHM=pad(now.getHours())+':'+pad(now.getMinutes());
   const nextEv=schItemsFor(me.id,today(),addDays(today(),45)).filter(it=>it.date>today()||(it.date===today()&&(!it.start||it.start>=nowHM))).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')))[0];
-  const cdown=it=>{if(!it.start&&it.date===today())return 'сегодня';const t=new Date(it.date+'T'+(it.start||'09:00')+':00').getTime()-Date.now();const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),mi=Math.floor(t%36e5/6e4);return d>0?'через '+d+' дн '+h+' ч':h>0?'через '+h+' ч '+mi+' мин':'через '+mi+' мин'};
+  const cdown=it=>{if(!it.start&&it.date===today())return 'сегодня';const t=kzMs(it.date,it.start||'09:00')-Date.now();const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5),mi=Math.floor(t%36e5/6e4);return d>0?'через '+d+' дн '+h+' ч':h>0?'через '+h+' ч '+mi+' мин':'через '+mi+' мин'};
   const curEnd=periodRange(cur).end;const curDue=(hist.find(r=>r.k===cur)||{due:0}).due;const pastDue=due-curDue;
   return `<div class="mebanner">
       <div class="mb-left"><label class="mb-avawrap" title="${me.photo?'Сменить фото':'Загрузить фото'}">${avatar(me,76,'mb-ava')}<span class="mb-cam"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" id="me-photo" hidden></label>
