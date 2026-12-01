@@ -717,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 13:51</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 14:00</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2049,7 +2049,8 @@ function viewPayouts(){
     :md==='month'?`<select class="select" id="pay-month">${months.map(m=>`<option value="${m}" ${m===S.pay.month?'selected':''}>${monthLabel(m)}${m===currentKey().slice(0,7)?' (текущий)':''}</option>`).join('')}</select>`:'';
   const rng=md==='p10'?periodRange(S.pay.period):null;
   const tb=`<div class="toolbar">${seg('paymode',[{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],md)}${sel}${rng?`<span class="chip ${rng.end<today()?'':'acc'}">${rng.end<today()?(S.periods[S.pay.period]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span>`:''}<div class="grow"></div>
-    ${own?`<button class="btn sm" data-act="payExport" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="payExport" data-fmt="pdf">PDF</button>
+    ${!own&&me?`<button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="xlsx">Скачать Excel</button><button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="pdf">Скачать PDF</button>`:''}
+    ${own?`<button class="btn sm" data-act="payExport" data-fmt="xlsx" title="Сводка по всем игрокам">Excel (все)</button><button class="btn sm" data-act="payExport" data-fmt="pdf" title="Сводка по всем игрокам">PDF (все)</button>
     <button class="btn pri" data-act="payAll" ${rows.some(r=>r.due>0)&&S.canWrite?'':'disabled'}>Выплатить всем</button>`:''}</div>`;
   if(!own&&!me)return tb+'<div class="card empty"><b>Аккаунт не привязан к игроку</b>Попросите тренера привязать ваш аккаунт в разделе «Игроки», чтобы видеть свои заработки.</div>';
   const scopeName=md==='all'?'за всё время':md==='month'?'за '+monthLabel(S.pay.month).toLowerCase():'за '+periodLabel(S.pay.period);
@@ -2070,6 +2071,7 @@ function viewPayouts(){
         <div><b>Клиенты:</b> ${Object.entries(r.base.clients).map(([cid,x])=>{const cc=S.clients[cid];return (cc&&cc.no?'<span class="cno">#'+cc.no+'</span> ':'')+esc(x.name)+(x.roles&&x.roles.length?' <span class="muted">('+x.roles.map(roleWord).join(', ')+')</span>':'')+' — '+money(x.amount)}).join('; ')||'—'}</div>
         ${r.corr.length?`<div style="margin-top:6px"><b>Корректировки после закрытия:</b> ${r.corr.map(x=>esc(x.name)+(x.removed?' (удалён/перенесён)':' (изменён)')+' '+(x.diff>0?'+':'−')+money(Math.abs(x.diff))).join('; ')}</div>`:''}
         ${pays.length?`<div style="margin-top:6px"><b>Выплаты:</b> ${pays.map(p=>dshow(p.date)+' — '+money(p.amount)+(own?` <a href="#" data-unpay="${r.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a>`:'')).join('; ')}</div>`:''}
+        <div class="row" style="margin-top:8px;gap:6px"><span class="small muted">Выписка игрока:</span><button class="btn sm" data-act="payStmt" data-emp="${r.empId}" data-fmt="pdf">PDF</button><button class="btn sm" data-act="payStmt" data-emp="${r.empId}" data-fmt="xlsx">Excel</button></div>
       </td></tr>`:''}`}).join('');
   return tb+kp+`<div class="tablewrap"><table class="t"><thead><tr><th>Игрок</th><th class="r">Как учитель</th><th class="r">Как тех</th><th class="r">За продажи</th>${hasI?'<th class="r">Организатор IELTS</th>':''}<th class="r">Доплаты</th><th class="r">Корректировки</th><th class="r">Итого</th><th class="r">Выплачено</th><th class="r">К выплате</th><th></th></tr></thead>
   <tbody>${body}</tbody><tfoot><tr><td>Итого</td>${R(sum(r=>r.base.byRole.teacher))}${R(sum(r=>r.base.byRole.tech))}${R(sum(r=>r.base.byRole.sales))}${RI(sum(r=>r.base.byRole.ielts||0))}${R(sum(r=>r.base.byRole.extra))}${R(sum('corrSum'))}${R(sum('total'))}${R(sum('paid'))}${R(sum('due'))}<td></td></tr></tfoot></table></div>
@@ -2891,6 +2893,30 @@ function viewWaiting(){
       <td class="small">${c.exam==='IELTS'?esc(empName(c.ieltsOrgId)):esc(empName(c.techId))+' + '+esc(empName(c.teacherId))}</td><td class="r">${money(c.cost)}</td>
       <td style="white-space:nowrap"><button class="btn sm pri" data-wst="${c.id}|closed">Закрытая сделка</button> <button class="btn sm" data-wst="${c.id}|retake">Пересдача</button> <button class="btn sm" data-wst="${c.id}|decide">Нужно решить</button></td></tr>`).join('')}
   </tbody></table></div><p class="small muted">Клиенты остаются в списке, пока их не переведут из «Дата утверждена» в другой этап.</p>`}
+
+/* Выписка игрока: клиенты, суммы, выплаты и сколько получаешь */
+function exportStatement(empId,fmt){
+  if(!isOwner()){const m=myEmp();if(!m||m.id!==empId)return}
+  const e=emp(empId);if(!e)return;const {sk,md}=payScope();const L=ledger();
+  const order=sk.slice().sort((a,b)=>periodRange(a).start.localeCompare(periodRange(b).start));
+  const H=['Период','№','Клиент','Город','Экзамен','Закрыта','Сумма сделки','Роль','Мне, ₸'];
+  const rows=[];let total=0,corr=0,paid=0;const pays=[];
+  order.forEach(k=>{const r=payRow(k,empId,L);total+=r.total;corr+=r.corrSum;paid+=r.paid;
+    Object.entries(r.base.clients||{}).forEach(([cid,x])=>{const c=S.clients[cid]||{};
+      rows.push([shortPeriod(k),c.no?'#'+c.no:'',x.name||c.name||'',CITY_NAME[c.city]||'',c.exam==='Другое'?(c.examOther||'Другое'):(c.exam||''),c.closed&&c.closed.date?dshow(c.closed.date):'',Math.round(num(c.cost)),(x.roles||[]).map(roleWord).join(', '),Math.round(num(x.amount))])});
+    r.corr.forEach(x=>rows.push([shortPeriod(k),'',x.name+(x.removed?' (удалён/перенесён)':' (изменён после закрытия)'),'','','','','корректировка',Math.round(x.diff)]));
+    paymentsOf(k,empId).forEach(p=>pays.push({...p,k}))});
+  if(!rows.length)rows.push(['—','','Начислений нет','','','','','',0]);
+  const blank=['','','','','','','','',''];
+  const line=(t,v)=>[t,'','','','','','','',Math.round(v)];
+  rows.push(blank,line('Начислено по клиентам',total-corr));
+  if(corr)rows.push(line('Корректировки',corr));
+  rows.push(line('Итого заработано',total));
+  pays.sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(p=>rows.push(line('Выплачено '+dshow(p.date)+' (за '+shortPeriod(p.k)+')',-num(p.amount))));
+  rows.push(line('Итого к выплате',total-paid));
+  const nm=md==='all'?'всё_время':md==='month'?monthLabel(S.pay.month).replace(/\s/g,'_'):periodLabel(S.pay.period).split(' · ')[0].replace(/\s/g,'_');
+  exportTable('Выплата_'+e.name.replace(/\s/g,'_')+'_'+nm,H,rows,fmt);
+}
 
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
@@ -3774,6 +3800,7 @@ function bindView(r){
     if(d.act==='newLead')return openLead(null);
     if(d.act==='newTask')return openTask(null);
     if(d.act==='waLogout')return waLogout();
+    if(d.act==='payStmt'){e.stopPropagation();return exportStatement(d.emp,d.fmt)}
     if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
     if(d.act==='meBack'){S.meAs='';return render()}
     if(d.act==='meOpen'){S.meAs=d.emp;location.hash='#me';return}
