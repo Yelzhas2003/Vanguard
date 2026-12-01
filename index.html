@@ -717,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 13:25</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 13:51</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -828,7 +828,9 @@ function periodRange(key){
 }
 function nextPeriod(key){let [y,m,p]=key.split('-').map(Number);p++;if(p>3){p=1;m++;if(m>12){m=1;y++}}return y+'-'+pad(m)+'-'+p}
 function prevPeriod(key){let [y,m,p]=key.split('-').map(Number);p--;if(p<1){p=3;m--;if(m<1){m=12;y--}}return y+'-'+pad(m)+'-'+p}
-function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const r=periodRange(key);return Number(r.start.slice(8))+'–'+Number(r.end.slice(8))+' '+MONTHS_GEN[m-1]+' '+y}
+function payDayOf(key){const [y,m,p]=key.split('-').map(Number);return p===1?isoDate(y,m,10):p===2?isoDate(y,m,20):(m===12?isoDate(y+1,1,1):isoDate(y,m+1,1))}
+function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const pd=payDayOf(key);
+  return (p===1?'1–10 '+MONTHS_GEN[m-1]:p===2?'10–20 '+MONTHS_GEN[m-1]:'20 '+MONTHS_GEN[m-1]+' – 1 '+MONTHS_GEN[Number(pd.slice(5,7))-1])+' '+y+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
 function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function happened(date,time){if(!date)return false;const td=today();if(date<td)return true;if(date>td)return false;return !time||time<=nowHM()}
 function examPassed(c){return happened(c.examDate,c.examTime)}
@@ -1087,6 +1089,7 @@ const ROUTES=[
   {grp:'Работа'},
   {id:'schedule',name:'Расписание',ic:'cal'},
   {id:'upcoming',name:'Ближайшие записи',ic:'clock'},
+  {id:'waiting',name:'Ждём результатов',ic:'clock'},
   {id:'tasks',name:'Задачи',ic:'check'},
   {id:'payouts',name:'Выплата',ic:'wallet'},
   {id:'staff',name:'Игроки',ic:'users',tr:1},
@@ -1109,13 +1112,13 @@ try{applyMini(localStorage.getItem('vg-mini')==='1')}catch(e){}
 $('#sidetoggle').onclick=()=>applyMini(!document.querySelector('.app').classList.contains('mini'));
 document.addEventListener('click',e=>{if(innerWidth<=860&&$('#side').classList.contains('open')&&!e.target.closest('#side')&&!e.target.closest('#burger'))$('#side').classList.remove('open')});
 function renderNav(){
-  $('#nav').innerHTML=ROUTES.filter(routeVis).filter((r,i,a)=>!r.grp||(a[i+1]&&!a[i+1].grp)).map(r=>r.grp?'<div class="grp">'+r.grp+'</div>':`<a href="#${r.id}" class="${S.route===r.id?'on':''}" title="${r.name}">${icon(r.ic)}<span class="nl">${r.name}${r.id==='tasks'&&myOpenTasks()?' <b style="color:var(--danger)">'+myOpenTasks()+'</b>':''}</span></a>`).join('');
+  $('#nav').innerHTML=ROUTES.filter(routeVis).filter((r,i,a)=>!r.grp||(a[i+1]&&!a[i+1].grp)).map(r=>r.grp?'<div class="grp">'+r.grp+'</div>':`<a href="#${r.id}" class="${S.route===r.id?'on':''}" title="${r.name}">${icon(r.ic)}<span class="nl">${r.name}${r.id==='waiting'&&waitingList().length?' <b style="color:var(--warn)">'+waitingList().length+'</b>':''}${r.id==='tasks'&&myOpenTasks()?' <b style="color:var(--danger)">'+myOpenTasks()+'</b>':''}</span></a>`).join('');
   const m=myEmp();
   $('#who').innerHTML=isOwner()?'<b>'+(isTrainer()?'Тренер':'Капитан')+'</b>'+(m?'<br>'+esc(m.name):''):(m?esc(m.name)+'<br>Игрок':'Игрок<br><span class="tiny">аккаунт не привязан</span>');
 }
 
 const PAGE_SUB={me:'Ваши клиенты, записи и выплаты',schedule:'Слоты, экзамены и события команды',upcoming:'Ближайшие экзамены и пересдачи',tasks:'Задачи команды: передано → в процессе → feedback → окончено',
-  payouts:'Начисления только по закрытым сделкам · 10 дней, месяц или всё время',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
+  waiting:'Экзамен по «Дата утверждена» уже прошёл — переведите клиента в следующий этап',payouts:'Начисления только по закрытым сделкам · выплаты 10, 20 и 1 числа',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
   expenses:'Расходы и чистая прибыль',journal:'Последние 500 изменений',settings:'Статусы, правила и параметры'};
 function pageHead(r){const t=ROUTES.find(x=>x.id===r);if(!t)return '';let sub=PAGE_SUB[r]||'';
   if(CITY_NAME[r]||r==='all'){const L=liveClients().filter(c=>!c.archived&&(r==='all'||c.city===r));const op=L.filter(c=>!isClosed(c));sub=op.length+' в работе · '+money(op.reduce((a,c)=>a+calcClient(c).cost,0))+' сумма открытых сделок'}
@@ -1175,6 +1178,7 @@ function render(){
   else if(r==='settings')html=viewSettings();
   else if(r==='leads')html=viewLeads();
   else if(r==='journal')html=viewJournal();
+  else if(r==='waiting')html=viewWaiting();
   else if(r==='tasks')html=viewTasks();
   else if(r==='upcoming')html=viewUpcoming();
   else if(r==='sales')html=viewSales();
@@ -2044,7 +2048,7 @@ function viewPayouts(){
   const sel=md==='p10'?`<select class="select" id="pay-period">${keys.map(k=>`<option value="${k}" ${k===S.pay.period?'selected':''}>${periodLabel(k)}${k===currentKey()?' (текущий)':''}</option>`).join('')}</select>`
     :md==='month'?`<select class="select" id="pay-month">${months.map(m=>`<option value="${m}" ${m===S.pay.month?'selected':''}>${monthLabel(m)}${m===currentKey().slice(0,7)?' (текущий)':''}</option>`).join('')}</select>`:'';
   const rng=md==='p10'?periodRange(S.pay.period):null;
-  const tb=`<div class="toolbar">${seg('paymode',[{id:'p10',name:'10 дней'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],md)}${sel}${rng?`<span class="chip ${rng.end<today()?'':'acc'}">${rng.end<today()?(S.periods[S.pay.period]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span>`:''}<div class="grow"></div>
+  const tb=`<div class="toolbar">${seg('paymode',[{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],md)}${sel}${rng?`<span class="chip ${rng.end<today()?'':'acc'}">${rng.end<today()?(S.periods[S.pay.period]?'Период закрыт':'Закрыт, фиксируется…'):'Идёт сейчас'}</span>`:''}<div class="grow"></div>
     ${own?`<button class="btn sm" data-act="payExport" data-fmt="xlsx">Excel</button><button class="btn sm" data-act="payExport" data-fmt="pdf">PDF</button>
     <button class="btn pri" data-act="payAll" ${rows.some(r=>r.due>0)&&S.canWrite?'':'disabled'}>Выплатить всем</button>`:''}</div>`;
   if(!own&&!me)return tb+'<div class="card empty"><b>Аккаунт не привязан к игроку</b>Попросите тренера привязать ваш аккаунт в разделе «Игроки», чтобы видеть свои заработки.</div>';
@@ -2150,7 +2154,7 @@ function openEmpCard(id){
     const stop=()=>{try{ch.destroy()}catch(e){}};modalStack[modalStack.length-1].onClose=stop;
   });
 }
-function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);const r=periodRange(k);return Number(r.start.slice(8))+'–'+Number(r.end.slice(8))+'.'+pad(m)}
+function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'1–10':p===2?'10–20':'20–1')+'.'+pad(m)}
 
 /* ===== АНАЛИТИКА ===== */
 function anRange(){
@@ -2871,6 +2875,23 @@ function bindRtOf(box){
   const cl=$('#c-rtClear',box);if(cl)cl.onclick=()=>{F.retakeOf='';drawClientForm()};
 }
 
+/* ===== Ждём результатов: «Дата утверждена», а экзамен уже прошёл ===== */
+function waitingList(){const own=isOwner(),me=myEmp();
+  return liveClients().filter(c=>!c.archived&&statusById(c.status).id==='process'&&c.examDate&&examPassed(c))
+    .filter(c=>own||!me||c.teacherId===me.id||c.techId===me.id||c.soldBy===me.id||c.ieltsOrgId===me.id)
+    .sort((a,b)=>(a.examDate+(a.examTime||'')).localeCompare(b.examDate+(b.examTime||'')))}
+function agoText(date,time){const t=new Date(date+'T'+(time||'00:00')+':00').getTime();const h=Math.max(0,Math.floor((Date.now()-t)/36e5));
+  return h<1?'меньше часа назад':h<24?h+' '+plural(h,'час','часа','часов')+' назад':Math.floor(h/24)+' '+plural(Math.floor(h/24),'день','дня','дней')+' назад'}
+function viewWaiting(){
+  const L=waitingList();
+  if(!L.length)return '<div class="card empty"><b>Все результаты разобраны 👌</b>Здесь появляются клиенты в «Дата утверждена», у которых экзамен уже прошёл. Они висят тут, пока вы не переведёте их в другой этап.</div>';
+  return `<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Экзамен</th><th>Был</th><th>Связка</th><th class="r">Сумма</th><th></th></tr></thead><tbody>
+    ${L.map(c=>`<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${examLabel(c)}</td>
+      <td>${dshow(c.examDate)}${c.examTime?' '+c.examTime:''}<div class="tiny" style="color:var(--warn);font-weight:600">${agoText(c.examDate,c.examTime)}</div></td>
+      <td class="small">${c.exam==='IELTS'?esc(empName(c.ieltsOrgId)):esc(empName(c.techId))+' + '+esc(empName(c.teacherId))}</td><td class="r">${money(c.cost)}</td>
+      <td style="white-space:nowrap"><button class="btn sm pri" data-wst="${c.id}|closed">Закрытая сделка</button> <button class="btn sm" data-wst="${c.id}|retake">Пересдача</button> <button class="btn sm" data-wst="${c.id}|decide">Нужно решить</button></td></tr>`).join('')}
+  </tbody></table></div><p class="small muted">Клиенты остаются в списке, пока их не переведут из «Дата утверждена» в другой этап.</p>`}
+
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
 function soundOn(){try{return localStorage.getItem('vg-sound')!=='off'}catch(e){return true}}
 function soundIcon(){const b=document.getElementById('sound');if(!b)return;b.innerHTML=soundOn()?'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>'}
@@ -3280,7 +3301,7 @@ function viewMe(){
           <div class="mb-evs">${WD[(new Date(nextEv.date+'T00:00:00').getDay()+6)%7]}, ${dshow(nextEv.date)}${nextEv.start?' · '+nextEv.start:''}${nextEv.city&&CITY_NAME[nextEv.city]?' · '+CITY_NAME[nextEv.city]:''}</div>${nextEv.arrive?`<div class="mb-arr">⏰ Экзамен в ${nextEv.start} — будьте на месте в <b>${nextEv.arrive}</b></div>`:''}<div class="mb-cd">${cdown(nextEv)}</div>`
           :`<div class="mb-lbl">${icon('cal')} Ближайшее</div><div class="mb-ev">Записей пока нет</div><div class="mb-evs">Добавьте свободное время — вас предложат в связку</div>`}</div>
       <div class="mb-right"><div class="mb-lbl">${icon('wallet')} К выплате</div><div class="mb-big">${money(due)}</div>
-        <div class="mb-evs">${pastDue>0?'ждёт выплаты '+money(pastDue)+' · ':''}за текущий период ${money(curDue)} — выплата ${dshow(curEnd).slice(0,5)}</div>
+        <div class="mb-evs">${pastDue>0?'ждёт выплаты '+money(pastDue)+' · ':''}за текущий период ${money(curDue)} — выплата ${dshow(payDayOf(currentKey())).slice(0,5)}</div>
         <div class="mb-btns"><button class="btn sm" data-act="myWork">Сколько клиентов в работе?</button><button class="btn sm" data-act="myFree">+ Слот</button><button class="btn sm" data-act="goSched">Мои записи</button><a class="btn sm" href="#payouts">Мои выплаты</a></div></div>
     </div>
     <div class="kpis">${k('Текущий период',money(period),periodLabel(cur))}${k('За этот месяц',money(month),MONTHS[Number(ym.slice(5))-1])}${k('Потенциальный заработок',money(potential),openMine.length?'сделок в работе: '+openMine.length:'нет открытых сделок')}${k('Заработано за всё время',money(earnedAll),'выплачено '+money(paidAll))}${k('Потеряно на возвратах',lost?'<span style="color:var(--danger)">−'+money(lost)+'</span>':money(0),lostCl.length?'возвратов: '+lostCl.length:'возвратов нет')}</div>
@@ -3364,9 +3385,10 @@ function whereText(e){if(!e)return '';const out=[];
 function freeRoleLabel(x){return whereText(emp(x.playerId))||'—'}
 function schItems(from,to){
   const me=myEmp();const f=S.sch;const mine=schMine()&&me;
-  return buildItems(from,to,{free:f.slots!==false,
+  const its=buildItems(from,to,{free:f.slots!==false,
     ev:x=>(!f.city||(x.type==='slot'&&!slotOwner(x)?(hasRole(emp(x.playerId),f.city,'teacher')||hasRole(emp(x.playerId),f.city,'tech')):x.city===f.city))&&(!f.player||partIds(x).includes(f.player))&&(!mine||partIds(x).includes(me.id)),
     cl:c=>{const rt=c.retake||{};const has=id=>c.teacherId===id||c.techId===id||c.ieltsOrgId===id||rt.teacherId===id||rt.techId===id;return (!f.city||c.city===f.city)&&(!f.player||has(f.player))&&(!mine||has(me.id))}});
+  return f.busy===false?its.filter(x=>x.free):its;
 }
 function schItemsFor(empId,from,to){
   return buildItems(from,to,{free:false,ev:x=>partIds(x).includes(empId),cl:c=>c.teacherId===empId||c.techId===empId||c.ieltsOrgId===empId||(c.retake&&(c.retake.teacherId===empId||c.retake.techId===empId))}).map(it=>({...it,who:it.kind==='session'?it.who:''}));
@@ -3551,6 +3573,7 @@ function viewSchedule(){
     ${own?`<select class="select" id="sch-player"><option value="">Все игроки</option>${players.map(e=>`<option value="${e.id}" ${f.player===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:''}
     ${me?`<label class="check small"><input type="checkbox" id="sch-mine" ${schMine()?'checked':''}> Только моё</label>`:''}
     <label class="check small"><input type="checkbox" id="sch-slots" ${f.slots!==false?'checked':''}> Свободное время</label>
+    <label class="check small"><input type="checkbox" id="sch-busy" ${f.busy!==false?'checked':''}> Занятое время</label>
     <div class="tabs"><button data-smode="week" class="${f.mode==='week'?'on':''}">Неделя</button><button data-smode="list" class="${f.mode==='list'?'on':''}">Список</button></div></div>`;
   if(f.mode==='list'){
     const to=addDays(mon,27);const items=schItems(mon,to);
@@ -3667,6 +3690,7 @@ function bindSchedule(v){
   on('sch-player',el=>{S.sch.player=el.value;render()});
   on('sch-mine',el=>{S.sch.mine=el.checked;render()});
   on('sch-slots',el=>{S.sch.slots=el.checked;render()});
+  on('sch-busy',el=>{S.sch.busy=el.checked;render()});
 }
 
 /* ===== ЭКСПОРТ ===== */
@@ -3737,7 +3761,7 @@ function bindView(r){
     const kf=e.target.closest('[data-kflag]');if(kf){e.stopPropagation();const [id,k]=kf.dataset.kflag.split('|');dropFlag(id,k);return}
     const kt=e.target.closest('[data-ktoggle]');if(kt){e.stopPropagation();const id=kt.dataset.ktoggle;S.kopen=S.kopen||{};S.kopen[id]=!S.kopen[id];const card=kt.closest('.kcard');const c=S.clients[id];
       if(card&&c){card.outerHTML=kcard(c,statusById(c.status),isOwner(),myEmp(),S.route==='all')}return}
-    const t=e.target.closest('[data-act],[data-mode],[data-cid],[data-emp-edit],[data-emp-del],[data-emp-card],[data-staff],[data-pay],[data-pay-open],[data-unpay],[data-anmode],[data-anser],[data-exp],[data-rule-edit],[data-rule-del],[data-st-up],[data-st-del],[data-seg] button');
+    const t=e.target.closest('[data-wst],[data-act],[data-mode],[data-cid],[data-emp-edit],[data-emp-del],[data-emp-card],[data-staff],[data-pay],[data-pay-open],[data-unpay],[data-anmode],[data-anser],[data-exp],[data-rule-edit],[data-rule-del],[data-st-up],[data-st-del],[data-seg] button');
     if(!t)return;const d=t.dataset;
     if(d.unpay!==undefined){e.preventDefault();e.stopPropagation();return unpay(d.key||S.pay.period,d.unpay,Number(d.i))}
     if(d.act==='newClient'){if(!liveEmps().length){toast('Сначала добавьте игроков');location.hash='staff';return}return openClient(null)}
@@ -3750,6 +3774,7 @@ function bindView(r){
     if(d.act==='newLead')return openLead(null);
     if(d.act==='newTask')return openTask(null);
     if(d.act==='waLogout')return waLogout();
+    if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
     if(d.act==='meBack'){S.meAs='';return render()}
     if(d.act==='meOpen'){S.meAs=d.emp;location.hash='#me';return}
     if(d.act==='importLeads')return importLeads();
