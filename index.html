@@ -717,7 +717,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 14:21</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 01.12 · 14:25</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2927,19 +2927,19 @@ function exportStatement(empId,fmt){
 
 /* ===== Неприкосновенные деньги: экзамен уже был, но сделка ещё не закрыта ===== */
 function untouchableList(city){
-  return liveClients().filter(c=>!c.archived&&!isClosed(c)&&c.examDate&&examPassed(c)&&(!city||city==='all'||c.city===city))
+  return liveClients().filter(c=>!c.archived&&!isClosed(c)&&(['retake','decide'].includes(statusById(c.status).id)||(c.examDate&&examPassed(c)))&&(!city||city==='all'||c.city===city))
     .map(c=>{const paid=Math.round(calcClient({...c,retake:null}).paid*stageShare(c));return {c,paid,st:statusById(c.status)}})
-    .filter(x=>x.paid>0).sort((a,b)=>(a.c.examDate+(a.c.examTime||'')).localeCompare(b.c.examDate+(b.c.examTime||'')))}
+    .filter(x=>x.paid>0).sort((a,b)=>((a.c.examDate||'0')+(a.c.examTime||'')).localeCompare((b.c.examDate||'0')+(b.c.examTime||'')))}
 function untouchableHtml(city){
   const L=untouchableList(city);const tot=L.reduce((a,x)=>a+x.paid,0);
   const groups=[];L.forEach(x=>{let g=groups.find(y=>y.st.id===x.st.id);if(!g)groups.push(g={st:x.st,items:[]});g.items.push(x)});
   const plan=c=>{const pl=planOf(c);return pl==='100'||!PAY_PLANS[pl]?'100%':pl+' · засчитано '+Math.round(stageShare(c)*100)+'%'};
   return `<div class="sectiontitle" style="margin-top:28px">🔒 Неприкосновенные деньги</div>
-  <div class="kpis">${kpi('wallet','Неприкосновенно сейчас',money(tot),{hero:true,sub:'Деньги клиентов, у которых экзамен уже прошёл, но сделка ещё не закрыта: ждём результат, пересдача, нужно решить. Пока сделка не закрыта, эти деньги лучше не трогать — возможен возврат. При оплате частями (50/50, 60/40, 40/30/30) считается только то, что засчитано до закрытия.'})}
+  <div class="kpis">${kpi('wallet','Неприкосновенно сейчас',money(tot),{hero:true,sub:'Деньги клиентов, у которых экзамен уже прошёл, но сделка ещё не закрыта: ждём результат, пересдача (даже если её дата не указана), нужно решить. Пока сделка не закрыта, эти деньги лучше не трогать — возможен возврат. При оплате частями (50/50, 60/40, 40/30/30) считается только то, что засчитано до закрытия.'})}
     ${groups.map(g=>kpi('clock',g.st.name,money(g.items.reduce((a,x)=>a+x.paid,0))+' · '+g.items.length)).join('')}</div>
   ${L.length?`<div class="tablewrap" style="margin-top:12px"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Этап</th><th>Экзамен был</th><th>Оплата</th><th class="r">Сумма сделки</th><th class="r">Неприкосновенно</th></tr></thead><tbody>
     ${L.map(({c,paid,st})=>`<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td>
-      <td><span class="dot" style="background:${st.color}"></span> ${esc(st.name)}</td><td>${dshow(c.examDate)}${c.examTime?' '+c.examTime:''}</td><td class="small">${plan(c)}</td><td class="r">${nfmt(Math.round(num(c.cost)))}</td><td class="r"><b>${nfmt(paid)}</b></td></tr>`).join('')}
+      <td><span class="dot" style="background:${st.color}"></span> ${esc(st.name)}</td><td>${c.examDate?dshow(c.examDate)+(c.examTime?' '+c.examTime:''):'<span class="muted">дата не указана</span>'}${c.retake&&c.retake.date?'<div class="tiny muted">пересдача '+dshow(c.retake.date)+'</div>':st.id==='retake'?'<div class="tiny muted">дата пересдачи не указана</div>':''}</td><td class="small">${plan(c)}</td><td class="r">${nfmt(Math.round(num(c.cost)))}</td><td class="r"><b>${nfmt(paid)}</b></td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="6">Итого</td><td class="r">${nfmt(tot)}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сейчас таких денег нет</b>Здесь появятся клиенты, у которых экзамен уже прошёл, но сделка ещё не закрыта.</div>'}`}
 
 /* ===== «Моменты»: кинематографичные анимации событий ===== */
