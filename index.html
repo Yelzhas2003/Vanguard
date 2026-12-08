@@ -835,6 +835,32 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .seg:not(.status)>button,:root[data-theme="glass"] .tabs>button{position:relative;z-index:1;transition:color .28s ease}
 :root[data-theme="glass"] .seg.haspill:not(.status)>button.on,:root[data-theme="glass"] .tabs.haspill>button.on{background:transparent!important;box-shadow:none!important}
 .segpill{display:none}
+.tk-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.tk-prog{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
+.tk-ring{width:52px;height:52px;flex:none}.tk-big{font-size:20px;font-weight:750;letter-spacing:-.01em}
+.tk-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:18px;box-shadow:var(--shadow)}
+.tk-add .input{flex:1;min-width:220px;border:0;background:transparent;font-size:15.5px;box-shadow:none}.tk-add .select{width:auto;min-width:130px}
+.tk-plus{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:800;flex:none}
+.tk-dues{display:flex;gap:4px}.tk-dues button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer}
+.tk-dues button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tk-sec{margin-bottom:18px}.tk-sech{display:flex;align-items:center;gap:8px;font-weight:750;font-size:15px;margin:0 2px 8px;border:0;background:none;color:var(--text);padding:0}
+.tk-sech span{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}.tk-sech i{font-style:normal;font-size:12.5px;color:var(--muted);font-weight:500}
+.tk-toggle{cursor:pointer}
+.tk-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:8px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:inset 3px 0 0 var(--sc)}
+.tk-row:hover{transform:translateY(-1px);box-shadow:inset 3px 0 0 var(--sc),0 8px 20px rgba(0,0,0,.08)}
+.tk-row.done{opacity:.6}.tk-row.done .tk-title{text-decoration:line-through}
+.tk-go{width:30px;height:30px;border-radius:50%;border:2px solid var(--sc);background:transparent;color:var(--sc);display:grid;place-items:center;flex:none;cursor:pointer;font-weight:800;transition:all .2s;margin-top:1px}
+.tk-go:hover{background:var(--sc);color:#fff;transform:scale(1.08)}
+.tk-dot{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line2);display:grid;place-items:center;flex:none;color:var(--ok);font-weight:800}
+.tk-row.done .tk-dot{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.tk-body{flex:1;min-width:0}.tk-title{font-weight:650;font-size:15.5px;line-height:1.35}
+.tk-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin-top:4px}.tk-st{font-weight:650}
+.tk-due{padding:1px 8px;border-radius:999px;background:var(--soft)}.tk-due.od{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);font-weight:700}.tk-due.td{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);font-weight:700}
+.tk-desc{font-size:13px;color:var(--muted);margin-top:6px;white-space:pre-wrap}
+.tk-note{font-size:12.5px;font-weight:650;margin-top:6px}.tk-note.err{color:var(--danger)}.tk-note.warn{color:var(--warn)}
+.tk-mainbtn{align-self:center}.tk-row .btn{align-self:center}
+.tk-row.pop{animation:tkPop .38s ease forwards}.tk-row.pop .tk-go{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.25)}
+@keyframes tkPop{0%{transform:scale(1)}40%{transform:scale(1.02);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 40%,transparent)}100%{transform:translateX(30px);opacity:0}}
+@media(max-width:700px){.tk-row{flex-wrap:wrap}.tk-row .btn{margin-left:42px}}
 .seg button.on img,.tabs button.on img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .tp-tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
 .tp-tabs button{border:0;background:transparent;padding:7px 12px 9px;font-size:13px;font-weight:650;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
@@ -859,7 +885,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 06:00</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1122,7 +1148,7 @@ const S={db:null,user:null,uid:null,ownerAcc:false,canWrite:true,route:'',
   got:{},fresh:{},names:{},mode:'board',
   f:{q:'',exam:'',status:'',emp:'',from:'',to:'',arch:false},
   an:{city:'all',mode:'month',period:'',month:'',from:'',to:'',series:'decade'},
-  pay:{period:'',open:{},mode:'',month:'',tv:'emp',tab:{},cf:'debt'},meAs:'',exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},bonuses:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
+  pay:{period:'',open:{},mode:'',month:'',tv:'emp',tab:{},cf:'debt'},meAs:'',exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},bonuses:{},tk:{f:'mine',v:'list',done:false},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
 
 function withDecide(st){if(st.some(x=>x.id==='decide'))return st;const out=st.slice();const i=out.findIndex(x=>x.id==='process');out.splice(i>=0?i+1:out.length,0,{id:'decide',name:'Нужно решить',color:'#E8743B'});return out}
 function cfg(){const c=S.config||{};return {priority:c.priority||null,retakeSplit:c.retakeSplit||{},statuses:withDecide((c.statusesV>=4&&c.statuses&&c.statuses.length)?c.statuses:DEFAULT_STATUSES),accrual:c.accrual||'exam',rules:c.rules||[],sessionMin:300}}
@@ -3580,21 +3606,50 @@ function taskCanReview(t){return taskIsCreator(t)||isTrainer()}
 function taskCanEdit(t){return taskIsCreator(t)||isTrainer()}
 function myOpenTasks(){const me=meId();if(!me)return 0;return liveTasks().filter(t=>(t.assigneeId===me&&(t.status==='sent'&&!t.declined||t.status==='work'))||(t.createdBy===me&&(t.status==='review'||t.declined))).length}
 function viewTasks(){
-  const me=meId();const f=S.tk.f;const all=liveTasks();const own=isTrainer();
+  const me=meId();const f=S.tk.f||'mine';const all=liveTasks();const own=isTrainer();
   const vis=own?all:all.filter(t=>t.assigneeId===me||t.createdBy===me);
   const list=vis.filter(t=>f==='all'?true:f==='mine'?t.assigneeId===me:t.createdBy===me)
-    .sort((a,b)=>String(b.statusAt||b.createdAt).localeCompare(String(a.statusAt||a.createdAt)));
+    .sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||String(b.statusAt||b.createdAt).localeCompare(String(a.statusAt||a.createdAt)));
   const cnt=k=>vis.filter(t=>k==='mine'?t.assigneeId===me:k==='byme'?t.createdBy===me:true).filter(t=>t.status!=='done').length;
-  const opts=[{id:'mine',name:'Мне ('+cnt('mine')+')'},{id:'byme',name:'Я поставил ('+cnt('byme')+')'},{id:'all',name:(own?'Все задачи':'Все мои')+' ('+cnt('all')+')'}];
-  const tb=`<div class="toolbar"><button class="btn pri big" data-act="newTask" ${S.canWrite?'':'disabled'}>+ Новая задача</button>${seg('tkv',[{id:'web',name:'Паутина'},{id:'board',name:'Доска'}],S.tk.v)}<div class="grow"></div>${seg('tkf',opts,f)}</div>
-  <div class="note small" style="margin-bottom:12px">Передано → исполнитель нажимает «Принять» (или «Отказать» с причиной) → В процессе → «Готово, на проверку» → Ожидание feedback → постановщик: «Всё чётко» (Окончено) или «Вернуть» с описанием проблемы.</div>`;
-  if(S.tk.v==='web'){TW.list=list;return tb+`<div class="tweb" id="tweb"><canvas></canvas><div class="tw-tip"></div>
-    <div class="tw-leg">${TASK_ST.map(x=>`<span><i style="background:${TW_COL[x.id]};color:${TW_COL[x.id]}"></i>${x.name}</span>`).join('')}<span><i style="background:${TW_COL.declined};color:${TW_COL.declined}"></i>Отказано</span></div>
-    <div class="tw-hint">Нажмите на точку — откроется задача</div></div>`}
-  const cols=TASK_ST.map(st=>{const items=list.filter(t=>(t.status||'sent')===st.id);
-    return `<div class="col"><div class="colh"><span class="dot" style="background:${st.color}"></span>${st.name}<span class="cnt">${items.length}</span></div>
-      ${items.map(t=>taskCard(t,st)).join('')||`<div class="muted small" style="padding:12px 6px">Пусто</div>`}</div>`}).join('');
-  return tb+`<div class="board" id="tboard">${cols}</div>`;
+  const opts=[{id:'mine',name:'Мне · '+cnt('mine')},{id:'byme',name:'Я поставил · '+cnt('byme')},{id:'all',name:(own?'Все':'Все мои')+' · '+cnt('all')}];
+  const td=today();const emps=liveEmps().filter(e=>e.active!==false);
+  const needMe=list.filter(t=>t.status!=='done'&&taskNeedsMe(t));
+  const rest=list.filter(t=>!needMe.includes(t));
+  const groups=[['🔔 Ждут вас',needMe,'need'],['⚡ В работе',rest.filter(t=>t.status==='work'||(t.status==='sent')),'work'],['👀 На проверке',rest.filter(t=>t.status==='review'),'rev']];
+  const done=list.filter(t=>t.status==='done').sort((a,b)=>String(b.doneAt||b.statusAt||'').localeCompare(String(a.doneAt||a.statusAt||'')));
+  const overdue=list.filter(t=>t.status!=='done'&&t.due&&t.due<td).length,dueToday=list.filter(t=>t.status!=='done'&&t.due===td).length;
+  const wk=addDays(td,-6);const doneWk=list.filter(t=>t.status==='done'&&String(t.doneAt||'').slice(0,10)>=wk).length;const openN=list.filter(t=>t.status!=='done').length;
+  const pct=doneWk+openN?Math.round(doneWk/(doneWk+openN)*100):0;
+  const ring=`<svg viewBox="0 0 44 44" class="tk-ring"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line2)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct/100*113).toFixed(1)} 113" transform="rotate(-90 22 22)"/></svg>`;
+  const head=`<div class="tk-head"><div class="tk-prog">${ring}<div><div class="tk-big">${needMe.length?needMe.length+' '+plural(needMe.length,'задача ждёт','задачи ждут','задач ждут')+' вас':openN?'Всё под контролем':'Задач нет — красота ✨'}</div>
+      <div class="small muted">${openN} в работе · ${doneWk} готово за неделю${overdue?` · <b style="color:var(--danger)">${overdue} просрочено</b>`:''}${dueToday?` · <b style="color:var(--warn)">${dueToday} на сегодня</b>`:''}</div></div></div>
+    ${seg('tkf',opts,f)}</div>`;
+  const add=S.canWrite?`<div class="tk-add"><span class="tk-plus">+</span><input class="input" id="tq-title" placeholder="Что нужно сделать? Напишите и нажмите Enter" autocomplete="off">
+    <select class="select" id="tq-who"><option value="">Кому…</option>${emps.map(e=>`<option value="${e.id}" ${(S.tk.lastWho||(me!=='__trainer'?me:''))===e.id?'selected':''}>${esc(e.name)}${e.id===me?' (я)':''}</option>`).join('')}</select>
+    <div class="tk-dues">${[['','Без срока'],[td,'Сегодня'],[addDays(td,1),'Завтра'],[addDays(td,7),'Неделя']].map(([d,n])=>`<button type="button" class="${(S.tk.qdue||'')===d?'on':''}" data-qdue="${d}">${n}</button>`).join('')}</div>
+    <button class="btn pri" data-act="quickTask">Добавить</button></div>`:'';
+  const row=t=>{const acts=taskActs(t);const main=acts.find(x=>x[2]==='pri')||acts[0];const other=acts.filter(x=>x!==main);const st=taskSt(t.status);
+    const od=t.due&&t.status!=='done'&&t.due<td,tdy=t.due===td&&t.status!=='done';
+    const who=S.emps[t.assigneeId];
+    return `<div class="tk-row ${t.status==='done'?'done':''} ${t.declined?'declined':''}" data-tkid="${t.id}" style="--sc:${t.declined?'#e34948':st.color}">
+      ${main?`<button class="tk-go" data-tact="${main[0]}" data-tid="${t.id}" title="${esc(main[1])}" ${S.canWrite?'':'disabled'}><span>${main[0]==='ok'||main[0]==='ready'?'✓':main[0]==='accept'?'▶':'↻'}</span></button>`:`<span class="tk-dot">${t.status==='done'?'✓':''}</span>`}
+      <div class="tk-body"><div class="tk-title">${esc(t.title||'Без названия')}</div>
+        <div class="tk-meta">${who?avatar(who,18):''}<span>${t.assigneeId===me?'вы':esc(taskWho(t.assigneeId))}</span>${t.createdBy&&t.createdBy!==t.assigneeId?`<span class="muted">от ${t.createdBy===me?'вас':esc(taskWho(t.createdBy))}</span>`:''}
+          <span class="tk-st" style="color:${t.declined?'#e34948':st.color}">● ${t.declined?'отказано':st.name}</span>
+          ${t.due?`<span class="tk-due ${od?'od':tdy?'td':''}">📅 ${od?'просрочено · ':tdy?'сегодня · ':''}${dshow(t.due).slice(0,5)}</span>`:''}</div>
+        ${t.declined?`<div class="tk-note err">Отказ: ${esc(t.declineReason||'—')}</div>`:''}${t.returnNote&&t.status!=='done'?`<div class="tk-note warn">Вернули: ${esc(t.returnNote)}</div>`:''}
+        ${t.desc?`<div class="tk-desc">${esc(t.desc.length>160?t.desc.slice(0,160)+'…':t.desc)}</div>`:''}</div>
+      ${main?`<button class="btn sm ${main[2]==='pri'?'pri':''} tk-mainbtn" data-tact="${main[0]}" data-tid="${t.id}" ${S.canWrite?'':'disabled'}>${main[1]}</button>`:''}${other.map(x=>`<button class="btn sm ghost" data-tact="${x[0]}" data-tid="${t.id}" ${S.canWrite?'':'disabled'}>${x[1]}</button>`).join('')}</div>`};
+  const sec=([n,L,k])=>L.length?`<div class="tk-sec"><div class="tk-sech">${n}<span>${L.length}</span></div>${L.map(row).join('')}</div>`:'';
+  const body=groups.map(sec).join('')+(done.length?`<div class="tk-sec"><button class="tk-sech tk-toggle" data-act="tkDone">✅ Готово<span>${done.length}</span><i>${S.tk.done?'скрыть':'показать'}</i></button>${S.tk.done?done.slice(0,30).map(row).join(''):''}</div>`:'');
+  return head+add+(list.length?body:`<div class="card empty"><b>${f==='mine'?'Вам пока ничего не поручили':'Задач пока нет'}</b>Напишите задачу в строке сверху и нажмите Enter — она сразу уйдёт исполнителю.</div>`);
+}
+async function quickTask(){
+  const ti=$('#tq-title');const title=ti?ti.value.trim():'';const who=$('#tq-who')?$('#tq-who').value:'';const me=meId();
+  if(!title){toast('Напишите, что сделать');ti&&ti.focus();return}if(!who){toast('Выберите, кому');return}
+  S.tk.lastWho=who;const id=newId('tasks');const due=S.tk.qdue||'';
+  const data={title,desc:'',assigneeId:who,due,deleted:false,createdAt:nowIso(),updatedAt:nowIso(),createdBy:me,status:who===me?'work':'sent',statusAt:nowIso(),history:[{at:nowIso(),by:me,act:'передано → '+taskWho(who),note:''}]};
+  ti.value='';try{await setDoc(BASE+'/tasks/'+id,data);toast(who===me?'Задача добавлена себе':'Задача передана: '+taskWho(who))}catch(e){}
 }
 function taskActs(t){const b=[];
   if(t.status==='sent'&&!t.declined&&taskCanAct(t)){b.push(['accept','Принять','pri']);b.push(['decline','Отказать'])}
@@ -3636,7 +3691,8 @@ async function taskMove(id,act){
   else return;
   const names={accept:'принято',decline:'отказано',resend:'передано снова',ready:'на проверку',ok:'всё чётко',back:'возвращено'};
   h.push({at:nowIso(),by,act:names[act],note:upd.declineReason||(act==='back'?upd.returnNote:'')||''});
-  try{await updDoc(BASE+'/tasks/'+id,{...upd,statusAt:nowIso(),history:h});toast('Задача: '+names[act])}catch(e){}
+  const el=document.querySelector('.tk-row[data-tkid="'+id+'"]');if(el&&(act==='ok'||act==='ready')){el.classList.add('pop');await new Promise(r=>setTimeout(r,380))}
+  try{await updDoc(BASE+'/tasks/'+id,{...upd,statusAt:nowIso(),history:h});toast(act==='ok'?'🎉 Задача закрыта — всё чётко':'Задача: '+names[act])}catch(e){}
 }
 function openTask(id){
   const me=meId();const t=id?{...S.tasks[id]}:{title:'',desc:'',assigneeId:me&&me!=='__trainer'?me:'',due:'',status:'sent'};
@@ -3667,7 +3723,10 @@ function openTask(id){
 function bindTasks(v){
   const g=$('[data-seg="tkf"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tk.f=b.dataset.v;render()};
   const gv=$('[data-seg="tkv"]',v);if(gv)gv.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tk.v=b.dataset.v;render()};
-  const w=$('#tweb',v);if(w)startWeb(w);
+  const ti=$('#tq-title',v);if(ti)ti.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quickTask()}};
+  $$('[data-qdue]',v).forEach(b=>b.onclick=()=>{S.tk.qdue=b.dataset.qdue;$$('[data-qdue]',v).forEach(x=>x.classList.toggle('on',x===b))});
+  const qa=$('[data-act="quickTask"]',v);if(qa)qa.onclick=e=>{e.stopPropagation();quickTask()};
+  const td=$('[data-act="tkDone"]',v);if(td)td.onclick=e=>{e.stopPropagation();S.tk.done=!S.tk.done;render()};
   $$('[data-tact]',v).forEach(b=>b.onclick=e=>{e.stopPropagation();taskMove(b.dataset.tid,b.dataset.tact)});
   $$('[data-tkid]',v).forEach(el=>el.onclick=()=>openTask(el.dataset.tkid));
 }
