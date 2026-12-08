@@ -712,6 +712,9 @@ tr.payflash td{animation:payFl 2.4s ease-out}
 
 .kbtn{margin-left:8px;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--soft);color:var(--text);cursor:pointer;vertical-align:middle}
 .kbtn:hover{border-color:var(--accent)}
+details.more{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:16px}
+details.more>summary{cursor:pointer;padding:12px 0;font-weight:650;list-style:none}details.more>summary::before{content:'▸ ';color:var(--muted)}details.more[open]>summary::before{content:'▾ '}
+details.more[open]{padding-bottom:4px}
 .rttabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 .rttab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px 9px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:var(--soft);color:var(--muted);cursor:pointer;font:inherit;font-size:13px;margin-bottom:-3px}
 .rttab b{color:var(--text);font-weight:650}.rttab span{font-size:11.5px}
@@ -725,7 +728,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 20:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 21:10</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -779,6 +782,10 @@ function loadRtSess(F){const ld=r=>{if(!r)return;const rs=r.sessionId&&S.sched[r
 function rtTabsOn(F){F._rtList=allRt(F);F._rtI=Math.max(0,F._rtList.length-1);
   Object.defineProperty(F,'retake',{configurable:true,enumerable:true,get(){return this._rtList[this._rtI]||null},
     set(v){if(v){if(this._rtList[this._rtI])this._rtList[this._rtI]=v;else{this._rtList.push(v);this._rtI=this._rtList.length-1}}else if(this._rtList[this._rtI]){this._rtList.splice(this._rtI,1);this._rtI=Math.max(0,this._rtList.length-1)}}})}
+/* Старший / младший тех специалист: доля младшего уходит старшему, старший отдаёт младшему его % */
+function jrOf(id){const E_=id&&typeof S!=='undefined'&&S.emps&&S.emps[id];if(!E_||E_.techLevel!=='junior'||!E_.seniorId)return null;const sr=S.emps[E_.seniorId];if(!sr||sr.deleted)return null;
+  return {seniorId:E_.seniorId,pct:E_.jrPct===undefined||E_.jrPct===''||E_.jrPct===null?10:num(E_.jrPct)}}
+function srRate(seniorId,city){const sr=typeof S!=='undefined'&&S.emps&&S.emps[seniorId];const v=sr&&sr.rates&&sr.rates[city]&&sr.rates[city].tech;return num(v)||20}
 function calcClient(c){
   const cost=Math.round(num(c.cost));
   const pct=num(c.paidPct);
@@ -800,10 +807,10 @@ function calcClient(c){
     p=num(p);shares.push({empId,role,pct:p,amount:baseRev>0?Math.round(baseRev*p/100):0,ruleId:ruleId||null})};
   if(ie){if(c.ieltsOrgId)add(c.ieltsOrgId,'ielts',r.ielts)}
   if(!ie&&c.teacherId) add(c.teacherId,'teacher',r.teacher);
-  if(!ie&&c.techId) add(c.techId,'tech',r.tech);
+  if(!ie&&c.techId){const j=jrOf(c.techId);if(j){add(j.seniorId,'tech',r.tech);const sh=shares[shares.length-1];sh.via=c.techId;sh.jr=Math.min(sh.amount,Math.round(sh.amount*Math.min(1,j.pct/srRate(j.seniorId,c.city))))}else add(c.techId,'tech',r.tech)}
   if(c.soldBy && c.soldBy!=='self') add(c.soldBy,'sales',r.sales);
   (r.extras||[]).forEach(x=>{if(x&&x.empId) add(x.empId,'extra',x.pct,x.ruleId)});
-  const rtV=[];splitR.forEach(x=>{const f=Math.round(num(x.fee));const A=rtAmounts(x,f);rtV.push({fee:f,v:A.v,no:RT.indexOf(x)+1});[[x.teacherId||c.teacherId,'teacher',A.t],[x.techId||c.techId,'tech',A.h]].forEach(([id,role,a])=>{a=isNoPay(id)?0:a;if(id&&a)shares.push({empId:id,role,pct:f?Math.round(a/f*1000)/10:0,amount:a,ruleId:null,retake:true,rfee:f,rno:RT.indexOf(x)+1})})});
+  const rtV=[];splitR.forEach(x=>{const f=Math.round(num(x.fee));const A=rtAmounts(x,f);rtV.push({fee:f,v:A.v,no:RT.indexOf(x)+1});[[x.teacherId||c.teacherId,'teacher',A.t],[x.techId||c.techId,'tech',A.h]].forEach(([id,role,a])=>{const j=role==='tech'?jrOf(id):null;const to=j?j.seniorId:id;a=isNoPay(to)?0:a;if(id&&a){const o={empId:to,role,pct:f?Math.round(a/f*1000)/10:0,amount:a,ruleId:null,retake:true,rfee:f,rno:RT.indexOf(x)+1};if(j){o.via=id;o.jr=Math.round(a*Math.min(1,j.pct/srRate(j.seniorId,c.city)))}shares.push(o)}})});
   const sharesTotal=shares.reduce((s,x)=>s+x.amount,0);
   const rexp=RT.filter(x=>x.kind==='expense').reduce((a,x)=>a+Math.round(num(x.fee)),0);
   const expense=0;
@@ -815,6 +822,7 @@ function calcClient(c){
 
 /* Ставки, которые фиксируются в карточке клиента при сохранении */
 function empRate(emp,city,role){if(emp&&isNoPayE(emp))return 0;
+  if(role==='tech'&&emp&&emp.techLevel==='junior'&&emp.seniorId&&typeof S!=='undefined'&&S.emps&&S.emps[emp.seniorId]){const v=((S.emps[emp.seniorId].rates||{})[city]||{}).tech;if(v!==undefined&&v!==''&&v!==null)return num(v)}
   if(!emp) return 0;
   if(role==='sales' && emp.noSales) return 0;
   const v=emp.rates&&emp.rates[city]&&emp.rates[city][role];
@@ -883,7 +891,7 @@ function buildLedger(clients,mode){
       const e=P[s.empId]||(P[s.empId]={total:0,byRole:{teacher:0,tech:0,sales:0,extra:0,ielts:0},clients:{}});
       e.total+=s.amount; e.byRole[s.role]=(e.byRole[s.role]||0)+s.amount;
       const cl=e.clients[c.id]||(e.clients[c.id]={name:c.name||'',amount:0,roles:[]});
-      cl.amount+=s.amount;if(!(cl.roles||(cl.roles=[])).includes(s.role))cl.roles.push(s.role);
+      cl.amount+=s.amount;if(!(cl.roles||(cl.roles=[])).includes(s.role))cl.roles.push(s.role);if(s.via){cl.via=s.via;cl.jr=(cl.jr||0)+(s.jr||0)}
     });
   });
   return L;
@@ -1106,6 +1114,7 @@ function pctDelta(cur,prev){if(!prev)return cur?null:0;return Math.round((cur-pr
 function icon(k){return '<svg class="i" viewBox="0 0 24 24">'+(IC[k]||KIC[k]||'')+'</svg>'}
 const ROUTES=[
   {id:'me',name:'Мой кабинет',ic:'user',me:1},
+  {id:'myan',name:'Моя аналитика',ic:'chart',me:1},
   {grp:'Клиенты'},
   {id:'astana',name:'Астана',ic:'pin'},{id:'almaty',name:'Алматы',ic:'pin'},{id:'shymkent',name:'Шымкент',ic:'pin'},
   {id:'all',name:'Все города',ic:'globe'},
@@ -1141,7 +1150,7 @@ function renderNav(){
 }
 
 const PAGE_SUB={me:'Ваши клиенты, записи и выплаты',schedule:'Слоты, экзамены и события команды',upcoming:'Ближайшие экзамены и пересдачи',tasks:'Задачи команды: передано → в процессе → feedback → окончено',
-  waiting:'Экзамен по «Дата утверждена» уже прошёл — переведите клиента в следующий этап',payouts:'Начисления только по закрытым сделкам · выплаты 10, 20 и 1 числа',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
+  myan:'Мои деньги, клиенты и нагрузка — в графиках',waiting:'Экзамен по «Дата утверждена» уже прошёл — переведите клиента в следующий этап',payouts:'Начисления только по закрытым сделкам · выплаты 10, 20 и 1 числа',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
   expenses:'Расходы и чистая прибыль',journal:'Последние 500 изменений',settings:'Статусы, правила и параметры'};
 function pageHead(r){const t=ROUTES.find(x=>x.id===r);if(!t)return '';let sub=PAGE_SUB[r]||'';
   if(CITY_NAME[r]||r==='all'){const L=liveClients().filter(c=>!c.archived&&(r==='all'||c.city===r));const op=L.filter(c=>!isClosed(c));sub=op.length+' в работе · '+money(op.reduce((a,c)=>a+calcClient(c).cost,0))+' сумма открытых сделок'}
@@ -1195,6 +1204,7 @@ function render(){
   else if(r==='staff')html=viewStaff();
   else if(r==='schedule')html=viewSchedule();
   else if(r==='me')html=(isOwner()?mePicker():'')+viewMe();
+  else if(r==='myan')html=(isOwner()?mePicker():'')+viewMyAn();
   else if(r==='payouts')html=viewPayouts();
   else if(r==='analytics')html=viewAnalytics();
   else if(r==='expenses')html=viewExpenses();
@@ -1216,6 +1226,8 @@ function render(){
   bindView(r);
   if(r==='analytics')drawAnalytics();
   if(r==='me')drawMe();
+  if(r==='myan')drawMyAn();
+  if(r==='me')bindJr(v);
   if(r==='me'){const mp=$('#me-photo',v);const me=myEmp();if(mp&&me)mp.onchange=()=>photoFromFile(mp.files[0],async d=>{try{await updDoc(BASE+'/employees/'+me.id,{photo:d,updatedAt:nowIso()});toast('Фото обновлено')}catch(e){}});
     const rm=$('[data-act="rmPhoto"]',v);if(rm&&me)rm.onclick=async e=>{e.preventDefault();try{await updDoc(BASE+'/employees/'+me.id,{photo:'',updatedAt:nowIso()});toast('Фото убрано')}catch(x){}}}
   if(r==='leads')bindLeads(v);
@@ -1225,7 +1237,7 @@ function render(){
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
-  const CALM=['analytics','sales','leads','expenses'].includes(r);v.classList.toggle('calm',CALM);
+  const CALM=['analytics','sales','leads','expenses','myan'].includes(r);v.classList.toggle('calm',CALM);
   try{fxView(v,entering,CALM)}catch(e){}
   try{fxBoard(v);if(entering){v.querySelectorAll('.kcard,.ev').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,18)));
     const J='.phead,.mebanner,.todaybar,.kpi,.chartbox,.card,.tablewrap,.funnel,.week,.col,.note';let k=0;
@@ -1920,7 +1932,7 @@ function viewStaff(){
   return tb+`<div class="cards">${list.map(e=>`<div class="card emp">
     <div class="row" style="flex-wrap:nowrap;align-items:center">${avatar(e,42)}<div class="nm grow">${esc(e.name)}</div>${e.active===false?'<span class="chip">Неактивен</span>':'<span class="chip acc">Активен</span>'}</div>
     <div class="small muted" style="margin-top:2px">${e.email?'Логин: '+esc(emailToLogin(e.email))+(e.userId?' · входил':' · ещё не входил'):(e.userId?'вход настроен':'<span style="color:var(--warn)">логин не указан</span>')}</div>
-    <div class="row" style="margin:10px 0 6px;gap:6px">${(e.roles||[]).includes('owner')?'<span class="chip acc">Тренер</span>':e.access==='captain'?'<span class="chip acc">Капитан</span>':e.access==='analyst'?'<span class="chip acc">Бизнес аналитик</span>':''}${e.ielts&&!(e.roles||[]).includes('owner')?'<span class="chip">IELTS</span>':''}${isRemote(e)?'<span class="chip acc">Учитель удалённо · все города</span>':''}</div>
+    <div class="row" style="margin:10px 0 6px;gap:6px">${(e.roles||[]).includes('owner')?'<span class="chip acc">Тренер</span>':e.access==='captain'?'<span class="chip acc">Капитан</span>':e.access==='analyst'?'<span class="chip acc">Бизнес аналитик</span>':''}${e.ielts&&!(e.roles||[]).includes('owner')?'<span class="chip">IELTS</span>':''}${isRemote(e)?'<span class="chip acc">Учитель удалённо · все города</span>':''}${e.techLevel==='senior'?'<span class="chip acc">Старший тех</span>':e.techLevel==='junior'?'<span class="chip">Младший тех'+(e.seniorId?' · у '+esc(empName(e.seniorId)):'')+'</span>':''}</div>
     <div class="small muted" style="line-height:1.7">${rolesSummary(e)}</div>
     ${isNoPay(e.id)?'<div class="note" style="margin-top:12px">'+(e.access==='captain'?'Капитан — ':'')+'не получает проценты, всегда 0 ₸</div>':(()=>{const m=empMoney(e.id,L);return `<div class="row" style="margin-top:14px;gap:18px;align-items:flex-end"><div><div class="tiny muted">Заработано за всё время</div><div class="num" style="font-size:20px">${money(m.earned)}</div></div>
       <div><div class="tiny muted">Потенциально</div><div class="num" style="font-size:16px">${money(m.potential)}</div><div class="tiny muted">${m.openN?m.openN+' '+plural(m.openN,'сделка','сделки','сделок')+' в работе':'нет сделок в работе'}</div></div></div>`})()}
@@ -1931,7 +1943,7 @@ function rolesSummary(e){
   const np=isNoPayE(e);
   return (e.cities||[]).map(c=>{const r=(e.rates||{})[c]||{};const rs=rolesIn(e,c);const p=[];
     if(rs.includes('teacher'))p.push('учитель '+(np?0:num(r.teacher))+'%');
-    if(rs.includes('tech'))p.push('тех '+(np?0:num(r.tech))+'%');
+    if(rs.includes('tech'))p.push(jrOf(e.id)?'младший тех: '+jrOf(e.id).pct+'% от сделки (через старшего)':'тех '+(np?0:num(r.tech))+'%'+(e.techLevel==='senior'?' · старший':''));
     if(rs.includes('sales'))p.push(np||e.noSales?'продажа без %':'продажа '+empRate(e,c,'sales')+'%');
     if(rs.includes('ielts'))p.push('организатор IELTS '+(np?0:num(r.ielts))+'%');
     return '<b style="color:var(--text2)">'+CITY_NAME[c]+':</b> '+(p.join(', ')||'без ролей')}).join('<br>');
@@ -1957,6 +1969,12 @@ const ROLE_BOX=[{id:'teacher',name:'Учитель',hint:'Учитель авт�
   {id:'tech',name:'Тех специалист',hint:'Привязан к своему городу — отметьте город (обычно один).',def:[]},
   {id:'sales',name:'Продажник',hint:'Получает процент с клиентов, которых привёл.',def:['astana','almaty','shymkent']},
   {id:'ielts',name:'Организатор IELTS',hint:'Только Шымкент, только клиенты IELTS. Процент от суммы после куратора (Асель).',def:['shymkent'],only:['shymkent']}];
+function techLevelHtml(){const srs=liveEmps().filter(x=>x.id!==E.id&&x.techLevel==='senior'&&x.active!==false);
+  return `<div style="margin:12px 0 0 28px;padding-top:10px;border-top:1px dashed var(--line)"><div class="tiny muted" style="margin-bottom:6px">Уровень тех специалиста</div>${seg('tlevel',[{id:'',name:'Обычный'},{id:'senior',name:'Старший тех'},{id:'junior',name:'Младший тех'}],E.techLevel||'')}
+   ${E.techLevel==='senior'?'<div class="tiny muted" style="margin-top:8px">Старший получает свои 20% и 20% за клиентов, где выходили его младшие. В его кабинете будет список: сколько отдать каждому младшему.</div>':''}
+   ${E.techLevel==='junior'?`<div class="row" style="gap:10px;margin-top:10px;align-items:center"><select class="select" id="e-senior" style="max-width:230px"><option value="">— чей младший —</option>${srs.map(x=>`<option value="${x.id}" ${E.seniorId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+     <span class="small">получает</span><div class="pct"><input class="input" id="e-jrpct" inputmode="decimal" value="${E.jrPct===undefined||E.jrPct===''?10:num(E.jrPct)}">%</div><span class="tiny muted">от суммы сделки — из доли старшего</span></div>
+     <div class="tiny muted" style="margin-top:6px">${srs.length?'Деньги за его клиентов (20%) начисляются старшему. Старший отдаёт младшему этот процент — старший тоже может его менять у себя в кабинете.':'<span style="color:var(--warn)">Сначала отметьте кого-то «Старшим техом».</span>'}</div>`:''}</div>`}
 function drawEmpForm(){
   const box=$('#ef');if(!box||!E)return;
   ensureRates();
@@ -1965,17 +1983,14 @@ function drawEmpForm(){
   box.innerHTML=`<div class="mh"><h2>${E.id?'Игрок':'Новый игрок'}</h2><button class="iconbtn" data-x>✕</button></div>
   <div class="mb">
    <div class="field"><label class="lbl">Имя</label><input class="input" id="e-name" value="${esc(E.name)}" autocomplete="off"></div>
-   <div class="field"><label class="lbl">WhatsApp <span class="muted" style="font-weight:400">— номер для команд бота в группах</span></label><input class="input" id="e-wa" value="${esc(E.wa||'')}" inputmode="tel" placeholder="+7 701 123 45 67" autocomplete="off"></div>
-   <div class="field"><label class="lbl">Фото</label><div class="row" style="gap:12px;align-items:center">${avatar(E.name?E:{name:'?',photo:E.photo},56)}
-     <label class="btn sm" style="cursor:pointer">${E.photo?'Заменить фото':'Загрузить фото'}<input type="file" accept="image/*" id="e-photo" hidden></label>${E.photo?'<button class="btn sm ghost" type="button" id="e-photo-del">Убрать</button>':''}</div></div>
    <div class="field"><label class="lbl">Роли и проценты</label>
     <div style="display:flex;flex-direction:column;gap:10px">${ROLE_BOX.map(R=>{const rc=E.rc[R.id];return `<div style="border:1px solid ${rc.on?'var(--accent)':'var(--line)'};border-radius:12px;padding:14px 16px">
       <label class="check" style="font-weight:650;font-size:16px"><input type="checkbox" data-role-on="${R.id}" ${rc.on?'checked':''}> ${R.name}</label>
       ${rc.on?`<div class="tiny muted" style="margin:4px 0 10px 28px">${R.hint}</div>
         <div style="margin-left:28px;display:flex;flex-direction:column;gap:8px">${CITIES.filter(c=>!R.only||R.only.includes(c.id)).map(c=>{const inC=R.allCities||rc.cities.includes(c.id);const np=isNoPayE(E);const dis=np||(R.id==='sales'&&E.noSales);return `<div class="row" style="gap:12px;flex-wrap:nowrap">
           ${R.allCities?`<span class="small" style="width:110px;flex:none;font-weight:600">${c.name}</span>`:`<label class="check small" style="width:110px;flex:none"><input type="checkbox" data-role-city="${R.id}.${c.id}" ${inC?'checked':''}> ${c.name}</label>`}
-          ${inC?(dis?'<span class="small muted">'+(np?'0% (не получает проценты)':'0% (без процента за продажу)')+'</span>':`<div class="pct"><input class="input" data-rate="${c.id}.${R.id}" inputmode="decimal" value="${num((E.rates[c.id]||{})[R.id])}">%</div>${R.id!=='sales'&&(RATE_HINTS[c.id]||{})[R.id]?`<span class="tiny muted">${RATE_HINTS[c.id][R.id]}</span>`:''}`):'<span class="tiny muted">не работает в этом городе</span>'}
-        </div>`}).join('')}</div>`:''}
+          ${inC?(R.id==='tech'&&E.techLevel==='junior'?'<span class="small muted">как у старшего ('+(E.seniorId?srRate(E.seniorId,c.id):20)+'%) — начисляется старшему</span>':dis?'<span class="small muted">'+(np?'0% (не получает проценты)':'0% (без процента за продажу)')+'</span>':`<div class="pct"><input class="input" data-rate="${c.id}.${R.id}" inputmode="decimal" value="${num((E.rates[c.id]||{})[R.id])}">%</div>${R.id!=='sales'&&(RATE_HINTS[c.id]||{})[R.id]?`<span class="tiny muted">${RATE_HINTS[c.id][R.id]}</span>`:''}`):'<span class="tiny muted">не работает в этом городе</span>'}
+        </div>`}).join('')}</div>${R.id==='tech'?techLevelHtml():''}`:''}
     </div>`}).join('')}</div>
     ${E._origRates?'<div class="note">Изменение ролей и ставок не пересчитывает уже сохранённых клиентов: у них проценты зафиксированы в момент сохранения.</div>':''}</div>
    <div class="field"><label class="lbl">Доступ</label>${seg('acc',[{id:'',name:'Игрок'},{id:'captain',name:'Капитан'},{id:'analyst',name:'Бизнес аналитик'},{id:'owner',name:'Тренер'}],E.owner?'owner':(E.access||''))}
@@ -1983,15 +1998,24 @@ function drawEmpForm(){
    ${E.access==='analyst'&&!E.owner?`<div class="field"><label class="lbl">Какую аналитику видит</label>${seg('anscope',[{id:'all',name:'Всё'},{id:'noielts',name:'Всё, кроме IELTS'},{id:'ielts',name:'Только IELTS'}],E.anScope||'all')}</div>`:''}
    ${!E.owner&&E.access!=='analyst'?`<div class="field"><label class="check"><input type="checkbox" id="e-ielts" ${E.ielts?'checked':''}> IELTS <span class="muted small">(может добавлять клиентов IELTS — только Шымкент — и видит аналитику по IELTS)</span></label></div>`:''}
    <div class="field"><label class="lbl">Статус</label>${seg('active',[{id:'1',name:'Активен'},{id:'0',name:'Неактивен'}],E.active===false?'0':'1')}</div>
+   <details class="more" ${E._more||!E.id?'open':''} id="e-more"><summary>Вход, WhatsApp и фото</summary>
+   <div class="field"><label class="lbl">WhatsApp <span class="muted" style="font-weight:400">— номер для команд бота в группах</span></label><input class="input" id="e-wa" value="${esc(E.wa||'')}" inputmode="tel" placeholder="+7 701 123 45 67" autocomplete="off"></div>
+   <div class="field"><label class="lbl">Фото</label><div class="row" style="gap:12px;align-items:center">${avatar(E.name?E:{name:'?',photo:E.photo},56)}
+     <label class="btn sm" style="cursor:pointer">${E.photo?'Заменить фото':'Загрузить фото'}<input type="file" accept="image/*" id="e-photo" hidden></label>${E.photo?'<button class="btn sm ghost" type="button" id="e-photo-del">Убрать</button>':''}</div></div>
    <div class="field"><label class="lbl">Логин для входа (номер телефона или email)</label><input class="input" id="e-email" value="${esc(emailToLogin(E.email||''))}" placeholder="77011234567" autocomplete="off">
      <div class="tiny muted" style="margin-top:6px" id="e-loginhint">${E.email?`В Supabase → Authentication → Add user создайте пользователя с email <b>${esc(loginToEmail(E.email))}</b> и паролем. Игрок входит с логином <b>${esc(emailToLogin(loginToEmail(E.email)))}</b>.`:'Например номер телефона: 77011234567. Затем создайте этот логин в Supabase (подсказка появится здесь).'}</div></div>
    <div class="field"><label class="lbl">Аккаунт для входа ${E.userId?'<span class="chip acc">привязан</span>':'<span class="chip">ещё не входил</span>'}</label>
      <select class="select" id="e-user"><option value="">— не привязан —</option>${[...new Set(viewers.concat(E.userId?[E.userId]:[]))].map(u=>{const t=takenBy(u);return `<option value="${u}" ${E.userId===u?'selected':''} ${t?'disabled':''}>${esc(accName(u))}${u===S.uid?' (вы)':''}${t?' — уже: '+esc(t.name):''}</option>`}).join('')}</select>
      <div class="tiny muted" style="margin-top:6px">Обычно привязка происходит сама по логину. Список — на случай, если логин вписали по-другому.</div></div>
+   </details>
   </div>
   <div class="mf"><button class="btn pri big" data-save ${S.canWrite?'':'disabled'}>Сохранить</button><button class="btn" data-x>Отмена</button></div>`;
   $$('[data-x]',box).forEach(b=>b.onclick=()=>closeModal());
   $('#e-name',box).oninput=e=>E.name=e.target.value;
+  {const d=$('#e-more',box);if(d)d.ontoggle=()=>{E._more=d.open}}
+  {const g=$('[data-seg="tlevel"]',box);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;E.techLevel=b.dataset.v;if(E.techLevel==='junior'&&(E.jrPct===undefined||E.jrPct===''))E.jrPct=10;drawEmpForm()}}
+  {const el=$('#e-senior',box);if(el)el.onchange=()=>{E.seniorId=el.value}}
+  {const el=$('#e-jrpct',box);if(el)el.oninput=()=>{E.jrPct=num(el.value)}}
   {const w=$('#e-wa',box);if(w)w.oninput=e=>E.wa=e.target.value}
   const ph=$('#e-photo',box);if(ph)ph.onchange=()=>photoFromFile(ph.files[0],d=>{E.photo=d;drawEmpForm()});
   const pd=$('#e-photo-del',box);if(pd)pd.onclick=()=>{E.photo='';drawEmpForm()};
@@ -2013,6 +2037,7 @@ async function saveEmp(){
   const cities=CITIES.map(c=>c.id).filter(c=>rolesByCity[c].length);
   if(!cities.length&&!E.owner&&!E.access){toast('Отметьте хотя бы одну роль и город');return}
   if(E.rc.tech.on&&!E.rc.tech.cities.length){toast('Отметьте город тех специалиста');return}
+  if(E.rc.tech.on&&E.techLevel==='junior'&&!E.seniorId){toast('Выберите старшего тех специалиста для младшего');return}
   const email=loginToEmail(E.email);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Проверьте логин');return}
   if(email&&liveEmps().some(x=>x.id!==E.id&&(x.email||'').toLowerCase()===email)){toast('Этот логин уже указан у другого игрока');return}
@@ -2022,7 +2047,7 @@ async function saveEmp(){
   const rates={};CITIES.forEach(c=>{const rs=rolesByCity[c.id];const r=(E.rates||{})[c.id]||{};
     rates[c.id]={teacher:rs.includes('teacher')?num(r.teacher):0,tech:rs.includes('tech')?num(r.tech):0,sales:rs.includes('sales')&&!E.noSales?num(r.sales):0,ielts:rs.includes('ielts')?num(r.ielts):0}});
   const roles=[...new Set(Object.values(rolesByCity).flat())];if(E.owner)roles.push('owner');
-  const data={name:E.name.trim(),wa:String(E.wa||'').trim(),cities,rolesByCity,roles,rates,remote:E.rc.teacher.on&&E.rc.teacher.cities.length===CITIES.length,noSales:!!E.noSales,noPay:E.access==='captain'?true:(E.noPay===undefined?isNoPayE(E):!!E.noPay),access:E.owner?'':(E.access||''),anScope:E.access==='analyst'?(E.anScope||'all'):'',ielts:!!E.ielts&&!E.owner,active:E.active!==false,userId:E.userId||'',email,photo:E.photo||'',deleted:false,
+  const data={name:E.name.trim(),wa:String(E.wa||'').trim(),cities,rolesByCity,roles,rates,remote:E.rc.teacher.on&&E.rc.teacher.cities.length===CITIES.length,noSales:!!E.noSales,noPay:E.access==='captain'?true:(E.noPay===undefined?isNoPayE(E):!!E.noPay),access:E.owner?'':(E.access||''),anScope:E.access==='analyst'?(E.anScope||'all'):'',techLevel:E.rc.tech.on?(E.techLevel||''):'',seniorId:E.rc.tech.on&&E.techLevel==='junior'?(E.seniorId||''):'',jrPct:E.rc.tech.on&&E.techLevel==='junior'?num(E.jrPct===undefined?10:E.jrPct):'',ielts:!!E.ielts&&!E.owner,active:E.active!==false,userId:E.userId||'',email,photo:E.photo||'',deleted:false,
     createdAt:old?old.createdAt:nowIso(),updatedAt:nowIso()};
   closeModal();
   try{await setDoc(BASE+'/employees/'+id,data);toast(old?'Игрок сохранён':'Игрок добавлен')}catch(e){}
@@ -2126,7 +2151,7 @@ function viewPayouts(){
 function teamDebt(L,keys){
   return liveEmps().map(e=>{const a=aggRow(keys,e.id,L);const cl={};
     keys.forEach(k=>{const r=payRow(k,e.id,L);if(r.due<=0)return;const src=(r.cur&&r.cur.clients)||{};const part=r.paid>0;
-      Object.entries(src).forEach(([cid,x])=>{if(!num(x.amount))return;const t=cl[cid]||(cl[cid]={cid,name:x.name,amount:0,roles:[],keys:[],part:false});t.amount+=num(x.amount);(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)});t.keys.push(k);if(part)t.part=true})});
+      Object.entries(src).forEach(([cid,x])=>{if(!num(x.amount))return;const t=cl[cid]||(cl[cid]={cid,name:x.name,amount:0,roles:[],keys:[],part:false,jr:0});t.amount+=num(x.amount);if(x.via){t.via=x.via;t.jr+=num(x.jr)}(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)});t.keys.push(k);if(part)t.part=true})});
     return {e,due:a.due,paid:a.paid,clients:Object.values(cl).sort((x,y)=>String(closedDate(S.clients[x.cid]||{})||'').localeCompare(String(closedDate(S.clients[y.cid]||{})||'')))}})
     .filter(r=>r.due!==0||r.e.active!==false).sort((a,b)=>b.due-a.due||String(a.e.name).localeCompare(String(b.e.name)))}
 function viewPayTeam(L,keys){
@@ -2139,10 +2164,10 @@ function viewPayTeam(L,keys){
     return `<tr class="click" data-pay-open="${r.e.id}"><td><b>${esc(r.e.name)}</b> <span class="muted small">${has?(open?'▾':'▸'):''}</span></td>
       <td>${has?r.clients.length+' '+plural(r.clients.length,'клиент','клиента','клиентов'):'<span class="muted">—</span>'}</td>
       <td class="r"><b style="font-size:16px;color:${has?'var(--accent)':r.due<0?'var(--danger)':'var(--ok)'}">${has?money(r.due):r.due<0?'переплата '+money(-r.due):'✓ 0 ₸'}</b></td>
-      <td style="white-space:nowrap;text-align:right">${has?`<button class="btn sm pri" data-pay="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить</button>`:'<span class="small muted">всё выплачено</span>'}</td></tr>
+      <td style="white-space:nowrap;text-align:right">${has?`<button class="btn sm pri" data-pay="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить</button>`:jrOf(r.e.id)?'<span class="small muted">младший — получает через '+esc(empName(jrOf(r.e.id).seniorId))+'</span>':'<span class="small muted">всё выплачено</span>'}</td></tr>
       ${open&&has?`<tr class="sub"><td colspan="4" style="white-space:normal;padding:0 10px 12px">
         <table class="t" style="box-shadow:none;margin-top:4px"><thead><tr><th>Клиент</th><th>Город</th><th>Роль</th><th>Сделка закрыта</th><th class="r">Сумма</th></tr></thead><tbody>
-        ${r.clients.map(x=>{const c=S.clients[x.cid]||{};return `<tr class="click" data-cid="${x.cid}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(x.name||c.name||'')}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td class="small">${x.roles.map(roleWord).join(', ')}</td><td>${closedDate(c)?dshow(closedDate(c)):'—'}${x.part?'<div class="tiny muted">период оплачен частично</div>':''}</td><td class="r"><b>${nfmt(x.amount)}</b></td></tr>`}).join('')}
+        ${r.clients.map(x=>{const c=S.clients[x.cid]||{};return `<tr class="click" data-cid="${x.cid}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(x.name||c.name||'')}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td class="small">${x.roles.map(roleWord).join(', ')}${x.via?'<div class="tiny muted">вышел младший '+esc(empName(x.via))+' · ему '+money(x.jr)+'</div>':''}</td><td>${closedDate(c)?dshow(closedDate(c)):'—'}${x.part?'<div class="tiny muted">период оплачен частично</div>':''}</td><td class="r"><b>${nfmt(x.amount)}</b></td></tr>`}).join('')}
         </tbody></table>${r.paid&&r.clients.some(x=>x.part)?`<div class="tiny muted" style="margin-top:6px">Часть уже выплачена, поэтому к оплате ${money(r.due)}, а не сумма всех клиентов.</div>`:''}</td></tr>`:''}`}).join('');
   return tb+kp+`<div class="tablewrap"><table class="t"><thead><tr><th>Игрок</th><th>За каких клиентов</th><th class="r">Должен</th><th></th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td colspan="2">Итого должен команде</td><td class="r">${nfmt(tot)}</td><td></td></tr></tfoot></table></div>
@@ -2785,7 +2810,7 @@ function calmDecide(name){
   fxBanner('calm',`<div class="fx-t">${esc(pickOne(DECIDE_PHRASES))}</div><div class="fx-s">${esc(name||'')} — нужно решить</div>`,3200);
 }
 function myWorkClients(){const me=cabEmp();if(!me)return [];
-  const mine=c=>c.teacherId===me.id||c.techId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id);
+  const mine=c=>c.teacherId===me.id||c.techId===me.id||(jrOf(c.techId)||{}).seniorId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id);
   return liveClients().filter(c=>!c.archived&&mine(c)&&statusById(c.status).id!=='closed')}
 function showMyWork(){
   const L=myWorkClients();const n=L.length;const sts=cfg().statuses.filter(x=>x.id!=='closed');
@@ -3465,7 +3490,7 @@ function viewMe(){
   const due=hist.reduce((a,r)=>a+r.due,0),paidAll=hist.reduce((a,r)=>a+r.paid,0),earnedAll=hist.reduce((a,r)=>a+r.total,0);
   const month=hist.filter(r=>r.k.startsWith(ym)).reduce((a,r)=>a+r.total,0);
   const period=(hist.find(r=>r.k===cur)||{total:0}).total;
-  const mine=c=>c.teacherId===me.id||c.techId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id);
+  const mine=c=>c.teacherId===me.id||c.techId===me.id||(jrOf(c.techId)||{}).seniorId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id);
   const allMine=liveClients().filter(mine);
   const myClients=allMine.filter(c=>!c.archived).sort((a,b)=>(a.examDate||'9').localeCompare(b.examDate||'9'));
   const sid=c=>statusById(c.status).id;
@@ -3481,7 +3506,7 @@ function viewMe(){
   const lostOf=c=>Math.max(0,(calcClient({...c,refund:0}).byEmp[me.id]||0)-(calcClient(c).byEmp[me.id]||0));
   const potential=openMine.reduce((a,c)=>a+potOf(c),0);
   const lostCl=closed.filter(c=>lostOf(c)>0);const lost=lostCl.reduce((a,c)=>a+lostOf(c),0);
-  const roleOf=c=>[c.ieltsOrgId===me.id?'организатор IELTS':'',c.teacherId===me.id?'учитель':'',c.techId===me.id?'тех':'',c.soldBy===me.id?'продажа':'',((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id)?'доплата':''].filter(Boolean).join(', ');
+  const roleOf=c=>[c.ieltsOrgId===me.id?'организатор IELTS':'',c.teacherId===me.id?'учитель':'',c.techId===me.id?'тех':'',(jrOf(c.techId)||{}).seniorId===me.id?'тех (вышел младший '+esc(empName(c.techId))+')':'',c.soldBy===me.id?'продажа':'',((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id)?'доплата':''].filter(Boolean).join(', ');
   const KI={'Бонусы':'gift','К выплате':'wallet','Ждёт выплаты':'wallet','Потенциальный заработок':'trend','Потеряно на возвратах':'undo','К выплате сейчас':'wallet','Текущий период':'clock','За этот месяц':'cal','Заработано за всё время':'coins','Мои клиенты':'users','Довольные клиенты':'smile','Записей на 2 недели':'cal','Свободно на неделе':'clock'};
   const k=(l,v,sub,h)=>kpi(KI[l]||(l.startsWith('Выплата')?'cal':''),l,v,{sub,hero:h});
   const hr=kzNow().getHours();const hi=hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
@@ -3513,8 +3538,9 @@ function viewMe(){
       <div class="chartbox"><h3>Мои записи на 2 недели</h3>
         ${upcoming.length?`<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">${upcoming.map(it=>`<div class="row" style="gap:10px;flex-wrap:nowrap"><div class="small num" style="width:80px;flex:none">${WD[(new Date(it.date+'T00:00:00').getDay()+6)%7]}, ${dshow(it.date).slice(0,5)}</div><div class="grow">${evHtml(it,true)}</div></div>`).join('')}</div>`:'<div class="muted small" style="margin-top:10px">Записей пока нет</div>'}
         <div style="margin-top:12px"><a href="#schedule">Открыть расписание →</a></div></div>
-      <div class="chartbox" style="grid-column:1/-1"><h3>Заработок по периодам</h3><div class="small muted">Последние 9 периодов по 10 дней</div><div class="cv" style="height:220px"><canvas id="ch-me"></canvas></div></div>
+      <div class="chartbox" style="grid-column:1/-1"><div class="row"><h3 class="grow">Графики: заработок, клиенты, роли</h3><a class="btn sm pri" href="#myan">Моя аналитика →</a></div><div class="small muted">Вся статистика в картинках теперь на отдельной странице «Моя аналитика».</div></div>
     </div>
+    ${jrBlock(me)}
     <div class="sectiontitle">Мои клиенты (${myClients.length})</div>
     ${myClients.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Экзамен</th><th>Город</th><th>Дата экзамена</th><th>Статус</th><th>Моя роль</th><th class="r">Моя доля</th><th class="r">Потеряно</th></tr></thead><tbody>
       ${myClients.map(c=>{const s=statusById(c.status);const r=calcClient(c);return `<tr class="click" data-cid="${c.id}"><td><b>${esc(c.name)}</b></td><td>${examLabel(c)}</td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${dshow(c.examDate)}${c.examTime?' '+c.examTime:''}</td><td><span class="chip"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span></td><td>${roleOf(c)}</td><td class="r">${isClosed(c)?'<b>'+nfmt(r.byEmp[me.id]||0)+'</b>':'<span class="muted" title="Потенциально — начислится после закрытия">≈ '+nfmt(potOf(c))+'</span>'}</td><td class="r">${lostOf(c)?'<span style="color:var(--danger)">−'+nfmt(lostOf(c))+'</span>':'—'}</td></tr>`}).join('')}</tbody></table></div>`
@@ -3529,6 +3555,73 @@ function drawMe(){
       {label:'Заработано',data:rows.map(r=>r.total),backgroundColor:cs.getPropertyValue('--s1').trim(),borderRadius:4,maxBarThickness:28},
       {label:'Выплачено',data:rows.map(r=>r.paid),backgroundColor:cs.getPropertyValue('--s3').trim(),borderRadius:4,maxBarThickness:28}]},options:chartOpts()}))});
 }
+
+/* ===== Младшие тех специалисты ===== */
+function jrItems(){const out=[];liveClients().forEach(c=>{if(!isClosed(c))return;calcClient(c).shares.forEach(x=>{if(x.via&&x.jr)out.push({c,seniorId:x.empId,juniorId:x.via,amount:x.jr,date:closedDate(c)||'',retake:!!x.retake})})});return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
+function jrBlock(me){
+  const jrs=liveEmps().filter(e=>e.techLevel==='junior'&&e.seniorId===me.id);const myJ=jrOf(me.id);
+  if(me.techLevel!=='senior'&&!jrs.length&&!myJ)return '';
+  const all=jrItems();const ym=today().slice(0,7);const sm=L=>L.reduce((a,x)=>a+x.amount,0);S.jrOpen=S.jrOpen||{};
+  const rowsCl=L=>`<table class="t" style="box-shadow:none;margin-top:4px"><thead><tr><th>Клиент</th><th>Город</th><th>Сделка закрыта</th><th class="r">Сумма</th></tr></thead><tbody>${L.map(x=>`<tr class="click" data-cid="${x.c.id}"><td>${x.c.no?'<span class="cno">#'+x.c.no+'</span> ':''}<b>${esc(x.c.name||'')}</b>${x.retake?' <span class="tiny muted">пересдача</span>':''}</td><td>${esc(CITY_NAME[x.c.city]||'')}</td><td>${x.date?dshow(x.date):'—'}</td><td class="r"><b>${nfmt(x.amount)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Пока нет закрытых сделок</td></tr>'}</tbody></table>`;
+  let h='';
+  if(me.techLevel==='senior'||jrs.length){const my=all.filter(x=>x.seniorId===me.id);const my0=myEmp();const canEd=S.canWrite&&(isOwner()||(my0&&my0.id===me.id));
+    h+=`<div class="sectiontitle">Мои младшие тех специалисты</div>
+    <div class="kpis">${kpi('users','Отдать младшим',money(sm(my)),{hero:true,sub:'За всё время по закрытым сделкам. Эти деньги уже входят в ваши выплаты (20%) — из них вы отдаёте младшим их процент.'})}${kpi('cal','За этот месяц',money(sm(my.filter(x=>String(x.date).startsWith(ym)))))}${kpi('users','Младших',String(jrs.length))}</div>
+    ${jrs.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Младший</th><th>Его процент от сделки</th><th class="r">Клиентов</th><th class="r">За этот месяц</th><th class="r">Всего отдать</th></tr></thead><tbody>
+    ${jrs.map(j=>{const L=my.filter(x=>x.juniorId===j.id);const op=S.jrOpen[j.id];const pc=(jrOf(j.id)||{pct:10}).pct;
+      return `<tr class="click" data-jr-open="${j.id}"><td><b>${esc(j.name)}</b> <span class="muted small">${op?'▾':'▸'}</span></td><td>${canEd?`<span class="pct" style="display:inline-flex"><input class="input" data-jrpct="${j.id}" inputmode="decimal" value="${pc}" style="width:64px">%</span>`:pc+'%'}</td><td class="r">${L.length}</td><td class="r">${nfmt(sm(L.filter(x=>String(x.date).startsWith(ym))))}</td><td class="r"><b style="color:var(--accent)">${nfmt(sm(L))}</b></td></tr>
+      ${op?`<tr class="sub"><td colspan="5" style="white-space:normal;padding:0 10px 12px">${rowsCl(L)}</td></tr>`:''}`}).join('')}</tbody></table></div>
+    <div class="tiny muted" style="margin-top:6px">Процент младшего — от суммы сделки. Например, 10% при ваших 20% — это половина. ${canEd?'Изменить процент можно прямо в таблице.':''}</div>`:'<div class="card empty"><b>Младших пока нет</b>Тренер отмечает младшего в «Игроках» → тех специалист → «Младший тех» и выбирает вас старшим.</div>'}`}
+  if(myJ){const L=all.filter(x=>x.juniorId===me.id);
+    h+=`<div class="sectiontitle">От старшего тех специалиста</div>
+    <div class="kpis">${kpi('wallet','Вам от '+esc(empName(myJ.seniorId)),money(sm(L)),{hero:true,sub:'Ваши '+myJ.pct+'% от суммы сделки за клиентов, где вы выходили. Деньги начисляются старшему — он отдаёт вам.'})}${kpi('cal','За этот месяц',money(sm(L.filter(x=>String(x.date).startsWith(ym)))))}</div>
+    <div class="tablewrap">${rowsCl(L)}</div>`}
+  return h}
+function bindJr(v){
+  $$('[data-jr-open]',v).forEach(tr=>tr.onclick=e=>{if(e.target.closest('input'))return;e.stopPropagation();const id=tr.dataset.jrOpen;S.jrOpen[id]=!S.jrOpen[id];render()});
+  $$('[data-jrpct]',v).forEach(i=>{i.onclick=e=>e.stopPropagation();i.onchange=async()=>{const id=i.dataset.jrpct;const j=S.emps[id];if(!j)return;const mx=srRate(j.seniorId,(j.cities||[])[0]);let val=Math.max(0,Math.min(mx,num(i.value)));
+    try{await updDoc(BASE+'/employees/'+id,{jrPct:val,updatedAt:nowIso()});toast('Процент '+j.name+': '+val+'%')}catch(e){}}})}
+
+/* ===== МОЯ АНАЛИТИКА ===== */
+function myMonths(n){const out=[];let [y,m]=today().slice(0,7).split('-').map(Number);for(let i=0;i<n;i++){out.unshift(y+'-'+pad(m));m--;if(m<1){m=12;y--}}return out}
+function myAnData(me){
+  const L=ledger();const keys=allPeriodKeys();const ms=myMonths(12);
+  const earn={},paid={};ms.forEach(m=>{earn[m]=0;paid[m]=0});
+  keys.forEach(k=>{const r=payRow(k,me.id,L);const m=k.slice(0,7);if(m in earn){earn[m]+=r.total;paid[m]+=r.paid}});
+  const byRole={teacher:0,tech:0,sales:0,ielts:0,extra:0},byCity={};let jrGive=0;
+  const mineC=liveClients().filter(c=>c.teacherId===me.id||c.techId===me.id||(jrOf(c.techId)||{}).seniorId===me.id||c.ieltsOrgId===me.id||c.soldBy===me.id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===me.id));
+  mineC.filter(isClosed).forEach(c=>calcClient(c).shares.forEach(x=>{if(x.empId!==me.id)return;byRole[x.role]=(byRole[x.role]||0)+x.amount;byCity[c.city]=(byCity[c.city]||0)+x.amount;if(x.jr)jrGive+=x.jr}));
+  const cm={};ms.forEach(m=>cm[m]={good:0,bad:0,open:0});
+  mineC.forEach(c=>{const d=(isClosed(c)?closedDate(c):c.examDate)||'';const m=d.slice(0,7);if(!cm[m])return;const o=closedOutcome(c);if(isClosed(c)){if(o==='bad')cm[m].bad++;else cm[m].good++}else cm[m].open++});
+  const days=[];for(let i=0;i<14;i++){const d=addDays(today(),i);days.push({d,n:0})}
+  schItemsFor(me.id,today(),addDays(today(),13)).forEach(it=>{const x=days.find(y=>y.d===it.date);if(x)x.n++});
+  const closed=mineC.filter(isClosed);const good=closed.filter(c=>closedOutcome(c)==='good').length,bad=closed.filter(c=>closedOutcome(c)==='bad').length;
+  let due=0,earned=0,paidAll=0;keys.forEach(k=>{const r=payRow(k,me.id,L);due+=r.due;earned+=r.total;paidAll+=r.paid});
+  const potential=mineC.filter(c=>!isClosed(c)).reduce((a,c)=>a+(calcClient({...c,paidPct:100,refund:0}).byEmp[me.id]||0),0);
+  return {ms,earn,paid,byRole,byCity,cm,days,good,bad,closedN:closed.length,openN:mineC.length-closed.length,due,earned,paidAll,potential,jrGive}}
+function viewMyAn(){
+  const me=cabEmp();if(!me)return '<div class="card empty"><b>'+(isOwner()?'Выберите игрока':'Недоступно')+'</b>'+(isOwner()?'Выберите игрока сверху — откроется его аналитика.':'Ваш аккаунт не привязан к игроку.')+'</div>';
+  const D=myAnData(me);S._myan=D;const ym=today().slice(0,7);const sat=D.good+D.bad?Math.round(D.good/(D.good+D.bad)*100):null;
+  const avg=D.closedN?Math.round(D.earned/D.closedN):0;
+  return `<div class="kpis">${kpi('wallet','К выплате сейчас',money(D.due),{hero:true,sub:'Закрытые сделки, ещё не выплачено'})}${kpi('cal','Заработано за '+MONTHS[Number(ym.slice(5))-1].toLowerCase(),money(D.earn[ym]||0))}${kpi('coins','Заработано за всё время',money(D.earned),{sub:'выплачено '+money(D.paidAll)})}${kpi('trend','Потенциально',money(D.potential),{sub:'сделок в работе: '+D.openN})}</div>
+  <div class="kpis">${kpi('users','Закрыто клиентов',nfmt(D.closedN))}${kpi('smile','Довольные',sat===null?'—':sat+'%',{sub:D.good+D.bad?D.good+' из '+(D.good+D.bad):'пока нет закрытых'})}${kpi('coins','В среднем с клиента',money(avg))}${D.jrGive?kpi('users','Отдать младшим',money(D.jrGive),{sub:'входит в заработок'}):''}</div>
+  <div class="charts" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))">
+    <div class="chartbox" style="grid-column:1/-1"><h3>Заработок по месяцам</h3><div class="small muted">Начислено (по закрытым сделкам) и выплачено — за 12 месяцев</div><div class="cv" style="height:240px"><canvas id="ch-my-earn"></canvas></div></div>
+    <div class="chartbox"><h3>Клиенты по месяцам</h3><div class="small muted">Довольные, недовольные и в работе</div><div class="cv" style="height:220px"><canvas id="ch-my-cl"></canvas></div></div>
+    <div class="chartbox"><h3>За что я получаю</h3><div class="small muted">Заработок по ролям за всё время</div><div class="cv" style="height:220px"><canvas id="ch-my-role"></canvas></div></div>
+    <div class="chartbox"><h3>По городам</h3><div class="small muted">Заработок за всё время</div><div class="cv" style="height:220px"><canvas id="ch-my-city"></canvas></div></div>
+    <div class="chartbox"><h3>Нагрузка на 2 недели</h3><div class="small muted">Экзамены и пересдачи по дням</div><div class="cv" style="height:220px"><canvas id="ch-my-load"></canvas></div></div>
+  </div>`}
+function drawMyAn(){
+  withChart(()=>{if(S.route!=='myan'||!S._myan)return;const D=S._myan;const cs=getComputedStyle(document.documentElement);const c=n=>cs.getPropertyValue('--s'+n).trim();const el=id=>document.getElementById(id);
+    const ml=D.ms.map(m=>MONTHS[Number(m.slice(5))-1].slice(0,3)+' '+m.slice(2,4));
+    if(el('ch-my-earn'))S.charts.push(new Chart(el('ch-my-earn'),{type:'bar',data:{labels:ml,datasets:[{label:'Заработано',data:D.ms.map(m=>D.earn[m]),backgroundColor:c(1),borderRadius:4,maxBarThickness:30},{label:'Выплачено',data:D.ms.map(m=>D.paid[m]),backgroundColor:c(3),borderRadius:4,maxBarThickness:30}]},options:chartOpts()}));
+    if(el('ch-my-cl')){const o=chartOpts();o.scales.x.stacked=true;o.scales.y.stacked=true;o.scales.y.ticks.callback=v=>v;S.charts.push(new Chart(el('ch-my-cl'),{type:'bar',data:{labels:ml,datasets:[{label:'Довольные',isCount:true,data:D.ms.map(m=>D.cm[m].good),backgroundColor:'#16a34a',borderRadius:3,maxBarThickness:26},{label:'Недовольные',isCount:true,data:D.ms.map(m=>D.cm[m].bad),backgroundColor:'#e34948',borderRadius:3,maxBarThickness:26},{label:'В работе',isCount:true,data:D.ms.map(m=>D.cm[m].open),backgroundColor:c(2),borderRadius:3,maxBarThickness:26}]},options:o}))}
+    const RN={teacher:'Учитель',tech:'Тех',sales:'Продажи',ielts:'IELTS',extra:'Доплаты'};const rk=Object.keys(RN).filter(k=>D.byRole[k]);
+    if(el('ch-my-role'))S.charts.push(new Chart(el('ch-my-role'),{type:'bar',data:{labels:rk.length?rk.map(k=>RN[k]):['Пока нет'],datasets:[{label:'Заработано',data:rk.length?rk.map(k=>D.byRole[k]):[0],backgroundColor:c(1),borderRadius:4,maxBarThickness:34}]},options:chartOpts(true,true)}));
+    if(el('ch-my-city'))S.charts.push(new Chart(el('ch-my-city'),{type:'bar',data:{labels:CITIES.map(x=>x.name),datasets:[{label:'Заработано',data:CITIES.map(x=>D.byCity[x.id]||0),backgroundColor:c(1),borderRadius:4,maxBarThickness:40}]},options:chartOpts(false,true)}));
+    if(el('ch-my-load')){const o=chartOpts(false,true);o.scales.y.ticks.callback=v=>Number.isInteger(v)?v:'';S.charts.push(new Chart(el('ch-my-load'),{type:'bar',data:{labels:D.days.map(x=>WD[(new Date(x.d+'T00:00:00').getDay()+6)%7]+' '+x.d.slice(8)),datasets:[{label:'Записей',isCount:true,data:D.days.map(x=>x.n),backgroundColor:D.days.map(x=>x.d===today()?c(1):c(3)),borderRadius:4,maxBarThickness:26}]},options:o}))}
+  })}
 
 /* ===== РАСПИСАНИЕ ===== */
 const EV_TYPES=[{id:'lesson',name:'Урок',color:'#2a78d6'},{id:'other',name:'Другое',color:'#8B93A1'}];
