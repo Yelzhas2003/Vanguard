@@ -902,7 +902,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:40</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:50</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2448,7 +2448,7 @@ function viewPayTeam(L,keys){
   const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;
   const tv=S.pay.tv||'emp';const chk=[];
   const tb=`<div class="toolbar">${seg('paymode',[{id:'team',name:'Оплата команде'},{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],'team')}<div class="grow"></div>${seg('tpview',[{id:'emp',name:'По игрокам'},{id:'cl',name:'По клиентам'}],tv)}</div>`;
-  const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
+  const head=`<div class="tp-hero"><div><div class="tp-lbl">К выплате команде</div><div class="tp-big">${money(tot)}</div>
       <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · все закрытые сделки, которые ещё не оплачены</div></div>
     ${tot>0?`<button class="btn big tp-all" data-act="payAll" ${S.canWrite?'':'disabled'}>Оплатить всем</button>`:''}</div>`;
   const ico={err:'⛔',warn:'⚠',info:'ℹ'};
