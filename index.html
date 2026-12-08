@@ -835,6 +835,7 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .seg:not(.status)>button,:root[data-theme="glass"] .tabs>button{position:relative;z-index:1;transition:color .28s ease}
 :root[data-theme="glass"] .seg.haspill:not(.status)>button.on,:root[data-theme="glass"] .tabs.haspill>button.on{background:transparent!important;box-shadow:none!important}
 .segpill{display:none}
+.seg button.on img,.tabs button.on img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .tp-tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
 .tp-tabs button{border:0;background:transparent;padding:7px 12px 9px;font-size:13px;font-weight:650;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
 .tp-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
@@ -858,7 +859,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 04:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:00</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -882,7 +883,7 @@ const CITIES=[{id:'astana',name:'Астана'},{id:'almaty',name:'Алматы'
 const CITY_NAME={astana:'Астана',almaty:'Алматы',shymkent:'Шымкент',general:'Общий'};
 const ROLES=[{id:'ielts',name:'Организатор IELTS'},{id:'teacher',name:'Учитель'},{id:'tech',name:'Тех специалист'},{id:'sales',name:'Продажник'},{id:'owner',name:'Тренер'}];
 const ROLE_NAME={ielts:'Организатор IELTS',teacher:'Учитель',tech:'Тех специалист',sales:'Продажа',extra:'Доплата',owner:'Тренер'};
-const EXAMS=['TOEFL iBT','Duolingo','IELTS','Другое'];
+const EXAMS=['TOEFL iBT','Duolingo','IELTS','CSCA','GMAT/GRE','Другое'];
 const ADDONS=[{id:'none',name:'Нет'},{id:'paid',name:'Пересдача платная'},{id:'free',name:'Пересдача бесплатная'}];
 const DEFAULT_RATES={astana:{teacher:10,tech:20,sales:10},almaty:{teacher:25,tech:25,sales:10},shymkent:{teacher:10,tech:25,sales:10}};
 const RATE_HINTS={astana:{teacher:'обычно 10%',tech:'20% (или 10% для второго тех специалиста)'},almaty:{teacher:'25% (или 10%)',tech:'обычно 25%'},shymkent:{teacher:'обычно 10%',tech:'обычно 25%'}};
@@ -1522,7 +1523,7 @@ function planOf(c){if(c.payPlan&&(PAY_PLANS[c.payPlan]||c.payPlan==='custom'||c.
 function partsOf(c){const pl=planOf(c);if(pl==='custom')return [];const n=planArr(c).length;if(Array.isArray(c.payParts)&&c.payParts.length===n)return c.payParts.slice();
   if(pl==='100')return [true];if(c.paidMode==='50')return [true,false];return planArr(c).map((_,i)=>i===0)}
 function pctFromParts(pl,parts){return 100}
-const EXAM_ICON={'TOEFL iBT':'assets/exam-toefl.png','Duolingo':'assets/exam-duolingo.png','IELTS':'assets/exam-ielts.png'};
+const EXAM_ICON={'TOEFL iBT':'assets/exam-toefl.png','Duolingo':'assets/exam-duolingo.png','IELTS':'assets/exam-ielts.png','CSCA':'assets/exam-csca.png','GMAT/GRE':'assets/exam-gre.png'};
 function examIcon(ex,size){const u=EXAM_ICON[ex];return u?`<img src="${u}" alt="" style="width:${size||14}px;height:${size||14}px;vertical-align:-2px;margin-right:5px">`:''}
 function examLabel(c){const n=c.exam==='Другое'&&c.examOther?c.examOther:(c.exam||'');return examIcon(c.exam)+esc(n)}
 function blankClient(city){

@@ -92,7 +92,7 @@ function parseAmount(t) {
   const m = String(t).toLowerCase().match(/(\d[\d\s.,]*)\s*(к|k|тыс|тысяч)?/);
   if (!m) return 0; let n = Number(m[1].replace(/[\s.,]/g, '')); if (m[2]) n *= 1000; return n;
 }
-const EXAM_WORDS = [['toefl', 'TOEFL iBT'], ['тоефл', 'TOEFL iBT'], ['тофл', 'TOEFL iBT'], ['duolingo', 'Duolingo'], ['дуолинго', 'Duolingo'], ['ielts', 'IELTS'], ['айлтс', 'IELTS']];
+const EXAM_WORDS = [['csca', 'CSCA'], ['цска', 'CSCA'], ['gmat', 'GMAT/GRE'], ['гмат', 'GMAT/GRE'], ['gre', 'GMAT/GRE'], ['джиарии', 'GMAT/GRE'], ['toefl', 'TOEFL iBT'], ['тоефл', 'TOEFL iBT'], ['тофл', 'TOEFL iBT'], ['duolingo', 'Duolingo'], ['дуолинго', 'Duolingo'], ['ielts', 'IELTS'], ['айлтс', 'IELTS']];
 const PLANS = ['40/30/30', '50/50', '60/40'];
 
 // ---------- команды ----------
