@@ -902,7 +902,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:50</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 08:10</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2693,7 +2693,11 @@ function fin(city,rng){
   const tail=all.filter(c=>!c.archived&&!isClosed(c)&&examPassed(c)&&stageShare(c)<1);f.tailSum=tail.reduce((a,c)=>a+calcClient(c).revenue-calcAt(c).revenue,0);f.tailN=tail.length;
   f.waitPSum=f.waitPList.reduce((a,c)=>a+calcClient(c).cost,0);f.waitPN=f.waitPList.length;
   f.bonus=liveBonuses().filter(b=>b.date>=rng.start&&b.date<=rng.end&&(city==='all'||!city||!b.city||b.city===city)).reduce((a,b)=>a+num(b.amount),0);
-  f.expenses=f.gexp;f.net=R_.reduce((a,r)=>a+r.vanguard,0);f.potential=f.team+f.refund+f.net;f.net-=f.bonus;f.netExp=f.net-f.gexp;f.clients=f.bankN+f.waitN;
+  f.expenses=f.gexp;f.net=R_.reduce((a,r)=>a+r.vanguard,0);f.potential=f.team+f.refund+f.net;
+  /* потенциально: сделки в работе (дата утверждена, нужно решить, пересдача) — если клиент заплатит полностью */
+  f.potList=liveClients().filter(c=>!c.archived&&!isClosed(c)&&(city==='all'||!city||c.city===city)&&['process','decide','retake'].includes(statusById(c.status).id)).map(c=>({c,r:calcClient({...c,paidPct:100,refund:0})}))
+    .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')));
+  f.potVan=f.potList.reduce((a,x)=>a+x.r.vanguard,0);f.potTeam=f.potList.reduce((a,x)=>a+x.r.sharesTotal+(x.r.curator||0),0);f.net-=f.bonus;f.netExp=f.net-f.gexp;f.clients=f.bankN+f.waitN;
   const good=closed.filter(c=>closedOutcome(c)==='good').length,bad=closed.filter(c=>closedOutcome(c)==='bad').length;f.success=good+bad?Math.round(good/(good+bad)*100):null;
   return f}
 function stats(city,rng){
@@ -2727,12 +2731,12 @@ function finBreakdown(f){
   const g=c=>{const r=calcAt(c);return r.paid+r.fee};
   return tbl(`Банк Vanguard — ${f.bankN} ${plural(f.bankN,'клиент','клиента','клиентов')} · ${money(f.bank)}`,'bank',rows,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['В банке',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Закрыта в периоде',c=>cin.has(c.id)?'✓ '+dshow(closedDate(c)).slice(0,5):'—']])
    +tbl(`Закрытые сделки — ${f.closedN} · ${money(f.closedSum)}`,'closed',f.closedList,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['После возврата',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Команде',c=>{const r=calcAt(c);return r.sharesTotal?'−'+nfmt(r.sharesTotal):'—'}],['Куратор',c=>{const r=calcAt(c);return r.curator?'−'+nfmt(r.curator):'—'}],['Vanguard',c=>'<b>'+nfmt(calcAt(c).vanguard)+'</b>']])
-   +tbl(`Потенциальные Vanguard — ${f.closedN} · ${money(f.potential)}`,'pot',f.closedList.slice().sort((a,b)=>String(closedDate(a)).localeCompare(String(closedDate(b)))),[
-      ['Закрыта',c=>closedDate(c)?dshow(closedDate(c)):'—'],
-      ['Команде',c=>{const r=calcAt(c);const t=r.sharesTotal+(r.curator||0);return t?nfmt(t)+'<div class="tiny muted" style="font-weight:400">'+r.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')+'</div>':'—'}],
-      ['Возврат',c=>{const r=calcAt(c);return r.refund?nfmt(r.refund):'—'}],
-      ['Чистые Vanguard',c=>nfmt(calcAt(c).vanguard)],
-      ['Потенциально',c=>{const r=calcAt(c);return '<b>'+nfmt(r.sharesTotal+(r.curator||0)+r.refund+r.vanguard)+'</b>'}]],true)
+   +(f.potList.length?tbl(`Потенциально (сделки в работе) — ${f.potList.length} · Vanguard чистыми ${money(f.potVan)} · команде ${money(f.potTeam)}`,'pot',f.potList.map(x=>x.c),[
+      ['Статус',c=>{const x=statusById(c.status);return '<span style="color:'+x.color+';font-weight:650">'+esc(x.name)+'</span>'}],
+      ['Экзамен',c=>c.examDate?dshow(c.examDate):'—'],
+      ['Сумма сделки',c=>nfmt(calcClient({...c,paidPct:100,refund:0}).revenue)],
+      ['Команде',c=>{const r=calcClient({...c,paidPct:100,refund:0});const t=r.sharesTotal+(r.curator||0);return t?nfmt(t)+'<div class="tiny muted" style="font-weight:400">'+r.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')+'</div>':'—'}],
+      ['Vanguard чистыми',c=>'<b>'+nfmt(calcClient({...c,paidPct:100,refund:0}).vanguard)+'</b>']],true):'')
    +(f.waitPN?tbl(`Ожидается в этом периоде — ${f.waitPN} · ${money(f.waitPSum)}`,'waitp',f.waitPList.slice().sort((a,b)=>(a.examDate+(a.examTime||'')).localeCompare(b.examDate+(b.examTime||''))),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')
    +(f.waitN?tbl(`Ожидается всего — ${f.waitN} · ${money(f.waitSum)}`,'wait',f.waitList.slice().sort((a,b)=>(a.examDate||'9').localeCompare(b.examDate||'9')),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')}
 function clientsBreakdown(s){const td=today();
@@ -2785,7 +2789,8 @@ function viewAnalytics(){
     ${kpi('undo','Возвраты',money(f.refund),{...E('refund'),sub:'по закрытым сделкам'})}
     ${f.bonus?kpi('gift','Бонусы команде',money(f.bonus),{...E('bonus'),sub:'бонусы игрокам за этот период — уже вычтены из «Чистых Vanguard»'}):''}
     ${kpi('coins','Чистые Vanguard',money(f.net),{...E('net'),hero:true,sub:(f.bonus?'с вычетом бонусов '+money(f.bonus)+' · ':'')+'закрытые сделки (после возвратов) − команда. Расходы — во вкладке «Расходы»'})}
-    ${kpi('trend','Потенциальные Vanguard','<span class="vn">'+money(f.potential)+'</span><button class="kbtn" data-act="potList">клиенты ▸</button>',{...E('potential'),sub:'команда + возвраты + чистые = все деньги закрытых сделок'})}
+    ${kpi('trend','Потенциально · Vanguard чистыми','<span class="vn">'+money(f.potVan)+'</span><button class="kbtn" data-act="potList">клиенты ▸</button>',{sub:'сделки в работе: дата утверждена, нужно решить, пересдача — '+f.potList.length+' '+plural(f.potList.length,'клиент','клиента','клиентов')+'. Если заплатят полностью.'})}
+    ${kpi('users','Потенциально · оплата команде',money(f.potTeam),{sub:'доли игроков по этим же сделкам — станут к выплате после закрытия'})}
     ${kpi('layers',a.mode==='today'?'Выручка за сегодня':a.mode==='decade'?'Выручка за 10 дней':a.mode==='month'?'Выручка за месяц':'Выручка за период','<span class="vn">'+money(f.revenue)+'</span>'+(f.revList.length?' <button class="kbtn" data-act="revList">клиенты ▸</button>':''),{...E('revenue'),sub:'экзамен в этом периоде и уже прошёл: '+f.revN+'. Оплата частями (50/50, 60/40, 40/30/30): в день экзамена — всё, кроме последнего платежа; последний платёж — когда сделка закрыта'})}
     ${kpi('cal','Ожидается в этом периоде',money(f.waitPSum),{sub:'клиентов: '+f.waitPN+' — дата экзамена в этом периоде, но ещё не наступила'})}
     ${kpi('clock','Ожидается всего',money(f.waitSum),{sub:'клиентов: '+f.waitN+' — экзамен ещё впереди или без даты'+(f.tailN?' · плюс последние платежи до закрытия сделки: '+money(f.tailSum)+' ('+f.tailN+')':'')})}
