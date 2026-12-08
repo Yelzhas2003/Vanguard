@@ -858,7 +858,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 04:10</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 04:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2328,7 +2328,7 @@ function empAlloc(empId,L,keys){
     if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0)||acc.find(x=>x.cid===p.cid);if(t){const u=Math.max(0,Math.min(t.left,a));t.left-=u;t.src.push({t:'cid',a,date:p.date,key:k,i});if(a-u>0)gens.push({key:t.key,a:a-u,date:p.date,at:p.at,extra:true});return}}
     gens.push({key:k,a,date:p.date,at:p.at,i,rest:!!p.rest})}));
   gens.forEach(g=>{let amt=g.a;const old=String(g.at||g.date||'')<PERIOD_CUT;
-    const f=L_=>{for(const x of L_){if(amt<=0)break;if(x.left<=0)continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;x.src.push({t:'gen',a:u,date:g.date,key:g.key,i:g.i})}};
+    const f=L_=>{for(const x of L_){if(amt<=0)break;if(x.left<=0||x.src.some(z=>z.t==='cid'))continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;x.src.push({t:'gen',a:u,date:g.date,key:g.key,i:g.i})}};
     f(acc.filter(x=>old?x.ok===g.key:x.key===g.key));if(amt>0)f(acc.filter(x=>x.key===g.key||x.key===prevPeriod(g.key)));pool+=amt});
   const total=acc.reduce((s_,x)=>s_+x.amount,0);const R_=acc.filter(x=>x.ready);
   const open=R_.filter(x=>x.left>0);const due=open.reduce((s_,x)=>s_+x.left,0);const wait=acc.filter(x=>!x.ready&&x.left>0);
@@ -2359,7 +2359,7 @@ function migratePlan(){
     acc.sort((x,y)=>String(x.date).localeCompare(String(y.date)));
     const gen=genericPays().filter(g=>g.empId===e.id);if(!gen.length)return;
     const st=sum[e.id]={gen:gen.reduce((a,g)=>a+g.amount,0),conv:0,clients:new Set(),rest:0};
-    gen.forEach(g=>{let amt=g.amount;const put=(L_)=>{for(const x of L_){if(amt<=0)break;if(x.left<=0)continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;
+    gen.forEach(g=>{let amt=g.amount;const put=(L_)=>{for(const x of L_){if(amt<=0)break;if(x.left<=0||(M[e.id]||{})[x.cid])continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;
         (plan[x.key]=plan[x.key]||{})[e.id]=(plan[x.key][e.id]||[]);plan[x.key][e.id].push({amount:u,date:g.date,at:g.at||nowIso(),by:g.by||'',cid:x.cid,mig:1});st.conv+=u;st.clients.add(x.cid)}};
       const old=String(g.at||g.date||'')<PERIOD_CUT;put(acc.filter(x=>old?oldKeyOf(x.date)===g.key:x.key===g.key));if(amt>0)put(acc.filter(x=>x.key===g.key||x.key===prevPeriod(g.key)));
       if(amt>0){(plan[g.key]=plan[g.key]||{})[e.id]=(plan[g.key][e.id]||[]);plan[g.key][e.id].push({amount:amt,date:g.date,at:g.at||nowIso(),by:g.by||'',rest:true});st.rest+=amt}});
@@ -2394,11 +2394,6 @@ function payChecks(L,K,A){
     const x=(A[e]&&A[e].acc.find(y=>y.cid===cid));if(!x)return;
     if(it.sum>x.amount)out.push({lvl:'warn',t:`${esc(empName(e))} · ${nm}: заплачено ${money(it.sum)}, а положено ${money(x.amount)} — переплата ${money(it.sum-x.amount)} (сумма клиента изменилась после оплаты?)`,cid});
     else if(it.sum<x.amount&&x.left>0)out.push({lvl:'warn',t:`${esc(empName(e))} · ${nm}: заплачено ${money(it.sum)}, а положено ${money(x.amount)} — нужно доплатить ${money(x.left)}`,cid})}));
-  /* возможная двойная оплата: старая общая выплата периода покрывала клиента, за которого потом заплатили ещё и «за клиента» */
-  Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>(arr||[]).forEach(g=>{if(g.cid||g.rest||!num(g.amount))return;const old=String(g.at||g.date||'')<PERIOD_CUT;
-    const al=A[e];if(!al)return;let amt=num(g.amount);const cand=al.acc.filter(x=>old?x.ok===k:x.key===k).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    for(const x of cand){if(amt<=0)break;const u=Math.min(x.amount,amt);amt-=u;const cs=((M[e]||{})[x.cid]||{sum:0}).sum;const c=S.clients[x.cid]||{};
-      if(cs>0&&(M[e][x.cid].list||[]).some(y=>String(y.at||y.date)>=String(g.at||g.date)))out.push({lvl:'err',t:`${esc(empName(e))} · ${c.no?'#'+c.no+' ':''}${esc(c.name||'')}: похоже, оплачено дважды — общей выплатой ${money(num(g.amount))} от ${dshow(g.date)} (за период ${old?oldPeriodLabel(k):esc(periodLabel(k))}) и ещё раз «за клиента» ${money(cs)}. Из-за этого общая выплата засчиталась другому клиенту. Если это двойная оплата — отмените «за клиента».`,btn:`<button class="btn sm" data-act="unpayCl" data-emp="${e}" data-cid="${x.cid}">↩ Отменить «за клиента»</button>`})}})));
   Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>{const r=(arr||[]).filter(x=>x.rest).reduce((a,x)=>a+num(x.amount),0);if(r)out.push({lvl:'info',t:`${esc(empName(e))}: переплата ${money(r)} за ${esc(periodLabel(k))} (после переноса старых выплат). Если это ошибка — отмените в «Истории выплат».`})}));
   return out}
 function viewPayTeam(L,keys){
@@ -2517,6 +2512,8 @@ function payDialog(empIds,keys){
     const date=$('#p-date').value||today();const amt=one?num($('#p-amt').value.replace(/\D/g,'')):null;
     const bon=one&&$('#p-bonus')?num($('#p-bonus').value.replace(/\D/g,'')):0;const brs=one&&$('#p-breason')?$('#p-breason').value.trim():'';
     if(one&&!(amt>0)){toast('Введите сумму');return}
+    if(one){const ks=new Set(rows[0].parts.map(x=>x.k));const mx=empAlloc(rows[0].empId).acc.filter(x=>ks.has(x.key)).reduce((a,x)=>a+Math.max(0,x.left),0);
+      if(amt>mx){toast('Нельзя заплатить больше, чем осталось по клиентам: '+money(mx)+'. За уже оплаченных клиентов второй раз не платим.');return}}
     closeModal();
     const byKey={};const push=(k,id,a)=>{if(a<=0)return;(byKey[k]=byKey[k]||[]).push({id,a})};
     rows.forEach(r=>{if(one){let rem=amt;r.parts.forEach((p,i)=>{const a=i===r.parts.length-1?rem:Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a});}
@@ -2526,7 +2523,7 @@ function payDialog(empIds,keys){
     try{for(const k of Object.keys(byKey)){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
         byKey[k].forEach(x=>{const at=nowIso();let rem=Math.round(x.a);const al=(ALC[x.id]=ALC[x.id]||empAlloc(x.id,L,keysAll));
           al.acc.filter(y=>y.key===k&&y.left>0).forEach(y=>{if(rem<=0)return;const u=Math.min(rem,Math.round(y.left));y.left-=u;rem-=u;(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:u,date,at,by:S.uid||'',cid:y.cid})});
-          if(rem>0)(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:rem,date,at,by:S.uid||''})});
+          });
         await setDoc(BASE+'/payments/'+k,cur)}
       if(bon>0)await addBonus(rows[0].empId,bon,date,brs);
       toast(bon>0?'Выплачено ✓ + бонус '+money(bon):'Выплачено ✓')}catch(e){}
@@ -2551,7 +2548,7 @@ function clientPayDialog(cid){
   m.querySelector('[data-no]').onclick=()=>closeModal();
   m.querySelector('[data-ok]').onclick=async()=>{
     const date=m.querySelector('#cp-date').value||today();
-    const list=P.rows.map((x,i)=>{const cb=m.querySelector('[data-cp="'+i+'"]');const inp=m.querySelector('[data-cpa="'+i+'"]');return cb&&cb.checked&&inp?{id:x.empId,a:Math.round(num(inp.value.replace(/\D/g,'')))}:null}).filter(x=>x&&x.a>0);
+    const list=P.rows.map((x,i)=>{const cb=m.querySelector('[data-cp="'+i+'"]');const inp=m.querySelector('[data-cpa="'+i+'"]');return cb&&cb.checked&&inp?{id:x.empId,a:Math.min(x.left,Math.round(num(inp.value.replace(/\D/g,''))))}:null}).filter(x=>x&&x.a>0);
     if(!list.length){toast('Отметьте, кому выплатить');return}
     closeModal();
     try{const cur=JSON.parse(JSON.stringify(S.payments[P.key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
