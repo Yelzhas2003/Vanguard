@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <meta name="theme-color" content="#0C0805">
-<script id="boot">try{var _t=localStorage.getItem('vg-theme'),_a=localStorage.getItem('vg-accent'),_r=document.documentElement;if(_a)_r.dataset.accent=_a;if(_t)_r.dataset.theme=_t;else if(matchMedia('(prefers-color-scheme: dark)').matches)_r.dataset.theme='dark';var _c={orange:'#0C0805',purple:'#0A050C',blue:'#05080C',green:'#050C08',white:'#090909'};var _d=_r.dataset.theme==='dark',_col=_d?(_c[_a||'orange']||'#0C0805'):'#FFFFFF';document.querySelector('meta[name=theme-color]').content=_col;_r.style.backgroundColor=_d?_col:''}catch(e){}</script>
+<script id="boot">try{if(!localStorage.getItem('vg-glass1')){localStorage.setItem('vg-glass1','1');localStorage.setItem('vg-theme','glass');localStorage.setItem('vg-accent','')}}catch(e){}try{var _t=localStorage.getItem('vg-theme'),_a=localStorage.getItem('vg-accent'),_r=document.documentElement;if(_a)_r.dataset.accent=_a;if(_t)_r.dataset.theme=_t;else if(matchMedia('(prefers-color-scheme: dark)').matches)_r.dataset.theme='dark';var _c={orange:'#0C0805',purple:'#0A050C',blue:'#05080C',green:'#050C08',white:'#090909'};var _d=_r.dataset.theme==='dark',_col=_d?(_c[_a||'orange']||'#0C0805'):_r.dataset.theme==='glass'?'#D9B7AE':'#FFFFFF';document.querySelector('meta[name=theme-color]').content=_col;_r.style.backgroundColor=_d?_col:''}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -732,6 +732,106 @@ details.more[open]{padding-bottom:4px}
 .rttab.on{background:var(--card,var(--bg));border-color:#8B6FD6;box-shadow:inset 0 3px 0 #8B6FD6}
 .rttab.add{justify-content:center;color:#8B6FD6;font-weight:650;border-style:dashed;background:transparent}
 .rttab:hover{border-color:#8B6FD6}
+/* ===== Тема «Стекло» — тёплое матовое стекло, бордовый акцент ===== */
+:root[data-theme="glass"]{
+  --bg:transparent; --card:rgba(255,246,243,.52); --soft:rgba(255,255,255,.38); --line:rgba(110,45,55,.13); --line2:rgba(110,45,55,.22);
+  --text:#2A1216; --text2:#53292F; --muted:#77484F;
+  --accent:#8E1F45; --accent-soft:rgba(142,31,69,.11); --on-accent:#FFFFFF;
+  --danger:#C42A3D; --ok:#1E8A55; --warn:#A8640A;
+  --s1:#9B1F4D; --s2:#1E1416; --s3:#D48A9C;
+  --shadow:0 12px 34px rgba(90,30,40,.10),inset 0 1px 0 rgba(255,255,255,.65);
+  --glass:rgba(255,246,243,.5); --wall-ov:transparent;
+  --r:20px; color-scheme:light;
+  --xF97316:#8E1F45;--xFB923C:#A3285A;--xEA580C:#7A1638;--xFDBA74:#D48A9C;--xC2410C:#6A1230;--xFED7AA:#F3C6D2;--xFFF4EC:#FBEFF2;--xFFE8D6:#F8DCE4;--t249_115_22:142,31,69;--t251_146_60:163,40,90;--t234_88_12:122,22,56;--t253_186_116:212,138,156;--t255_170_110:240,160,185;
+}
+:root[data-theme="glass"]{background:#D9B7AE}
+:root[data-theme="glass"] body{background:transparent!important}
+:root[data-theme="glass"] body:before{content:"";position:fixed;inset:-40px;z-index:-1;filter:blur(30px);
+  background:
+   radial-gradient(38% 46% at 12% 18%,#F6E3DA 0%,transparent 70%),
+   radial-gradient(34% 40% at 88% 12%,#E9C3BC 0%,transparent 70%),
+   radial-gradient(40% 50% at 78% 82%,#B98078 0%,transparent 72%),
+   radial-gradient(36% 44% at 22% 88%,#8C5A55 0%,transparent 72%),
+   radial-gradient(30% 30% at 55% 45%,#F3D6CC 0%,transparent 70%),
+   linear-gradient(135deg,#E8CFC6,#C99B92 55%,#9C6A64)}
+:root[data-theme="glass"] body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.25),transparent 60%)}
+/* меню — парящая стеклянная панель */
+:root[data-theme="glass"] .side{background:linear-gradient(180deg,rgba(150,85,88,.42),rgba(120,62,66,.38))!important;backdrop-filter:blur(26px) saturate(150%)!important;-webkit-backdrop-filter:blur(26px) saturate(150%)!important;
+  border:1px solid rgba(255,255,255,.35)!important;border-radius:24px;margin:12px 0 12px 12px;height:calc(100vh - 24px)!important;top:12px!important;color:#FFF5F2;box-shadow:0 20px 50px rgba(70,20,28,.22),inset 0 1px 0 rgba(255,255,255,.35)!important}
+:root[data-theme="glass"] .side .logo,:root[data-theme="glass"] .side .logo>div{color:#FFFFFF!important;text-shadow:none!important}
+:root[data-theme="glass"] .side .logo small{color:rgba(255,240,236,.75)!important}
+:root[data-theme="glass"] .side .nav .grp{color:rgba(255,236,232,.62)!important}
+:root[data-theme="glass"] .side .nav a{color:rgba(255,245,242,.9)!important;border-radius:12px}
+:root[data-theme="glass"] .side .nav a:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+:root[data-theme="glass"] .side .nav a.on{background:#FFFFFF!important;color:#2A1216!important;box-shadow:0 6px 16px rgba(70,20,28,.18)!important;font-weight:650}
+:root[data-theme="glass"] .side .nav a.on svg{filter:none!important;color:#2A1216}
+:root[data-theme="glass"] .side .ver{color:rgba(255,236,232,.6)!important}
+:root[data-theme="glass"] .logo i.lg{background:#8E1F45!important;border-radius:11px!important;box-shadow:0 6px 14px rgba(90,20,40,.3)!important}
+/* шапка — прозрачная */
+:root[data-theme="glass"] .top{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:0!important;box-shadow:none!important}
+:root[data-theme="glass"] .main{padding-left:6px}
+:root[data-theme="glass"] .iconbtn{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.6);border-radius:12px;color:var(--text2);backdrop-filter:blur(12px)}
+:root[data-theme="glass"] .iconbtn:hover{background:rgba(255,255,255,.7)}
+:root[data-theme="glass"] .page-h h1,:root[data-theme="glass"] .ph h1,:root[data-theme="glass"] .view h1{letter-spacing:-.02em}
+/* стеклянные карточки */
+:root[data-theme="glass"] .card,:root[data-theme="glass"] .kpi,:root[data-theme="glass"] .chartbox,:root[data-theme="glass"] .tablewrap,:root[data-theme="glass"] .week,
+:root[data-theme="glass"] .tp-card,:root[data-theme="glass"] .col,:root[data-theme="glass"] .mbanner,:root[data-theme="glass"] .calc{
+  background:linear-gradient(160deg,rgba(255,250,248,.64),rgba(255,236,232,.40))!important;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  border:1px solid rgba(255,255,255,.55)!important;border-radius:20px!important;box-shadow:var(--shadow)!important}
+:root[data-theme="glass"] .kcard{background:rgba(255,252,251,.72)!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(90,30,40,.08)!important}
+:root[data-theme="glass"] .kcard:hover{box-shadow:0 10px 24px rgba(90,30,40,.16)!important}
+:root[data-theme="glass"] .kpi.hero{background:linear-gradient(150deg,#A3285A,#7A1638 60%,#5E0F2A)!important;border-color:rgba(255,255,255,.25)!important;color:#fff;box-shadow:0 16px 36px rgba(122,22,56,.35)!important}
+:root[data-theme="glass"] .kpi.hero .v,:root[data-theme="glass"] .kpi.hero .kh,:root[data-theme="glass"] .kpi.hero .kh svg,:root[data-theme="glass"] .kpi.hero .sub,:root[data-theme="glass"] .kpi.hero .dl,:root[data-theme="glass"] .kpi.hero *{color:#FFF5F7!important}
+:root[data-theme="glass"] .kpi .kh svg{color:var(--accent)}
+:root[data-theme="glass"] .tp-hero{background:linear-gradient(140deg,#A3285A,#7A1638 55%,#4E0C23)!important;box-shadow:0 18px 40px rgba(122,22,56,.32)!important;border-radius:24px}
+:root[data-theme="glass"] .tp-all{background:#FFFFFF!important;color:#2A1216!important;border-radius:999px!important}
+:root[data-theme="glass"] .tp-ch,:root[data-theme="glass"] .tp-row{border-color:rgba(110,45,55,.10)}
+/* кнопки — чёрные «таблетки» */
+:root[data-theme="glass"] .btn{border-radius:999px;background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7);color:var(--text);backdrop-filter:blur(10px)}
+:root[data-theme="glass"] .btn:hover{background:rgba(255,255,255,.8)}
+:root[data-theme="glass"] .btn.pri{background:#1C1214!important;border-color:#1C1214!important;color:#fff!important;box-shadow:0 6px 16px rgba(28,18,20,.25)}
+:root[data-theme="glass"] .btn.pri:hover{background:#000!important;filter:none}
+:root[data-theme="glass"] .btn.danger{color:var(--danger)}
+:root[data-theme="glass"] .tp-pay{background:rgba(255,255,255,.6)!important}
+:root[data-theme="glass"] .tp-pay:hover{background:var(--ok)!important;color:#fff!important}
+/* переключатели */
+:root[data-theme="glass"] .seg,:root[data-theme="glass"] .tabs{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6)!important;border-radius:999px;padding:3px;backdrop-filter:blur(12px)}
+:root[data-theme="glass"] .seg button,:root[data-theme="glass"] .tabs button{border:0!important;border-radius:999px!important;background:transparent;color:var(--text2)}
+:root[data-theme="glass"] .seg button.on,:root[data-theme="glass"] .tabs button.on{background:#1C1214!important;color:#fff!important;box-shadow:0 4px 12px rgba(28,18,20,.2)}
+:root[data-theme="glass"] .seg.status button.on{background:#fff!important;color:var(--text)!important;box-shadow:0 0 0 1.5px var(--sc) inset,0 4px 12px rgba(28,18,20,.12)}
+/* поля */
+:root[data-theme="glass"] .input,:root[data-theme="glass"] .select,:root[data-theme="glass"] textarea.input{background-color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.8);border-radius:12px}
+:root[data-theme="glass"] .input:focus,:root[data-theme="glass"] .select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(142,31,69,.15)}
+/* таблицы */
+:root[data-theme="glass"] .t th{background:rgba(255,255,255,.28)!important;color:var(--muted)}
+:root[data-theme="glass"] .t tfoot td{background:rgba(255,255,255,.3)!important}
+:root[data-theme="glass"] .t td,:root[data-theme="glass"] .t th{border-color:rgba(110,45,55,.09)!important}
+:root[data-theme="glass"] .t tr.click:hover td{background:rgba(255,255,255,.35)}
+/* окна */
+:root[data-theme="glass"] .ov{background:rgba(60,20,28,.28);backdrop-filter:blur(6px)}
+:root[data-theme="glass"] .modal{background:linear-gradient(160deg,rgba(255,249,247,.92),rgba(255,238,234,.86))!important;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.7)!important;border-radius:24px!important;box-shadow:0 30px 80px rgba(60,15,25,.35)!important}
+:root[data-theme="glass"] .mf,:root[data-theme="glass"] .mh{background:transparent!important;border-color:rgba(110,45,55,.1)!important}
+:root[data-theme="glass"] .thpop{background:rgba(255,247,245,.92);border-color:rgba(255,255,255,.7);backdrop-filter:blur(24px)}
+:root[data-theme="glass"] .toast{background:#1C1214;color:#fff;border-radius:16px}
+:root[data-theme="glass"] .toast button{color:#F4A7BF}
+/* мелочи */
+:root[data-theme="glass"] .chip{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7)}
+:root[data-theme="glass"] .chip.acc{background:rgba(142,31,69,.12);color:var(--accent)}
+:root[data-theme="glass"] .dayh,:root[data-theme="glass"] .day{background:transparent}
+:root[data-theme="glass"] .day.today .dayh{background:rgba(142,31,69,.12)}
+:root[data-theme="glass"] .ev{background:rgba(255,255,255,.62);box-shadow:inset 3px 0 0 var(--ec)}
+:root[data-theme="glass"] .rttab{background:rgba(255,255,255,.35)}
+:root[data-theme="glass"] .rttab.on{background:rgba(255,255,255,.8);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+:root[data-theme="glass"] .skel{background:rgba(255,255,255,.35)}
+:root[data-theme="glass"] input[type=date],:root[data-theme="glass"] input[type=time],:root[data-theme="glass"] input[type=month]{color-scheme:light}
+:root[data-theme="glass"] #login{background:radial-gradient(40% 50% at 15% 20%,#F6E3DA,transparent 70%),radial-gradient(40% 50% at 85% 85%,#9C6A64,transparent 70%),linear-gradient(135deg,#E8CFC6,#C99B92 55%,#9C6A64)}
+:root[data-theme="glass"] #login .card{background:rgba(255,248,246,.7)!important;border-radius:24px}
+:root[data-theme="glass"] .mebanner,:root[data-theme="glass"] .todaybar{background:linear-gradient(135deg,#A3285A,#7A1638 55%,#4E0C23)!important;box-shadow:0 18px 40px rgba(122,22,56,.30)!important;border-radius:24px!important;border:1px solid rgba(255,255,255,.2)}
+:root[data-theme="glass"] .mebanner:before{opacity:.08}
+:root[data-theme="glass"] .mebanner:after{background:radial-gradient(circle,rgba(255,190,210,.35),transparent 70%)}
+:root[data-theme="glass"] .mebanner .btn,:root[data-theme="glass"] .todaybar .btn{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
+:root[data-theme="glass"] .nowline span{background:#8E1F45!important;color:#fff!important}:root[data-theme="glass"] .nowline{--nc:#8E1F45}
+@media(max-width:860px){:root[data-theme="glass"] .side{margin:0;border-radius:0 24px 24px 0;height:100vh!important;top:0!important}:root[data-theme="glass"] .main{padding-left:0}}
 </style>
 </head>
 <body>
@@ -739,7 +839,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 01:55</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 02:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1182,18 +1282,18 @@ function placePill(force){const nav=$('#nav');if(!nav)return;let p=PILL.el;if(!p
 (function(){const sd=document.getElementById('side');if(!sd)return;const re=()=>setTimeout(()=>placePill(true),200);sd.addEventListener('mouseenter',re);sd.addEventListener('mouseleave',re);addEventListener('resize',()=>placePill(true))})();
 /* ---------- тема ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('vg-theme',t)}catch(e){}syncBar();if(S.route==='analytics')render()}
-function syncBar(){try{const d=document.documentElement.dataset.theme==='dark';const c=d?(getComputedStyle(document.documentElement).getPropertyValue('--x0C0805').trim()||'#0C0805'):'#FFFFFF';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c;document.documentElement.style.backgroundColor=d?c:''}catch(e){}}
+function syncBar(){try{const d=document.documentElement.dataset.theme==='dark';const c=d?(getComputedStyle(document.documentElement).getPropertyValue('--x0C0805').trim()||'#0C0805'):document.documentElement.dataset.theme==='glass'?'#D9B7AE':'#FFFFFF';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c;document.documentElement.style.backgroundColor=d?c:''}catch(e){}}
 try{const ac=localStorage.getItem('vg-accent');if(ac)document.documentElement.dataset.accent=ac}catch(e){}
 try{const t=localStorage.getItem('vg-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}
 syncBar();
 const ACCENTS=[{id:'orange',name:'Оранжевая',c:'#F97316'},{id:'purple',name:'Пурпурная',c:'#B316F9'},{id:'blue',name:'Синяя',c:'#166FF9'},{id:'green',name:'Зелёная',c:'#06D46C'},{id:'white',name:'Белая',c:'#E5E5E5'}];
 function setAccent(a){if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('vg-accent',a||'')}catch(e){}syncBar()}
 $('#theme').onclick=e=>{e.stopPropagation();const old=document.querySelector('.thpop');if(old){old.remove();return}
-  const r=$('#theme').getBoundingClientRect();const cur=document.documentElement.dataset.theme==='dark'?(document.documentElement.dataset.accent||'orange'):'light';
+  const r=$('#theme').getBoundingClientRect();const cur=document.documentElement.dataset.theme==='dark'?(document.documentElement.dataset.accent||'orange'):document.documentElement.dataset.theme==='glass'?'glass':'light';
   const pop=document.createElement('div');pop.className='thpop';pop.style.top=(r.bottom+8)+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
-  pop.innerHTML='<div class="ttl">Тёмные темы</div>'+ACCENTS.map(x=>`<button data-th="${x.id}" class="${cur===x.id?'on':''}"><i style="background:radial-gradient(circle at 35% 35%,#fff8,transparent 60%),${x.c}"></i>${x.name}</button>`).join('')+'<div class="ttl">Светлая</div><button data-th="light" class="'+(cur==='light'?'on':'')+'"><i style="background:#F3F5F8"></i>Дневная</button>';
+  pop.innerHTML='<div class="ttl">Стекло</div><button data-th="glass" class="'+(document.documentElement.dataset.theme==='glass'?'on':'')+'"><i style="background:linear-gradient(135deg,#F3D6CC,#A3285A)"></i>Стекло · бордо</button><div class="ttl">Тёмные темы</div>'+ACCENTS.map(x=>`<button data-th="${x.id}" class="${cur===x.id?'on':''}"><i style="background:radial-gradient(circle at 35% 35%,#fff8,transparent 60%),${x.c}"></i>${x.name}</button>`).join('')+'<div class="ttl">Светлая</div><button data-th="light" class="'+(cur==='light'?'on':'')+'"><i style="background:#F3F5F8"></i>Дневная</button>';
   document.body.appendChild(pop);
-  pop.onclick=ev=>{const b=ev.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;if(t==='light'){setAccent('');setTheme('light')}else{setAccent(t);setTheme('dark')}pop.remove();render()};
+  pop.onclick=ev=>{const b=ev.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;if(t==='glass'){setAccent('');setTheme('glass')}else if(t==='light'){setAccent('');setTheme('light')}else{setAccent(t);setTheme('dark')}pop.remove();render()};
   setTimeout(()=>document.addEventListener('click',function h(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',h)}}),0)};
 
 /* ---------- рендер ---------- */
