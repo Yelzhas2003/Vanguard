@@ -728,7 +728,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 21:15</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 21:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -854,7 +854,7 @@ function nextPeriod(key){let [y,m,p]=key.split('-').map(Number);p++;if(p>3){p=1;
 function prevPeriod(key){let [y,m,p]=key.split('-').map(Number);p--;if(p<1){p=3;m--;if(m<1){m=12;y--}}return y+'-'+pad(m)+'-'+p}
 function payDayOf(key){const [y,m,p]=key.split('-').map(Number);return p===1?isoDate(y,m,10):p===2?isoDate(y,m,20):(m===12?isoDate(y+1,1,1):isoDate(y,m+1,1))}
 function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const pd=payDayOf(key);
-  return (p===1?'1–10 '+MONTHS_GEN[m-1]:p===2?'10–20 '+MONTHS_GEN[m-1]:'20 '+MONTHS_GEN[m-1]+' – 1 '+MONTHS_GEN[Number(pd.slice(5,7))-1])+' '+y+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
+  return (p===1?'1–10 '+MONTHS_GEN[m-1]:p===2?'11–20 '+MONTHS_GEN[m-1]:'21–'+new Date(y,m,0).getDate()+' '+MONTHS_GEN[m-1])+' '+y+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
 /* Время Астаны (UTC+5) — всегда, на любом устройстве */
 const KZ_OFF=300;
 function kzOf(t){const d=t instanceof Date?t:new Date(t===undefined?Date.now():t);return new Date(d.getTime()+(d.getTimezoneOffset()+KZ_OFF)*60000)}
@@ -865,7 +865,7 @@ function kzDay(iso){if(!iso)return '';const d=kzOf(iso);if(isNaN(d))return '';co
 function nowHM(){const d=kzNow();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function happened(date,time){if(!date)return false;const td=today();if(date<td)return true;if(date>td)return false;return !time||time<=nowHM()}
 function examPassed(c){return happened(c.examDate,c.examTime)}
-function stageShare(c){const pl=planOf(c),P=PAY_PLANS[pl];if(!P||P.length<2)return 1;return (100-P[P.length-1])/100}
+function stageShare(c){const P=planArr(c);if(!P||P.length<2)return 1;return (100-P[P.length-1])/100}
 function scaleCalc(r,f){if(f>=1)return r;const k=x=>Math.round(num(x)*f);const o={...r,paid:k(r.paid),fee:k(r.fee),revenue:k(r.revenue),sharesTotal:k(r.sharesTotal),vanguard:k(r.vanguard),curator:k(r.curator),vcom:k(r.vcom),base:k(r.base),staged:f,
   shares:r.shares.map(x=>({...x,amount:k(x.amount)})),byEmp:Object.fromEntries(Object.entries(r.byEmp).map(([i,v])=>[i,k(v)]))};return o}
 function calcAt(c){const fx=r=>r&&(r.kind==='paid'||r.kind==='expense')&&!happened(r.date,r.time)?{...r,kind:'free',fee:0}:r;const base=calcClient({...c,retake:fx(c.retake),retakes:(c.retakes||[]).map(fx)});
@@ -1331,7 +1331,7 @@ function kcard(c,s,own,me,showCity){
     ${c.offerExpiredAt&&statusById(c.status).id==='bron'?'<span class="muted">Не подтвердил предложенную дату</span><br>':''}
     ${statusById(c.status).id==='decide'?''+(c.decideNote?'<span class="muted">'+esc(c.decideNote)+'</span><br>':''):''}
     ${num(c.refund)&&c.refundComment?'<span class="muted">Возврат: '+esc(c.refundComment)+'</span><br>':''}
-    ${planOf(c)==='100'?'оплата 100%':planOf(c)==='custom'?'оплачено '+r.pct+'%':'оплата '+planOf(c)}<br>
+    ${planOf(c)==='custom'?'оплачено '+r.pct+'%':'оплата '+planLabel(c)}<br>
     Продал: ${esc(empName(c.soldBy))}<br>
     ${!['bron','offered'].includes(statusById(c.status).id)?'Связка: '+esc(empName(c.techId))+' + '+esc(empName(c.teacherId))+(c.address?'<br>Адрес: '+esc(c.address):''):''}</div>
 `:''}
@@ -1365,9 +1365,11 @@ function clientTable(list,own,me){
 /* ===== АНКЕТА КЛИЕНТА ===== */
 let F=null;
 const PAY_PLANS={'100':[100],'50/50':[50,50],'60/40':[60,40],'40/30/30':[40,30,30]};
-function planOf(c){if(c.payPlan&&(PAY_PLANS[c.payPlan]||c.payPlan==='custom'))return c.payPlan;if(c.paidMode==='100'||c.paidMode===undefined)return '100';if(c.paidMode==='50')return '50/50';return 'custom'}
-function partsOf(c){const pl=planOf(c);if(pl==='custom')return [];const n=PAY_PLANS[pl].length;if(Array.isArray(c.payParts)&&c.payParts.length===n)return c.payParts.slice();
-  if(pl==='100')return [true];if(c.paidMode==='50')return [true,false];return PAY_PLANS[pl].map((_,i)=>i===0)}
+function planArr(c){const pl=planOf(c);if(pl==='manual'){const a=(c.payShares||[]).map(num).filter(x=>x>0);return a.length?a:[100]}return PAY_PLANS[pl]||null}
+function planLabel(c){const pl=planOf(c);if(pl==='100')return '100%';if(pl==='manual')return planArr(c).join(' / ')+' (вручную)';if(pl==='custom')return 'оплачено '+num(c.paidPct)+'%';return pl.replace(/\//g,' / ')}
+function planOf(c){if(c.payPlan&&(PAY_PLANS[c.payPlan]||c.payPlan==='custom'||c.payPlan==='manual'))return c.payPlan;if(c.paidMode==='100'||c.paidMode===undefined)return '100';if(c.paidMode==='50')return '50/50';return 'custom'}
+function partsOf(c){const pl=planOf(c);if(pl==='custom')return [];const n=planArr(c).length;if(Array.isArray(c.payParts)&&c.payParts.length===n)return c.payParts.slice();
+  if(pl==='100')return [true];if(c.paidMode==='50')return [true,false];return planArr(c).map((_,i)=>i===0)}
 function pctFromParts(pl,parts){return 100}
 const EXAM_ICON={'TOEFL iBT':'assets/exam-toefl.png','Duolingo':'assets/exam-duolingo.png','IELTS':'assets/exam-ielts.png'};
 function examIcon(ex,size){const u=EXAM_ICON[ex];return u?`<img src="${u}" alt="" style="width:${size||14}px;height:${size||14}px;vertical-align:-2px;margin-right:5px">`:''}
@@ -1583,9 +1585,13 @@ function drawClientForm(){
     <div class="grid2">
       <div class="field"><label class="lbl">Стоимость, ₸</label><input class="input num" id="c-cost" inputmode="numeric" value="${c.cost===''?'':nfmt(num(c.cost))}" placeholder="210 000" style="font-size:20px"></div>
       <div class="field"><label class="lbl">Условия оплаты</label>${seg('payplan',[{id:'100',name:'100%'},{id:'other',name:'Другое'}],c.payPlan==='100'?'100':'other')}
-        ${c.payPlan!=='100'?`<div style="margin-top:8px">${seg('payplan2',[{id:'50/50',name:'50 / 50'},{id:'60/40',name:'60 / 40'},{id:'40/30/30',name:'40 / 30 / 30'}],c.payPlan)}</div>`:''}
+        ${c.payPlan!=='100'?`<div style="margin-top:8px">${seg('payplan2',[...(c.payPlan==='50/50'?[{id:'50/50',name:'50 / 50'}]:[]),{id:'60/40',name:'60 / 40'},{id:'40/30/30',name:'40 / 30 / 30'},{id:'manual',name:'Вручную'}],c.payPlan)}</div>`:''}
+        ${c.payPlan==='manual'?(()=>{const sh=c.payShares||[50,50];const tot=sh.reduce((a,x)=>a+num(x),0);return `<div style="margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+          <div class="row" style="gap:8px;align-items:center"><span class="small muted">Платежей:</span>${seg('paycount',[{id:'2',name:'2'},{id:'3',name:'3'}],String(sh.length))}</div>
+          <div class="row" style="gap:10px;margin-top:8px;align-items:center">${sh.map((x,i)=>`<label class="small" style="display:flex;align-items:center;gap:6px">${i+1}-й <span class="pct" style="display:inline-flex"><input class="input" data-pshare="${i}" inputmode="decimal" value="${x===''?'':num(x)}" style="width:62px">%</span></label>`).join('')}</div>
+          <div class="tiny" id="pshare-sum" style="margin-top:6px;color:${tot===100?'var(--muted)':'var(--danger)'}">Всего: ${tot}%${tot===100?' ✓':' — должно быть ровно 100%'}${num(c.cost)&&tot===100?' · '+sh.map((x,i)=>(i+1)+'-й: '+money(Math.round(num(c.cost)*num(x)/100))).join(' · '):''}</div></div>`})():''}
         ${c.payPlan==='custom'?`<div class="pct" style="margin-top:8px"><span class="small muted">Оплачено</span><input class="input" id="c-paidPct" inputmode="decimal" value="${esc(c.paidPct)}"><span>%</span></div>`
-          :(PAY_PLANS[c.payPlan].length>1&&num(c.cost)?`<div class="small muted" style="margin-top:8px">${PAY_PLANS[c.payPlan].map((p,i)=>(i+1)+'-й платёж: '+money(Math.round(num(c.cost)*p/100))).join(' · ')}</div>`:'')}</div>
+          :c.payPlan==='manual'?'':(PAY_PLANS[c.payPlan].length>1&&num(c.cost)?`<div class="small muted" style="margin-top:8px">${PAY_PLANS[c.payPlan].map((p,i)=>(i+1)+'-й платёж: '+money(Math.round(num(c.cost)*p/100))).join(' · ')}</div>`:'')}</div>
     </div>
     <div class="field"><label class="lbl">Кто продал <span style="color:var(--danger)">*</span></label><select class="select" id="c-soldBy" style="max-width:420px"><option value="" ${!c.soldBy?'selected':''}>— выберите —</option>${c.soldBy==='self'?'<option value="self" selected>Сами пришли (старая запись)</option>':''}${opt(sellerList(c.city,c.soldBy),c.soldBy)}</select></div>
     ${c.exam==='IELTS'?`<div class="grid2">
@@ -1677,6 +1683,7 @@ function drawClientForm(){
     <button class="btn pri big" data-act="saveClient" ${S.canWrite?'':'disabled'}>Сохранить</button>
     <button class="btn" data-x>Отмена</button>
     <div class="grow"></div>
+    ${c.id&&own?(()=>{const P=clientPayInfo(c.id);return P&&P.rows.length&&P.left<=0?`<button class="btn" data-act="clientPay" style="color:var(--ok);border-color:var(--ok)">✓ Команде выплачено</button>`:`<button class="btn" data-act="clientPay" style="border-color:var(--accent);color:var(--accent);font-weight:650">💸 Выплатить${P&&P.left?' · '+money(P.left):''}</button>`})():''}
     ${c.id?`<button class="btn" data-act="dupClient">Дублировать</button>
       <button class="btn" data-act="archClient">${c.archived?'Вернуть из архива':'В архив'}</button>
       <button class="btn ib danger" data-act="delClient" title="Удалить" aria-label="Удалить"><svg class="i" viewBox="0 0 24 24">${KIC.trash}</svg></button>`:''}
@@ -1702,7 +1709,7 @@ function drawCalc(){
   const lines=r.shares.map(s=>`<div class="cl"><span>${s.retake?'Пересдача — ':''}${ROLE_NAME[s.role]} · ${esc(empName(s.empId))} <span class="muted">${s.pct}%${s.retake?' от '+money(s.rfee||r.fee)+(r.rtN>1?' (пересдача '+s.rno+')':''):''}</span></span><span>− ${money(s.amount)}</span></div>`).join('');
   const multi=Object.entries(r.byEmp).filter(([id])=>r.shares.filter(s=>s.empId===id).length>1);
   el.innerHTML=`<h4>Расчёт</h4>
-   <div class="cl"><span>${F.payPlan==='custom'?'Оплачено ('+money(r.cost)+' × '+r.pct+'%)':'Стоимость'+(F.payPlan&&F.payPlan!=='100'?' (оплата '+F.payPlan+')':'')}</span><span>${money(r.paid)}</span></div>
+   <div class="cl"><span>${F.payPlan==='custom'?'Оплачено ('+money(r.cost)+' × '+r.pct+'%)':'Стоимость'+(F.payPlan&&F.payPlan!=='100'?' (оплата '+planLabel(F)+')':'')}</span><span>${money(r.paid)}</span></div>
    ${r.fee?`<div class="cl"><span>Платн${r.rtN>1?'ые пересдачи':'ая пересдача'}</span><span>+ ${money(r.fee)}</span></div>`:''}
    ${r.refund?`<div class="cl"><span>Возврат</span><span>− ${money(r.refund)}</span></div>`:''}
    <div class="cl"><span><b>Общая выручка</b></span><span>${money(r.revenue)}</span></div>
@@ -1726,8 +1733,9 @@ function applyRates(which){
 function bindClientForm(box){
   $$('[data-x]',box).forEach(b=>b.onclick=()=>closeModal());
   $$('[data-seg]',box).forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.seg,v=b.dataset.v;
-    if(k==='payplan'){if(v==='100'){F.payPlan='100';F.payParts=[true]}else if(F.payPlan==='100'){F.payPlan='50/50';F.payParts=[true,false]}if(F.payPlan!=='custom')F.paidPct=pctFromParts(F.payPlan,F.payParts);recalcRefund()}
-    else if(k==='payplan2'){F.payPlan=v;F.payParts=PAY_PLANS[v].map((_,i)=>i===0);F.paidPct=pctFromParts(v,F.payParts);recalcRefund()}
+    if(k==='payplan'){if(v==='100'){F.payPlan='100';F.payParts=[true]}else if(F.payPlan==='100'){F.payPlan='60/40';F.payParts=[true,false]}if(F.payPlan!=='custom')F.paidPct=pctFromParts(F.payPlan,F.payParts);recalcRefund()}
+    else if(k==='payplan2'){F.payPlan=v;if(v==='manual'&&!(F.payShares&&F.payShares.length>=2))F.payShares=[50,50];F.payParts=planArr(F).map((_,i)=>i===0);F.paidPct=pctFromParts(v,F.payParts);recalcRefund()}
+    else if(k==='paycount'){const n=+v;const cur=F.payShares||[50,50];if(cur.length!==n)F.payShares=n===3?[40,30,30]:[50,50];F.payParts=F.payShares.map((_,i)=>i===0)}
     else if(k==='city'){if(F.city===v)return;F.city=v;
       if(F.teacherId&&!teacherList(v).some(e=>e.id===F.teacherId))F.teacherId='';
       if(F.techId&&!techList(v).some(e=>e.id===F.techId))F.techId='';
@@ -1783,6 +1791,7 @@ function bindClientForm(box){
       if(to==='sum')R_[k+'Sum']=Math.round(base*num(R_[k])/100);else R_[k]=base?Math.round(num(R_[k+'Sum'])/base*1000)/10:0;R_.mode[k]=to}
     drawClientForm()});
   const rp=$('#c-refundPct',box);if(rp)rp.oninput=()=>{F.refundPct=Math.min(100,Math.max(0,num(rp.value)));recalcRefund();drawCalc()};
+  $$('[data-pshare]',box).forEach(el=>el.oninput=()=>{const i=+el.dataset.pshare;F.payShares[i]=el.value.replace(/[^\d.]/g,'')===''?'':num(el.value.replace(/[^\d.]/g,''));const sh=F.payShares,tot=sh.reduce((a,x)=>a+num(x),0);const t=$('#pshare-sum');if(t){t.style.color=tot===100?'var(--muted)':'var(--danger)';t.textContent='Всего: '+tot+'%'+(tot===100?' ✓'+(num(F.cost)?' · '+sh.map((x,j)=>(j+1)+'-й: '+money(Math.round(num(F.cost)*num(x)/100))).join(' · '):''):' — должно быть ровно 100%')}drawCalc()});
   $$('[data-part]',box).forEach(el=>el.onchange=()=>{F.payParts[Number(el.dataset.part)]=el.checked;F.paidPct=pctFromParts(F.payPlan,F.payParts);recalcRefund();drawCalc()});
   const pp=$('#c-paidPct',box);if(pp)pp.oninput=()=>{F.paidPct=Math.min(100,Math.max(0,num(pp.value)));recalcRefund();drawCalc()};
   [['c-teacherId','teacherId','teacher'],['c-techId','techId','tech'],['c-soldBy','soldBy','sales'],['c-ieltsOrgId','ieltsOrgId','ielts']].forEach(([id,k,role])=>{const el=$('#'+id,box);if(el)el.onchange=()=>{F[k]=el.value;applyRates([role]);
@@ -1799,6 +1808,7 @@ function bindClientForm(box){
     F._rtList.splice(i,1);F._rtI=Math.max(0,Math.min(i,F._rtList.length-1));recalcRefund();drawClientForm()};
   if(act('refreshRates'))act('refreshRates').onclick=()=>{applyRates(['teacher','tech','sales']);drawClientForm();toast('Ставки обновлены по текущим настройкам игроков')};
   act('saveClient').onclick=saveClient;
+  if(act('clientPay'))act('clientPay').onclick=()=>clientPayDialog(F.id);
   if(act('dupClient'))act('dupClient').onclick=()=>{const id=F.id;closeModal();openClient(id,true)};
   if(act('archClient'))act('archClient').onclick=()=>{const id=F.id;const was=!!S.clients[id].archived;closeModal();archiveClient(id,!was)};
   if(act('delClient'))act('delClient').onclick=async()=>{const id=F.id;if(await ask('Удалить клиента?','Клиент «'+esc(S.clients[id].name)+'» исчезнет с доски и из расчётов, его слоты освободятся. Уже выплаченные суммы не изменятся — в периоде появится корректировка.')){closeModal();deleteClient(id)}};
@@ -1817,6 +1827,7 @@ async function saveClient(){
   if(c.exam==='Другое'&&!String(c.examOther||'').trim()){toast('Укажите, какой экзамен');return}
   {const was=c.id&&S.clients[c.id]&&S.clients[c.id].exam==='IELTS';if(c.exam==='IELTS'&&c.city!=='shymkent'){toast('IELTS можно только для клиентов Шымкента');return}if(c.exam==='IELTS'&&!was&&!canAddIelts()){toast('Нет доступа к IELTS');return}}
   if(c.rtOn&&!c.retakeOf){toast('Выберите клиента, который пришёл на пересдачу');return}
+  if(c.payPlan==='manual'){const sh=(c.payShares||[]).map(num);if(sh.length<2||sh.some(x=>!(x>0))||sh.reduce((a,x)=>a+x,0)!==100){toast('Условия оплаты «Вручную»: проценты платежей должны быть больше 0 и в сумме ровно 100%');return}}
   if(!c.soldBy){toast('Укажите, кто продал');const el=$('#c-soldBy');if(el){el.focus();el.scrollIntoView({block:'center'})}return}
   const need=(cond,msg,id)=>{if(cond){toast(msg);const el=id&&$('#'+id);if(el){el.focus();el.scrollIntoView({block:'center'})}return true}return false};
   if((c.status==='offered'||(c.status==='bron'&&!c.infoLater))&&(need(!String(c.level||'').trim(),'Укажите уровень клиента','c-level')||need(!String(c.target||'').trim(),'Укажите, сколько баллов нужно','c-target')||need(!c.deadline,'Укажите дедлайн сдачи','c-deadline')))return;
@@ -1844,7 +1855,7 @@ async function saveClient(){
   const mainSess=c.dateMode==='slot'?c.sess:null;
   const data={no:old&&old.no?old.no:nextClientNo(),retakeOf:c.rtOn&&c.retakeOf?c.retakeOf:'',name:c.name.trim(),address:String(c.address||'').trim(),exam:c.exam,examOther:c.exam==='Другое'?String(c.examOther||'').trim():'',city:c.city,
     dateMode:c.dateMode,slotId:c.dateMode==='slot'&&!mainSess?(c.slotId||''):'',sessionId:'',examDate:c.dateMode==='tbd'?'':(c.examDate||''),examTime:c.dateMode==='tbd'?'':(c.examTime||''),payDate:c.payDate||'',
-    cost:Math.round(num(c.cost)),payPlan:c.payPlan,payParts:c.payPlan==='custom'?[]:c.payParts,paidMode:c.payPlan==='100'?'100':'other',paidPct:c.payPlan==='custom'?num(c.paidPct):pctFromParts(c.payPlan,c.payParts),
+    cost:Math.round(num(c.cost)),payPlan:c.payPlan,payShares:c.payPlan==='manual'?(c.payShares||[]).map(num):[],payParts:c.payPlan==='custom'?[]:c.payParts,paidMode:c.payPlan==='100'?'100':'other',paidPct:c.payPlan==='custom'?num(c.paidPct):pctFromParts(c.payPlan,c.payParts),
     soldBy:c.soldBy||'self',teacherId:c.exam==='IELTS'?'':(c.teacherId||''),techId:c.exam==='IELTS'?'':(c.techId||''),ieltsOrgId:c.exam==='IELTS'?(c.ieltsOrgId||''):'',curator:c.exam==='IELTS'?Math.round(num(c.curator)):0,vcomMode:c.exam==='IELTS'&&c.vcomMode==='sum'?'sum':'pct',vcomPct:c.exam==='IELTS'?num(c.vcomPct):0,vcomSum:c.exam==='IELTS'?Math.round(num(c.vcomSum)):0,status:c.status,
     retake:rt,retakes:RTP.map(x=>x.rt),addon:rt?rt.kind:(RTP.length?RTP[RTP.length-1].rt.kind:'none'),
     refund:Math.round(num(c.refund)),refundMode:c.refundMode||'sum',refundPct:c.refundMode==='pct'?num(c.refundPct):'',refundComment:c.closed&&c.closed.outcome==='bad'?String(c.closed.comment||'').trim():String(c.refundComment||'').trim(),
@@ -2151,7 +2162,7 @@ function viewPayouts(){
 function teamDebt(L,keys){
   return liveEmps().map(e=>{const a=aggRow(keys,e.id,L);const cl={};
     keys.forEach(k=>{const r=payRow(k,e.id,L);if(r.due<=0)return;const src=(r.cur&&r.cur.clients)||{};const part=r.paid>0;
-      Object.entries(src).forEach(([cid,x])=>{if(!num(x.amount))return;const t=cl[cid]||(cl[cid]={cid,name:x.name,amount:0,roles:[],keys:[],part:false,jr:0});t.amount+=num(x.amount);if(x.via){t.via=x.via;t.jr+=num(x.jr)}(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)});t.keys.push(k);if(part)t.part=true})});
+      Object.entries(src).forEach(([cid,x])=>{const rest=num(x.amount)-paidForClient(cid,e.id);if(rest<=0)return;x={...x,amount:rest};const t=cl[cid]||(cl[cid]={cid,name:x.name,amount:0,roles:[],keys:[],part:false,jr:0});t.amount+=num(x.amount);if(x.via){t.via=x.via;t.jr+=num(x.jr)}(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)});t.keys.push(k);if(part)t.part=true})});
     return {e,due:a.due,paid:a.paid,clients:Object.values(cl).sort((x,y)=>String(closedDate(S.clients[x.cid]||{})||'').localeCompare(String(closedDate(S.clients[y.cid]||{})||'')))}})
     .filter(r=>r.due!==0||r.e.active!==false).sort((a,b)=>b.due-a.due||String(a.e.name).localeCompare(String(b.e.name)))}
 function viewPayTeam(L,keys){
@@ -2179,7 +2190,7 @@ function payHistory(sk,empIds,own){
   list.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   return `<div class="card" style="margin-top:16px"><div class="sectiontitle" style="margin-top:0">История выплат</div>
     ${list.length?`<div class="tablewrap" style="box-shadow:none"><table class="t"><thead><tr><th>Дата</th><th>Игрок</th><th class="r">Сумма</th><th>За что</th><th>Кто отметил</th>${own?'<th></th>':''}</tr></thead><tbody>
-    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<a href="#" data-unbonus="${p.id}">отменить</a>`:`<a href="#" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
+    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):p.cid?'За клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<a href="#" data-unbonus="${p.id}">отменить</a>`:`<a href="#" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
     :'<div class="muted small">Выплат пока не было.</div>'}</div>`}
 function payDialog(empIds,keys){
   keys=Array.isArray(keys)?keys:[keys];const L=ledger();
@@ -2209,6 +2220,35 @@ function payDialog(empIds,keys){
         await setDoc(BASE+'/payments/'+k,cur)}
       if(bon>0)await addBonus(rows[0].empId,bon,date,brs);
       toast(bon>0?'Выплачено ✓ + бонус '+money(bon):'Выплачено ✓')}catch(e){}
+  };
+}
+/* Выплата за конкретного клиента */
+function paidForClient(cid,empId){let s_=0;Object.values(S.payments||{}).forEach(p=>((p&&p.byEmp&&p.byEmp[empId])||[]).forEach(x=>{if(x.cid===cid)s_+=num(x.amount)}));return s_}
+function clientPayInfo(cid){const c=S.clients[cid];if(!c||c.deleted||!isClosed(c))return null;const key=periodKeyOf(closedDate(c));if(!key)return null;
+  const r=calcClient(c);const rows=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const pd=paidForClient(cid,id);return {empId:id,share:a,paid:pd,left:Math.max(0,a-pd),roles:r.shares.filter(x=>x.empId===id).map(x=>roleWord(x.role)+(x.via?' (вышел '+empName(x.via)+')':'')).join(', ')}});
+  return {c,key,rows,left:rows.reduce((a,x)=>a+x.left,0),paid:rows.reduce((a,x)=>a+x.paid,0)}}
+function clientPayDialog(cid){
+  const c=S.clients[cid];if(!c)return;
+  if(!isClosed(c)){toast('Сначала закройте сделку — игрокам начисляется только после закрытия');return}
+  const P=clientPayInfo(cid);if(!P||!P.rows.length){toast('По этому клиенту некому платить');return}
+  const m=openModal(`<div class="mh"><h2>Выплата за клиента</h2></div><div class="mb">
+    <div class="small muted" style="margin-bottom:10px">${c.no?'#'+c.no+' ':''}<b style="color:var(--text)">${esc(c.name)}</b> · сделка закрыта ${dshow(closedDate(c))} · период ${esc(periodLabel(P.key))}</div>
+    <table class="t" style="box-shadow:none"><thead><tr><th></th><th>Игрок</th><th class="r">Доля</th><th class="r">Уже выплачено</th><th class="r">Выплатить</th></tr></thead><tbody>
+    ${P.rows.map((x,i)=>`<tr><td><input type="checkbox" data-cp="${i}" ${x.left>0?'checked':'disabled'}></td><td><b>${esc(empName(x.empId))}</b><div class="tiny muted">${esc(x.roles)}</div></td><td class="r">${nfmt(x.share)}</td><td class="r">${x.paid?'<span style="color:var(--ok)">'+nfmt(x.paid)+'</span>':'—'}</td><td class="r">${x.left>0?`<input class="input num" data-cpa="${i}" value="${nfmt(x.left)}" style="width:110px;text-align:right;min-height:34px;padding:5px 8px">`:'<span style="color:var(--ok)">✓</span>'}</td></tr>`).join('')}</tbody></table>
+    <div class="field" style="margin-top:12px"><label class="lbl">Дата выплаты</label><input type="date" class="input" id="cp-date" value="${today()}" style="max-width:200px"></div>
+    <div class="tiny muted">Выплата попадёт в «Выплату» и «Историю выплат» и уменьшит долг игрока.</div>
+  </div><div class="mf"><button class="btn pri big" data-ok ${P.left>0&&S.canWrite?'':'disabled'}>Выплатить</button><button class="btn" data-no>Закрыть</button></div>`);
+  m.querySelector('[data-no]').onclick=()=>closeModal();
+  m.querySelector('[data-ok]').onclick=async()=>{
+    const date=m.querySelector('#cp-date').value||today();
+    const list=P.rows.map((x,i)=>{const cb=m.querySelector('[data-cp="'+i+'"]');const inp=m.querySelector('[data-cpa="'+i+'"]');return cb&&cb.checked&&inp?{id:x.empId,a:Math.round(num(inp.value.replace(/\D/g,'')))}:null}).filter(x=>x&&x.a>0);
+    if(!list.length){toast('Отметьте, кому выплатить');return}
+    closeModal();
+    try{const cur=JSON.parse(JSON.stringify(S.payments[P.key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
+      list.forEach(x=>(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:x.a,date,at:nowIso(),by:S.uid||'',cid}));
+      await setDoc(BASE+'/payments/'+P.key,cur);
+      await updDoc(BASE+'/clients/'+cid,{history:[...(c.history||[]),{at:nowIso(),by:S.uid||'',action:'выплачено команде: '+list.map(x=>empName(x.id)+' '+money(x.a)).join(', ')}].slice(-60)});
+      toast('Выплачено за клиента ✓');if(F&&F.id===cid){F.history=(S.clients[cid]||{}).history;drawClientForm()}}catch(e){}
   };
 }
 async function unpay(key,empId,i){
@@ -2257,7 +2297,7 @@ function openEmpCard(id){
     const stop=()=>{try{ch.destroy()}catch(e){}};modalStack[modalStack.length-1].onClose=stop;
   });
 }
-function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'1–10':p===2?'10–20':'20–1')+'.'+pad(m)}
+function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'1–10':p===2?'11–20':'21–'+new Date(y,m,0).getDate())+'.'+pad(m)}
 
 /* ===== АНАЛИТИКА ===== */
 function anRange(){
@@ -3035,7 +3075,7 @@ function untouchableList(city){
 function untouchableHtml(city){
   const L=untouchableList(city);const tot=L.reduce((a,x)=>a+x.paid,0);
   const groups=[];L.forEach(x=>{let g=groups.find(y=>y.st.id===x.st.id);if(!g)groups.push(g={st:x.st,items:[]});g.items.push(x)});
-  const plan=c=>{const pl=planOf(c);return pl==='100'||!PAY_PLANS[pl]?'100%':pl+' · засчитано '+Math.round(stageShare(c)*100)+'%'};
+  const plan=c=>{const P=planArr(c);return !P||P.length<2?'100%':planLabel(c)+' · засчитано '+Math.round(stageShare(c)*100)+'%'};
   return `<div class="sectiontitle" style="margin-top:28px">🔒 Неприкосновенные деньги</div>
   <div class="kpis">${kpi('wallet','Неприкосновенно сейчас',money(tot),{hero:true,sub:'Из них будущая доля команды — '+money(L.reduce((a,x)=>a+x.team,0))+' (станет долгом, когда сделку закроют). '+'Деньги клиентов, у которых экзамен уже прошёл, но сделка ещё не закрыта: ждём результат, пересдача (даже если её дата не указана), нужно решить. Пока сделка не закрыта, эти деньги лучше не трогать — возможен возврат. При оплате частями (50/50, 60/40, 40/30/30) считается только то, что засчитано до закрытия.'})}
     ${groups.map(g=>kpi('clock',g.st.name,money(g.items.reduce((a,x)=>a+x.paid,0))+' · '+g.items.length)).join('')}</div>
