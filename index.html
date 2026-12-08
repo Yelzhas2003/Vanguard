@@ -739,7 +739,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 01:00</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 01:20</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2176,7 +2176,7 @@ function viewPayouts(){
 function empAlloc(empId,L,keys){
   L=L||ledger();keys=keys||allPeriodKeys();const acc=[];
   keys.forEach(k=>{const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
-    acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:closedDate(c)||'',key:k,pay:payDayOf(k),ready:payDayOf(k)<=today()})})});
+    acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:closedDate(c)||'',key:k,pay:payDayOf(k),ready:true})})});
   acc.sort((x,y)=>(x.ready===y.ready?0:x.ready?-1:1)||String(x.date).localeCompare(String(y.date)));
   const pays=[];keys.forEach(k=>paymentsOf(k,empId).forEach(p=>pays.push(p)));
   let pool=0,paid=0;
@@ -2194,7 +2194,7 @@ function viewPayTeam(L,keys){
   const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;const waitT=rows.reduce((a,r)=>a+r.waitSum,0);const nk=currentKey();
   const tb=`<div class="toolbar">${seg('paymode',[{id:'team',name:'💰 Оплата команде'},{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],'team')}</div>`;
   const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
-      <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · закрытые сделки, день выплаты уже наступил</div>
+      <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · все закрытые сделки, которые ещё не оплачены</div>
       ${waitT?`<div class="tp-sub" style="margin-top:6px;opacity:.95">⏳ Ещё ${money(waitT)} — сделки, закрытые в текущем периоде. Станет долгом ${dshow(payDayOf(nk))}, пока это неприкосновенные деньги.</div>`:''}</div>
     ${tot>0?`<button class="btn big tp-all" data-act="payAll" ${S.canWrite?'':'disabled'}>Оплатить всем</button>`:''}</div>`;
   const card=r=>{
@@ -2212,7 +2212,7 @@ function empLedgerDialog(empId){
   const A=empAlloc(empId);const pays=[];allPeriodKeys().forEach(k=>paymentsOf(k,empId).forEach((p,i)=>pays.push({...p,key:k,i})));pays.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   const st=x=>!x.ready&&x.left>0?'<span class="muted">⏳ выплата '+dshow(x.pay)+'</span>':x.left<=0?'<span style="color:var(--ok)">✓ оплачено</span>':x.left<x.amount?'<span style="color:var(--warn)">частично · осталось '+nfmt(x.left)+'</span>':'<span style="color:var(--accent)">не оплачено</span>';
   const m=openModal(`<div class="mh"><h2>${esc(empName(empId))} — все начисления и выплаты</h2></div><div class="mb">
-    <div class="kpis" style="margin-top:0">${kpi('coins','Начислено',money(A.total),{sub:'по закрытым сделкам за всё время'})}${kpi('check','Выплачено',money(A.paid),{sub:'выплат: '+pays.length})}${kpi('wallet','Долг сейчас',money(A.due),{hero:true,sub:'закрытые сделки, день выплаты наступил'})}${A.waitSum?kpi('clock','Будет к выплате',money(A.waitSum),{sub:'текущий период'}):''}</div>
+    <div class="kpis" style="margin-top:0">${kpi('coins','Начислено',money(A.total),{sub:'по закрытым сделкам за всё время'})}${kpi('check','Выплачено',money(A.paid),{sub:'выплат: '+pays.length})}${kpi('wallet','Долг сейчас',money(A.due),{hero:true,sub:'все закрытые сделки, которые ещё не оплачены'})}${A.waitSum?kpi('clock','Будет к выплате',money(A.waitSum),{sub:'текущий период'}):''}</div>
     <div class="small" style="font-weight:650;margin:12px 0 6px">Клиенты (${A.acc.length}) — от старых к новым</div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Роль</th><th>Сделка закрыта</th><th class="r">Начислено</th><th>Статус</th></tr></thead><tbody>
     ${A.acc.map(x=>{const c=S.clients[x.cid]||{};return `<tr class="click" data-cid="${x.cid}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(x.name)}</b></td><td class="small">${x.roles.map(roleWord).join(', ')}${x.via?'<div class="tiny muted">вышел '+esc(empName(x.via))+'</div>':''}</td><td>${x.date?dshow(x.date):'—'}</td><td class="r">${nfmt(x.amount)}</td><td class="small">${st(x)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Нет закрытых сделок</td></tr>'}
