@@ -911,7 +911,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2800,17 +2800,22 @@ function playersTable(){const L=ledger();const rows=liveEmps().filter(e=>e.activ
 function paidNowPct(c){const pl=planOf(c);if(pl==='custom')return num(c.paidPct);const P=planArr(c)||[100];const pa=partsOf(c);return P.reduce((a,x,i)=>a+(pa[i]?num(x):0),0)}
 function potView(city){
   const L=liveClients().filter(c=>!c.archived&&!isClosed(c)&&(city==='all'||!city||c.city===city)&&['process','decide','retake'].includes(statusById(c.status).id))
-    .map(c=>{const pc=partCalc(c);const rp=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:paidNowPct(c),refund:0}),pc);const rf=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}),pc);return {c,rp,rf}})
-    .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')));
+    .map(c=>{const pc=partCalc(c);const full=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}),pc);
+      const passed=statusById(c.status).id!=='process'||(c.examDate&&examPassed(c));const k=passed?stageShare(c):0;const got=scaleCalc(full,k);const wait=minusCalc(full,got);
+      return {c,full,got,wait,passed}})
+    .sort((a,b)=>(a.passed===b.passed?0:a.passed?-1:1)||String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')));
   const T=(w,f)=>L.reduce((a,x)=>a+f(x[w]),0);const tm=r=>r.sharesTotal+(r.curator||0);
-  const col=(w,ttl,sub)=>`<div class="pot-col"><div class="pot-h">${ttl}<span>${sub}</span></div><div class="kpis" style="margin:0">${kpi('wallet','Сумма сделок',money(T(w,r=>r.revenue)),{hero:w==='rf'})}${kpi('users','Команде',money(T(w,tm)))}${kpi('coins','Vanguard чистыми',money(T(w,r=>r.vanguard)))}</div></div>`;
+  const nG=L.filter(x=>x.got.revenue>0).length,nW=L.filter(x=>x.wait.revenue>0).length;
+  const col=(w,ttl,sub,hero)=>`<div class="pot-col"><div class="pot-h">${ttl}<span>${sub}</span></div><div class="kpis" style="margin:0">${kpi('wallet','Сумма',money(T(w,r=>r.revenue)),{hero})}${kpi('users','Команде',money(T(w,tm)))}${kpi('coins','Vanguard чистыми',money(T(w,r=>r.vanguard)))}</div></div>`;
   const byS={};L.forEach(x=>{const st=statusById(x.c.status);(byS[st.id]=byS[st.id]||{st,n:0}).n++});
-  return `<div class="small muted" style="margin:-4px 2px 14px">Все сделки в работе прямо сейчас — без привязки к датам: ${Object.values(byS).map(x=>`<span style="color:${x.st.color};font-weight:650">${esc(x.st.name)} · ${x.n}</span>`).join(' · ')||'нет'}. Частично закрытые суммы сюда не входят — они уже в «Закрытых сделках».</div>
-  <div class="pot-grid">${col('rp','Уже внесено','реально оплаченные платежи клиентов')}${col('rf','Если заплатят всё','полная стоимость сделок')}</div>
-  ${L.length?`<div class="tablewrap" style="margin-top:16px"><table class="t pot-tbl"><thead><tr><th>Клиент</th><th>Статус</th><th>Экзамен</th><th class="r">Сумма<div class="tiny muted" style="font-weight:500">внесено / всего</div></th><th class="r">Команде<div class="tiny muted" style="font-weight:500">с внесённого / всего</div></th><th class="r">Vanguard чистыми<div class="tiny muted" style="font-weight:500">с внесённого / всего</div></th></tr></thead><tbody>
-    ${L.map(x=>{const st=statusById(x.c.status);return `<tr class="click" data-cid="${x.c.id}"><td>${x.c.no?'<span class="cno">#'+x.c.no+'</span> ':''}<b>${esc(x.c.name)}</b><div class="tiny muted">${esc(CITY_NAME[x.c.city]||'')}${partInfo(x.c)?' · частично закрыта '+money(partInfo(x.c).amount):''}</div></td><td><span style="color:${st.color};font-weight:650">${esc(st.name)}</span></td><td>${x.c.examDate?dshow(x.c.examDate):'—'}</td>
-      <td class="r">${nfmt(x.rp.revenue)} <span class="muted">/ ${nfmt(x.rf.revenue)}</span></td><td class="r">${nfmt(tm(x.rp))} <span class="muted">/ ${nfmt(tm(x.rf))}</span><div class="tiny muted">${x.rf.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')}</div></td><td class="r"><b>${nfmt(x.rp.vanguard)}</b> <span class="muted">/ ${nfmt(x.rf.vanguard)}</span></td></tr>`}).join('')}
-    </tbody><tfoot><tr><td colspan="3">Итого · ${L.length}</td><td class="r">${nfmt(T('rp',r=>r.revenue))} / ${nfmt(T('rf',r=>r.revenue))}</td><td class="r">${nfmt(T('rp',tm))} / ${nfmt(T('rf',tm))}</td><td class="r">${nfmt(T('rp',r=>r.vanguard))} / ${nfmt(T('rf',r=>r.vanguard))}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сделок в работе нет</b></div>'}`}
+  const cell=(a,b)=>`${a?'<b>'+nfmt(a)+'</b>':'<span class="muted">—</span>'} <span class="muted">/ ${b?nfmt(b):'—'}</span>`;
+  return `<div class="small muted" style="margin:-4px 2px 14px">Сделки в работе прямо сейчас, без привязки к датам: ${Object.values(byS).map(x=>`<span style="color:${x.st.color};font-weight:650">${esc(x.st.name)} · ${x.n}</span>`).join(' · ')||'нет'}. Частично закрытые суммы сюда не входят — они уже в «Закрытых сделках».</div>
+  <div class="pot-grid">${col('got','Уже получено',`экзамен прошёл · ${nG} ${plural(nG,'клиент','клиента','клиентов')}`,true)}${col('wait','Ещё впереди',`экзамен не наступил или последний платёж при закрытии · ${nW}`,false)}</div>
+  <div class="small muted" style="margin:10px 2px 0">Всего по сделкам в работе: <b style="color:var(--text)">${money(T('full',r=>r.revenue))}</b> · команде ${money(T('full',tm))} · Vanguard чистыми ${money(T('full',r=>r.vanguard))}</div>
+  ${L.length?`<div class="tablewrap" style="margin-top:14px"><table class="t pot-tbl"><thead><tr><th>Клиент</th><th>Статус</th><th>Экзамен</th><th class="r">Сумма<div class="tiny muted" style="font-weight:500">получено / впереди</div></th><th class="r">Команде<div class="tiny muted" style="font-weight:500">получено / впереди</div></th><th class="r">Vanguard чистыми<div class="tiny muted" style="font-weight:500">получено / впереди</div></th></tr></thead><tbody>
+    ${L.map(x=>{const st=statusById(x.c.status);return `<tr class="click" data-cid="${x.c.id}"><td>${x.c.no?'<span class="cno">#'+x.c.no+'</span> ':''}<b>${esc(x.c.name)}</b><div class="tiny muted">${esc(CITY_NAME[x.c.city]||'')}${partInfo(x.c)?' · частично закрыта '+money(partInfo(x.c).amount):''}</div></td><td><span style="color:${st.color};font-weight:650">${esc(st.name)}</span></td><td>${x.c.examDate?dshow(x.c.examDate):'—'}<div class="tiny ${x.passed?'':'muted'}" style="${x.passed?'color:var(--ok)':''}">${x.passed?'прошёл':'впереди'}</div></td>
+      <td class="r">${cell(x.got.revenue,x.wait.revenue)}</td><td class="r">${cell(tm(x.got),tm(x.wait))}<div class="tiny muted">${x.full.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')}</div></td><td class="r">${cell(x.got.vanguard,x.wait.vanguard)}</td></tr>`}).join('')}
+    </tbody><tfoot><tr><td colspan="3">Итого · ${L.length}</td><td class="r">${nfmt(T('got',r=>r.revenue))} / ${nfmt(T('wait',r=>r.revenue))}</td><td class="r">${nfmt(T('got',tm))} / ${nfmt(T('wait',tm))}</td><td class="r">${nfmt(T('got',r=>r.vanguard))} / ${nfmt(T('wait',r=>r.vanguard))}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сделок в работе нет</b></div>'}`}
 function viewAnalytics(){
   const a=S.an;const rng=anRange();const s=stats(a.city,rng);
   const keys=allPeriodKeys();
