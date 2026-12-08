@@ -902,7 +902,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2720,13 +2720,19 @@ function finBreakdown(f){
   const st=c=>{const x=statusById(c.status);return `<span class="badge" style="border-color:${x.color};color:${x.color}">${esc(x.name)}</span>`};
   const cin=new Set(f.closedList.map(c=>c.id));
   const rows=f.bankList.slice().sort((a,b)=>(a.examDate||'').localeCompare(b.examDate||''));
-  const tbl=(title,key,list,cols)=>`<details class="card" style="margin-top:12px;padding:0" ${S.an['o_'+key]?'open':''} ontoggle="S.an['o_${key}']=this.open"><summary style="padding:14px 18px;cursor:pointer;font-weight:700">${title} <span class="muted small" style="font-weight:400">(нажмите, чтобы раскрыть)</span></summary>
-    <div class="tablewrap" style="border:0;border-radius:0"><table class="t"><thead><tr><th>#</th><th>Клиент</th><th>Город</th><th>Экзамен</th><th>Статус</th>${cols.map(x=>`<th class="r">${x[0]}</th>`).join('')}</tr></thead><tbody>
-    ${list.map((c,i)=>`<tr data-cid="${c.id}" style="cursor:pointer"><td class="muted">${i+1}</td><td><b>${esc(c.name||'—')}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${c.examDate?dshow(c.examDate)+(c.examTime?' '+c.examTime:''):'<span class="muted">не выбрана</span>'}</td><td>${st(c)}</td>${cols.map(x=>`<td class="r">${x[1](c)}</td>`).join('')}</tr>`).join('')}
+  const tbl=(title,key,list,cols,cmp)=>`<details class="card" id="det-${key}" style="margin-top:12px;padding:0" ${S.an['o_'+key]?'open':''} ontoggle="S.an['o_${key}']=this.open"><summary style="padding:14px 18px;cursor:pointer;font-weight:700">${title} <span class="muted small" style="font-weight:400">(нажмите, чтобы раскрыть)</span></summary>
+    <div class="tablewrap" style="border:0;border-radius:0"><table class="t"><thead><tr><th>#</th><th>Клиент</th>${cmp?'':'<th>Город</th><th>Экзамен</th><th>Статус</th>'}${cols.map(x=>`<th class="r">${x[0]}</th>`).join('')}</tr></thead><tbody>
+    ${list.map((c,i)=>`<tr data-cid="${c.id}" style="cursor:pointer"><td class="muted">${i+1}</td><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name||'—')}</b>${cmp?'<div class="tiny muted">'+esc(CITY_NAME[c.city]||'')+'</div>':''}</td>${cmp?'':`<td>${esc(CITY_NAME[c.city]||'')}</td><td>${c.examDate?dshow(c.examDate)+(c.examTime?' '+c.examTime:''):'<span class="muted">не выбрана</span>'}</td><td>${st(c)}</td>`}${cols.map(x=>`<td class="r">${x[1](c)}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div></details>`;
   const g=c=>{const r=calcAt(c);return r.paid+r.fee};
   return tbl(`Банк Vanguard — ${f.bankN} ${plural(f.bankN,'клиент','клиента','клиентов')} · ${money(f.bank)}`,'bank',rows,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['В банке',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Закрыта в периоде',c=>cin.has(c.id)?'✓ '+dshow(closedDate(c)).slice(0,5):'—']])
    +tbl(`Закрытые сделки — ${f.closedN} · ${money(f.closedSum)}`,'closed',f.closedList,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['После возврата',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Команде',c=>{const r=calcAt(c);return r.sharesTotal?'−'+nfmt(r.sharesTotal):'—'}],['Куратор',c=>{const r=calcAt(c);return r.curator?'−'+nfmt(r.curator):'—'}],['Vanguard',c=>'<b>'+nfmt(calcAt(c).vanguard)+'</b>']])
+   +tbl(`Потенциальные Vanguard — ${f.closedN} · ${money(f.potential)}`,'pot',f.closedList.slice().sort((a,b)=>String(closedDate(a)).localeCompare(String(closedDate(b)))),[
+      ['Закрыта',c=>closedDate(c)?dshow(closedDate(c)):'—'],
+      ['Команде',c=>{const r=calcAt(c);const t=r.sharesTotal+(r.curator||0);return t?nfmt(t)+'<div class="tiny muted" style="font-weight:400">'+r.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')+'</div>':'—'}],
+      ['Возврат',c=>{const r=calcAt(c);return r.refund?nfmt(r.refund):'—'}],
+      ['Чистые Vanguard',c=>nfmt(calcAt(c).vanguard)],
+      ['Потенциально',c=>{const r=calcAt(c);return '<b>'+nfmt(r.sharesTotal+(r.curator||0)+r.refund+r.vanguard)+'</b>'}]],true)
    +(f.waitPN?tbl(`Ожидается в этом периоде — ${f.waitPN} · ${money(f.waitPSum)}`,'waitp',f.waitPList.slice().sort((a,b)=>(a.examDate+(a.examTime||'')).localeCompare(b.examDate+(b.examTime||''))),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')
    +(f.waitN?tbl(`Ожидается всего — ${f.waitN} · ${money(f.waitSum)}`,'wait',f.waitList.slice().sort((a,b)=>(a.examDate||'9').localeCompare(b.examDate||'9')),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')}
 function clientsBreakdown(s){const td=today();
@@ -2779,7 +2785,7 @@ function viewAnalytics(){
     ${kpi('undo','Возвраты',money(f.refund),{...E('refund'),sub:'по закрытым сделкам'})}
     ${f.bonus?kpi('gift','Бонусы команде',money(f.bonus),{...E('bonus'),sub:'бонусы игрокам за этот период — уже вычтены из «Чистых Vanguard»'}):''}
     ${kpi('coins','Чистые Vanguard',money(f.net),{...E('net'),hero:true,sub:(f.bonus?'с вычетом бонусов '+money(f.bonus)+' · ':'')+'закрытые сделки (после возвратов) − команда. Расходы — во вкладке «Расходы»'})}
-    ${kpi('trend','Потенциальные Vanguard',money(f.potential),{...E('potential'),sub:'команда + возвраты + чистые = все деньги закрытых сделок'})}
+    ${kpi('trend','Потенциальные Vanguard','<span class="vn">'+money(f.potential)+'</span><button class="kbtn" data-act="potList">клиенты ▸</button>',{...E('potential'),sub:'команда + возвраты + чистые = все деньги закрытых сделок'})}
     ${kpi('layers',a.mode==='today'?'Выручка за сегодня':a.mode==='decade'?'Выручка за 10 дней':a.mode==='month'?'Выручка за месяц':'Выручка за период','<span class="vn">'+money(f.revenue)+'</span>'+(f.revList.length?' <button class="kbtn" data-act="revList">клиенты ▸</button>':''),{...E('revenue'),sub:'экзамен в этом периоде и уже прошёл: '+f.revN+'. Оплата частями (50/50, 60/40, 40/30/30): в день экзамена — всё, кроме последнего платежа; последний платёж — когда сделка закрыта'})}
     ${kpi('cal','Ожидается в этом периоде',money(f.waitPSum),{sub:'клиентов: '+f.waitPN+' — дата экзамена в этом периоде, но ещё не наступила'})}
     ${kpi('clock','Ожидается всего',money(f.waitSum),{sub:'клиентов: '+f.waitN+' — экзамен ещё впереди или без даты'+(f.tailN?' · плюс последние платежи до закрытия сделки: '+money(f.tailSum)+' ('+f.tailN+')':'')})}
@@ -4525,6 +4531,7 @@ function bindView(r){
     if(d.act==='bonus'){e.stopPropagation();return bonusDialog(d.emp)}
     if(d.act==='bonusAll'){e.stopPropagation();return bonusAllDialog()}
     if(d.act==='revList'){e.stopPropagation();return revListDialog()}
+    if(d.act==='potList'){e.stopPropagation();S.an.o_pot=true;render();setTimeout(()=>{const el=document.getElementById('det-pot');if(el){el.open=true;const y=el.getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:'smooth'})}},120);return}
     if(d.unbonus){e.preventDefault();e.stopPropagation();return unBonus(d.unbonus)}
     if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
     if(d.act==='meBack'){S.meAs='';return render()}
