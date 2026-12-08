@@ -768,7 +768,7 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .side .ver{color:rgba(255,236,232,.6)!important}
 :root[data-theme="glass"] .logo i.lg{background:#8E1F45!important;border-radius:11px!important;box-shadow:0 6px 14px rgba(90,20,40,.3)!important}
 /* шапка — прозрачная */
-:root[data-theme="glass"] .top{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:0!important;box-shadow:none!important}
+:root[data-theme="glass"] .top{background:rgba(236,208,201,.55)!important;backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;border-bottom:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important}
 :root[data-theme="glass"] .main{padding-left:6px}
 :root[data-theme="glass"] .iconbtn{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.6);border-radius:12px;color:var(--text2);backdrop-filter:blur(12px)}
 :root[data-theme="glass"] .iconbtn:hover{background:rgba(255,255,255,.7)}
@@ -902,7 +902,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:00</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 07:20</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2440,6 +2440,9 @@ function payChecks(L,K,A){
     else if(it.sum<x.amount&&x.left>0)out.push({lvl:'warn',t:`${esc(empName(e))} · ${nm}: заплачено ${money(it.sum)}, а положено ${money(x.amount)} — нужно доплатить ${money(x.left)}`,cid})}));
   Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>{const r=(arr||[]).filter(x=>x.rest).reduce((a,x)=>a+num(x.amount),0);if(r)out.push({lvl:'info',t:`${esc(empName(e))}: переплата ${money(r)} за ${esc(periodLabel(k))} (после переноса старых выплат). Если это ошибка — отмените в «Истории выплат».`})}));
   return out}
+/* «Ожидаемая выплата»: сделки в работе (дата утверждена, нужно решить, пересдача) — сумма игрока станет к оплате после закрытия */
+function expectedOf(empId){return liveClients().filter(c=>!c.archived&&!isClosed(c)&&['process','decide','retake'].includes(statusById(c.status).id)).map(c=>{let a=0;try{a=calcClient({...c,paidPct:100,refund:0}).byEmp[empId]||0}catch(e){}return {c,a}}).filter(x=>x.a>0)
+  .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')))}
 function viewPayTeam(L,keys){
   const A=allocAll(L,keys);const M=cidPays();const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);
   const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;
@@ -2455,11 +2458,15 @@ function viewPayTeam(L,keys){
   const cno=c=>c&&c.no?'<span class="cno">#'+c.no+'</span> ':'';
   let body='';
   if(tv==='emp'){
-    const emps=rows.filter(r=>r.due>0||(A[r.e.id]&&A[r.e.id].acc.some(x=>x.amount-x.left>0)));
+    const EX={};rows.forEach(r=>{EX[r.e.id]=expectedOf(r.e.id)});
+    const emps=rows.filter(r=>r.due>0||(A[r.e.id]&&A[r.e.id].acc.some(x=>x.amount-x.left>0))||EX[r.e.id].length);
     const card=r=>{const al=A[r.e.id];const tab=(S.pay.tab||{})[r.e.id]||'due';const paidL=al.acc.filter(x=>x.src&&x.src.length).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
       const dueL=al.open;
-      const tabs=`<div class="tp-tabs"><button class="${tab==='due'?'on':''}" data-tptab="${r.e.id}" data-v="due">К оплате · ${dueL.length}</button><button class="${tab==='paid'?'on':''}" data-tptab="${r.e.id}" data-v="paid">Оплачено · ${paidL.length}</button></div>`;
-      const list=tab==='due'?(dueL.length?dueL.map(x=>{const c=S.clients[x.cid]||{};const cs=((M[r.e.id]||{})[x.cid]||{sum:0}).sum;const st=stOf(x,cs);return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}<span class="tp-open" data-cid="${x.cid}" title="Открыть карточку клиента" style="cursor:pointer">↗</span></div>
+      const exL=EX[r.e.id]||[];const exSum=exL.reduce((a,x)=>a+x.a,0);
+      const tabs=`<div class="tp-tabs"><button class="${tab==='due'?'on':''}" data-tptab="${r.e.id}" data-v="due">К оплате · ${dueL.length}</button><button class="${tab==='paid'?'on':''}" data-tptab="${r.e.id}" data-v="paid">Оплачено · ${paidL.length}</button><button class="${tab==='exp'?'on':''}" data-tptab="${r.e.id}" data-v="exp">Ожидаемая выплата · ${exL.length}</button></div>`;
+      const list=tab==='exp'?(exL.length?`<div class="tiny muted" style="padding:10px 16px 0">Сделки в работе — станут «К оплате» после закрытия. Всего ожидается ≈ <b style="color:var(--text)">${money(exSum)}</b></div>`+exL.map(x=>{const st=statusById(x.c.status);return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(x.c)}${esc(x.c.name)}<span class="tp-open" data-cid="${x.c.id}" style="cursor:pointer">↗</span></div>
+          <div class="tiny muted">${(()=>{const rr=calcClient({...x.c,paidPct:100,refund:0});return rr.shares.filter(z=>z.empId===r.e.id).map(z=>roleWord(z.role)+' '+(z.retake?z.pct+'% от пересдачи '+money(z.rfee):z.pct+'% от '+money(rr.revenue))).join(' + ')})()} · <span style="color:${st.color};font-weight:650">● ${esc(st.name)}</span> · экзамен ${x.c.examDate?dshow(x.c.examDate):'—'}</div></div>
+          <div class="tp-am" style="color:var(--muted)">≈ ${money(x.a)}</div></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">Сделок в работе нет</div>'):tab==='due'?(dueL.length?dueL.map(x=>{const c=S.clients[x.cid]||{};const cs=((M[r.e.id]||{})[x.cid]||{sum:0}).sum;const st=stOf(x,cs);return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}<span class="tp-open" data-cid="${x.cid}" title="Открыть карточку клиента" style="cursor:pointer">↗</span></div>
           <div class="tiny muted">${roleTxt(x.cid,r.e.id)} · закрыта ${x.date?dshow(x.date):'—'}${x.via?' · вышел младший '+esc(empName(x.via))+' (ему '+money(x.jr)+')':''}</div>${st.id==='more'?'<div class="tiny" style="color:var(--warn);font-weight:650">'+st.t+' (было '+money(x.amount-x.left)+' из '+money(x.amount)+')</div>':''}</div>
         <div class="tp-am">${money(x.left)}</div><button class="btn sm tp-pay" data-act="payCl" data-emp="${r.e.id}" data-cid="${x.cid}" ${S.canWrite?'':'disabled'}>Оплатить</button></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">Всё оплачено ✓</div>')
         :(paidL.length?paidL.slice(0,60).map(x=>{const c=S.clients[x.cid]||{};const it=(M[r.e.id]||{})[x.cid];const st=stOf(x,it?it.sum:0);const last=it?it.list.map(y=>y.date).sort().slice(-1)[0]:'';
@@ -2790,7 +2797,6 @@ function viewAnalytics(){
     <div class="chartbox"><h3>Воронка статусов</h3><div class="small muted">Доля успешных = довольные ÷ все закрытые сделки${s.success===null?'':': <b>'+s.success+'%</b>'}</div><div class="cv"><canvas id="ch-status"></canvas></div></div>
     <div class="chartbox w2"><h3>Ожидаемые деньги по неделям</h3><div class="small muted">Сумма клиентов по датам экзаменов, которые ещё впереди</div><div class="cv"><canvas id="ch-weeks"></canvas></div></div>
   </div>
-  ${untouchableHtml(a.city)}
   ${playersTable()}
   <div class="sectiontitle" style="margin-top:32px">Возвраты и недовольные клиенты</div>
   <div class="kpis">
@@ -2806,7 +2812,7 @@ function viewAnalytics(){
     ${s.bad.sort((x,y)=>String(y.updatedAt||'').localeCompare(String(x.updatedAt||''))).map(c=>{const cl_=c.closed||{};const rs=(cl_.reasons||[]).map(r=>r==='internet'?'интернет':r==='late'?'опоздание':r).join(', ');
       return `<tr class="click" data-cid="${c.id}"><td><b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${examLabel(c)}</td><td>${esc(empName(c.techId))} + ${esc(empName(c.teacherId))}</td>
         <td>${cl_.refundType==='full'?'полный':cl_.refundType==='partial'?'частичный':'—'}</td><td class="r">${nfmt(c.refund)}</td><td>${esc(rs||'—')}</td><td style="white-space:normal;min-width:180px">${esc(cl_.comment||c.refundComment||'')}</td></tr>`}).join('')}
-  </tbody></table></div>`:'<div class="card empty"><b>Недовольных клиентов за этот период нет</b>Здесь появятся возвраты, причины и связки, если клиент закрыт как «недоволен».</div>'}`+untouchableHtml(a.city);
+  </tbody></table></div>`:'<div class="card empty"><b>Недовольных клиентов за этот период нет</b>Здесь появятся возвраты, причины и связки, если клиент закрыт как «недоволен».</div>'}`;
 }
 let chartLoading=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -3062,7 +3068,7 @@ function viewSales(){
     <div class="sectiontitle">Продажники</div>
     ${rows.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Продажник</th><th class="r">Лидов</th><th class="r">Броней из лидов</th><th class="r">Отказов</th><th class="r">Конверсия</th><th class="r">Экзаменов</th><th class="r">Сумма</th><th class="r">Средний чек</th><th class="r">Довольны</th></tr></thead><tbody>
       ${rows.map(([id,b])=>`<tr><td><b>${id?esc(empName(id)):'<span class="muted">не указан</span>'}</b></td><td class="r">${nfmt(b.leads)}</td><td class="r">${nfmt(b.booked)}</td><td class="r">${nfmt(b.lost)}</td><td class="r">${b.leads?Math.round(b.booked/b.leads*100)+'%':'—'}</td><td class="r">${nfmt(b.sales)}</td><td class="r"><b>${nfmt(b.sum)}</b></td><td class="r">${b.sales?nfmt(Math.round(b.sum/b.sales)):'—'}</td><td class="r">${b.good+b.bad?Math.round(b.good/(b.good+b.bad)*100)+'%':'—'}</td></tr>`).join('')}</tbody></table></div>`
-      :'<div class="card empty"><b>Пока нет данных</b>Добавляйте лиды в разделе «Лиды» — здесь появится статистика.</div>'}`+untouchableHtml(a.city);
+      :'<div class="card empty"><b>Пока нет данных</b>Добавляйте лиды в разделе «Лиды» — здесь появится статистика.</div>'}`;
 }
 function drawSales(){
   withChart(()=>{if(S.route!=='sales')return;const el=id=>document.getElementById(id);
