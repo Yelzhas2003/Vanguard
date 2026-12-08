@@ -831,6 +831,13 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .mebanner:after{background:radial-gradient(circle,rgba(255,190,210,.35),transparent 70%)}
 :root[data-theme="glass"] .mebanner .btn,:root[data-theme="glass"] .todaybar .btn{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
 :root[data-theme="glass"] .nowline span{background:#8E1F45!important;color:#fff!important}:root[data-theme="glass"] .nowline{--nc:#8E1F45}
+:root[data-theme="glass"] .seg:not(.status),:root[data-theme="glass"] .tabs{position:relative}
+:root[data-theme="glass"] .seg:not(.status)>button,:root[data-theme="glass"] .tabs>button{position:relative;z-index:1;transition:color .28s ease}
+:root[data-theme="glass"] .seg.haspill:not(.status)>button.on,:root[data-theme="glass"] .tabs.haspill>button.on{background:transparent!important;box-shadow:none!important}
+.segpill{display:none}
+:root[data-theme="glass"] .segpill{display:block;position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:#1C1214;box-shadow:0 4px 14px rgba(28,18,20,.25);pointer-events:none;
+  transition:transform .42s cubic-bezier(.34,1.32,.5,1),width .42s cubic-bezier(.34,1.32,.5,1),height .3s ease}
+@media (prefers-reduced-motion:reduce){:root[data-theme="glass"] .segpill{transition:none}}
 @media(max-width:860px){:root[data-theme="glass"] .side{margin:0;border-radius:0 24px 24px 0;height:100vh!important;top:0!important}:root[data-theme="glass"] .main{padding-left:0}}
 </style>
 </head>
@@ -839,7 +846,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 02:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 02:50</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1296,6 +1303,24 @@ $('#theme').onclick=e=>{e.stopPropagation();const old=document.querySelector('.t
   pop.onclick=ev=>{const b=ev.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;if(t==='glass'){setAccent('');setTheme('glass')}else if(t==='light'){setAccent('');setTheme('light')}else{setAccent(t);setTheme('dark')}pop.remove();render()};
   setTimeout(()=>document.addEventListener('click',function h(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',h)}}),0)};
 
+
+/* ---- «таблетка» в переключателях: плавно переезжает к выбранной кнопке (тема «Стекло») ---- */
+(function(){const mem={};let raf=0;
+  const keyOf=(g,i)=>{if(g.dataset.seg)return 's:'+g.dataset.seg;const b=g.querySelector('button');if(!b)return 'i'+i;const a=[...b.attributes].map(x=>x.name).find(n=>n.startsWith('data-'));return 't:'+(a||'')+':'+[...g.children].length};
+  function run(){raf=0;if(document.documentElement.dataset.theme!=='glass')return;
+    document.querySelectorAll('.seg:not(.status),.tabs').forEach((g,i)=>{const on=g.querySelector(':scope>button.on');let p=g.querySelector(':scope>.segpill');
+      if(!on){if(p)p.style.opacity='0';return}
+      const pos={x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight};const k=keyOf(g,i);
+      if(!p){p=document.createElement('span');p.className='segpill';g.insertBefore(p,g.firstChild);g.classList.add('haspill');
+        const old=mem[k];if(old&&(old.x!==pos.x||old.w!==pos.w)){p.style.transition='none';p.style.transform=`translate(${old.x}px,${old.y}px)`;p.style.width=old.w+'px';p.style.height=old.h+'px';p.offsetWidth;p.style.transition=''}}
+      const cur=p.dataset.pos,nx=pos.x+','+pos.y+','+pos.w+','+pos.h;
+      if(cur!==nx){p.dataset.pos=nx;p.style.opacity='1';p.style.transform=`translate(${pos.x}px,${pos.y}px)`;p.style.width=pos.w+'px';p.style.height=pos.h+'px'}
+      mem[k]=pos})}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(run)};
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains('segpill')))){go();return}}})
+    .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>{document.querySelectorAll('.segpill').forEach(p=>p.dataset.pos='');go()});
+  new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});go()})();
 /* ---------- рендер ---------- */
 let rq=false;
 function schedule(){if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;render()})}}
