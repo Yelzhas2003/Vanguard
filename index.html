@@ -835,6 +835,18 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .seg:not(.status)>button,:root[data-theme="glass"] .tabs>button{position:relative;z-index:1;transition:color .28s ease}
 :root[data-theme="glass"] .seg.haspill:not(.status)>button.on,:root[data-theme="glass"] .tabs.haspill>button.on{background:transparent!important;box-shadow:none!important}
 .segpill{display:none}
+.tp-tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+.tp-tabs button{border:0;background:transparent;padding:7px 12px 9px;font-size:13px;font-weight:650;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tp-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.tp-chk{border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:0 0 16px;background:var(--card)}
+.tp-chk>summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}
+.tp-chk.ok>summary{color:var(--ok)}.tp-chk.warn>summary{color:var(--warn)}.tp-chk.err>summary{color:var(--danger)}
+.tp-chkl{display:flex;flex-direction:column;gap:6px;padding-bottom:12px}
+.tp-chki{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.tp-chki.err{box-shadow:inset 3px 0 0 var(--danger)}.tp-chki.warn{box-shadow:inset 3px 0 0 var(--warn)}.tp-chki.info{box-shadow:inset 3px 0 0 var(--muted)}
+.tp-pc{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:3px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);background:var(--soft);white-space:nowrap}
+.tp-pc.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}.tp-pc.none{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.tp-pc.more,.tp-pc.over{border-color:var(--warn);color:var(--warn)}
 :root[data-theme="glass"] .segpill{display:block;position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:#1C1214;box-shadow:0 4px 14px rgba(28,18,20,.25);pointer-events:none;
   transition:transform .42s cubic-bezier(.34,1.32,.5,1),width .42s cubic-bezier(.34,1.32,.5,1),height .3s ease}
 @media (prefers-reduced-motion:reduce){:root[data-theme="glass"] .segpill{transition:none}}
@@ -846,7 +858,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 02:50</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 03:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1109,7 +1121,7 @@ const S={db:null,user:null,uid:null,ownerAcc:false,canWrite:true,route:'',
   got:{},fresh:{},names:{},mode:'board',
   f:{q:'',exam:'',status:'',emp:'',from:'',to:'',arch:false},
   an:{city:'all',mode:'month',period:'',month:'',from:'',to:'',series:'decade'},
-  pay:{period:'',open:{},mode:'p10',month:''},meAs:'',exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},bonuses:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
+  pay:{period:'',open:{},mode:'',month:'',tv:'emp',tab:{},cf:'debt'},meAs:'',exp:{month:'',city:''},staff:{show:'active'},charts:[],leads:{},tasks:{},bot:{},bonuses:{},tk:{f:'mine',v:'web'},ld:{q:'',city:'',seller:''},sl:{city:'all',mode:'month',month:''}};
 
 function withDecide(st){if(st.some(x=>x.id==='decide'))return st;const out=st.slice();const i=out.findIndex(x=>x.id==='process');out.splice(i>=0?i+1:out.length,0,{id:'decide',name:'Нужно решить',color:'#E8743B'});return out}
 function cfg(){const c=S.config||{};return {priority:c.priority||null,retakeSplit:c.retakeSplit||{},statuses:withDecide((c.statusesV>=4&&c.statuses&&c.statuses.length)?c.statuses:DEFAULT_STATUSES),accrual:c.accrual||'exam',rules:c.rules||[],sessionMin:300}}
@@ -1370,6 +1382,8 @@ function render(){
   if(r==='leads')bindLeads(v);
   if(r==='tasks')bindTasks(v);
   if(r==='payouts'){const g=$('[data-seg="paymode"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay.mode=b.dataset.v;S.pay.open={};render()}}
+  if(r==='payouts'){[['tpview','tv'],['tpcf','cf']].forEach(([n,k])=>{const g=$('[data-seg="'+n+'"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay[k]=b.dataset.v;render()}});
+    $$('[data-tptab]',v).forEach(b=>b.onclick=()=>{S.pay.tab=S.pay.tab||{};S.pay.tab[b.dataset.tptab]=b.dataset.v;render()})}
   if(r==='settings')$$('[data-wag]',v).forEach(x=>x.onchange=()=>waToggleGroup(x.dataset.wag,x.checked));
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
@@ -2317,25 +2331,116 @@ function teamDebt(L,keys){
   return liveEmps().map(e=>{const A=empAlloc(e.id,L,keys);
     return {e,due:A.due,paid:A.paid,total:A.totalReady,waitSum:A.waitSum,over:A.over,clients:A.open.map(x=>({cid:x.cid,name:x.name,amount:x.left,full:x.amount,roles:x.roles,via:x.via,jr:x.jr,date:x.date,pay:x.pay}))}})
     .filter(r=>r.due!==0||r.total||r.e.active!==false).sort((a,b)=>b.due-a.due||String(a.e.name).localeCompare(String(b.e.name)))}
-function viewPayTeam(L,keys){
-  const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);const zero=rows.filter(r=>r.due<=0);
-  const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;const waitT=rows.reduce((a,r)=>a+r.waitSum,0);const nk=currentKey();
-  const tb=`<div class="toolbar">${seg('paymode',[{id:'team',name:'💰 Оплата команде'},{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],'team')}</div>`;
-  const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
-      <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · все закрытые сделки, которые ещё не оплачены</div>
-      ${waitT?`<div class="tp-sub" style="margin-top:6px;opacity:.95">⏳ Ещё ${money(waitT)} — сделки, закрытые в текущем периоде. Станет долгом ${dshow(payDayOf(nk))}, пока это неприкосновенные деньги.</div>`:''}</div>
-    ${tot>0?`<button class="btn big tp-all" data-act="payAll" ${S.canWrite?'':'disabled'}>Оплатить всем</button>`:''}</div>`;
-  const card=r=>{
-    return `<div class="tp-card"><div class="tp-ch">${avatar(r.e,40)}<div class="grow"><div class="tp-nm">${esc(r.e.name)}</div><div class="tiny muted">${r.clients.length} ${plural(r.clients.length,'клиент','клиента','клиентов')}${r.e.techLevel==='senior'?' · старший тех':''}${r.waitSum?'<br>⏳ ещё '+money(r.waitSum)+' — в текущем периоде':''}</div></div>
-      <div class="tp-due">${money(r.due)}</div><button class="btn sm" data-act="empLedger" data-emp="${r.e.id}">Подробно</button><button class="btn sm pri" data-act="teamPay" data-emp="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить всё</button></div>
-      <div class="tp-list">${r.clients.map(x=>{const c=S.clients[x.cid]||{};return `<div class="tp-row"><div class="grow"><div class="tp-cn">${c.no?'<span class="cno">#'+c.no+'</span> ':''}${esc(x.name||c.name||'')}<span class="tp-open" data-cid="${x.cid}" title="Открыть карточку клиента" style="cursor:pointer">↗</span></div>
-          <div class="tiny muted">${(()=>{const cc=S.clients[x.cid];if(!cc)return x.roles.map(roleWord).join(', ');const r_=calcClient(cc);const sh=r_.shares.filter(z=>z.empId===r.e.id);return sh.map(z=>roleWord(z.role)+' '+(z.retake?z.pct+'% от пересдачи '+money(z.rfee):z.pct+'% от '+money(r_.revenue))).join(' + ')})()} · закрыта ${x.date?dshow(x.date):'—'} · выплата ${dshow(x.pay).slice(0,5)}${x.via?' · вышел младший '+esc(empName(x.via))+' (ему '+money(x.jr)+')':''}</div></div>
-        <div class="tp-am">${money(x.amount)}${x.amount<x.full?'<div class="tiny muted" style="font-weight:500;text-align:right">из '+money(x.full)+', часть выплачена</div>':''}</div><button class="btn sm tp-pay" data-act="payCl" data-emp="${r.e.id}" data-cid="${x.cid}" data-amt="${x.amount}" ${S.canWrite?'':'disabled'}>Оплатить</button></div>`}).join('')}</div></div>`};
-  return tb+head+(debt.length?`<div class="tp-grid">${debt.map(card).join('')}</div>`:'<div class="card empty"><b>Долгов нет 🎉</b>Когда закроете сделки, здесь появятся игроки и клиенты, за которых нужно заплатить.</div>')
-    +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без долга: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':r.over?' (переплата '+money(r.over)+')':r.waitSum?' (⏳ '+money(r.waitSum)+' после дня выплаты)':'')).join(', ')}</div>`:'')
-    +payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)
-    +untouchableHtml('all');
+/* ===== Выплаты по клиентам: общие помощники ===== */
+function cidPays(){const M={};Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>(arr||[]).forEach((x,i)=>{if(!x.cid)return;
+  const a=((M[e]=M[e]||{})[x.cid]=M[e][x.cid]||{sum:0,list:[]});a.sum+=num(x.amount);a.list.push({key:k,i,amount:num(x.amount),date:x.date,at:x.at})})));return M}
+function genericPays(){const out=[];Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>(arr||[]).forEach((x,i)=>{if(!x.cid&&!x.rest&&num(x.amount))out.push({key:k,empId:e,i,amount:num(x.amount),date:x.date,at:x.at,by:x.by})})));return out}
+async function writePays(list){const by={};list.forEach(z=>(by[z.key]=by[z.key]||[]).push(z));
+  for(const k of Object.keys(by)){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};by[k].forEach(z=>(cur.byEmp[z.empId]=cur.byEmp[z.empId]||[]).push(z.e));await setDoc(BASE+'/payments/'+k,cur)}}
+async function unpayClient(empId,cid,silent){
+  const c=S.clients[cid]||{};const M=cidPays();const it=(M[empId]||{})[cid];if(!it)return;
+  if(!silent&&!await ask('Отменить выплату за клиента?',empName(empId)+' · '+(c.no?'#'+c.no+' ':'')+(c.name||'клиент')+' · '+money(it.sum)+'. Клиент вернётся в «К оплате».','Да, отменить'))return;
+  const keys=[...new Set(it.list.map(x=>x.key))];const backup={};
+  try{for(const k of keys){backup[k]=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));const cur=JSON.parse(JSON.stringify(backup[k]));cur.byEmp[empId]=(cur.byEmp[empId]||[]).filter(x=>x.cid!==cid);await setDoc(BASE+'/payments/'+k,cur)}
+    toast('Выплата отменена — '+(c.name||'клиент')+' снова к оплате',async()=>{for(const k of keys)await setDoc(BASE+'/payments/'+k,backup[k])})}catch(e){}}
+function allocAll(L,K){const A={};liveEmps().forEach(e=>{A[e.id]=empAlloc(e.id,L,K)});return A}
+function stOf(x,cs){const paid=x.amount-x.left;if(cs>x.amount)return {id:'over',t:'⚠ переплата '+money(cs-x.amount),c:'var(--warn)'};if(x.left<=0)return {id:'ok',t:'✓ оплачено',c:'var(--ok)'};if(paid>0)return {id:'more',t:'⚠ доплатить '+money(x.left),c:'var(--warn)'};return {id:'none',t:'не оплачено',c:'var(--accent)'}}
+/* перенос старых общих выплат на клиентов */
+function migratePlan(){
+  const L=ledger(),K=allPeriodKeys();const M=cidPays();const plan={},sum={};
+  liveEmps().concat(Object.values(S.emps||{}).filter(e=>e.deleted)).forEach(e=>{
+    const acc=[];K.forEach(k=>{const cur=L[k]&&L[k][e.id];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;acc.push({cid,key:k,amount:a,left:Math.max(0,a-((M[e.id]||{})[cid]||{sum:0}).sum),date:closedDate(S.clients[cid]||{})||''})})});
+    acc.sort((x,y)=>String(x.date).localeCompare(String(y.date)));
+    const gen=genericPays().filter(g=>g.empId===e.id);if(!gen.length)return;
+    const st=sum[e.id]={gen:gen.reduce((a,g)=>a+g.amount,0),conv:0,clients:new Set(),rest:0};
+    gen.forEach(g=>{let amt=g.amount;const put=(L_)=>{for(const x of L_){if(amt<=0)break;if(x.left<=0)continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;
+        (plan[x.key]=plan[x.key]||{})[e.id]=(plan[x.key][e.id]||[]);plan[x.key][e.id].push({amount:u,date:g.date,at:g.at||nowIso(),by:g.by||'',cid:x.cid,mig:1});st.conv+=u;st.clients.add(x.cid)}};
+      put(acc.filter(x=>x.key===g.key));if(amt>0)put(acc.filter(x=>x.key===prevPeriod(g.key)));
+      if(amt>0){(plan[g.key]=plan[g.key]||{})[e.id]=(plan[g.key][e.id]||[]);plan[g.key][e.id].push({amount:amt,date:g.date,at:g.at||nowIso(),by:g.by||'',rest:true});st.rest+=amt}});
+  });
+  return {plan,sum}}
+function migrateDialog(){
+  const {plan,sum}=migratePlan();const ids=Object.keys(sum);if(!ids.length){toast('Старых выплат без клиентов нет');return}
+  const m=openModal(`<div class="mh"><h2>Перенести старые выплаты на клиентов</h2></div><div class="mb">
+    <p class="small muted" style="margin-top:0">Старые выплаты (через «По датам» / «Оплатить всё») были суммой за период, без клиентов. Разнесу каждую по клиентам того же периода — от старых к новым. Если сумма больше, чем начислено за период, остаток станет «переплатой» (на других клиентов не переносится).</p>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Игрок</th><th class="r">Старые выплаты</th><th class="r">Разнесено</th><th class="r">Клиентов</th><th class="r">Переплата</th></tr></thead><tbody>
+    ${ids.map(id=>{const x=sum[id];return `<tr><td><b>${esc(empName(id))}</b></td><td class="r">${nfmt(x.gen)}</td><td class="r">${nfmt(x.conv)}</td><td class="r">${x.clients.size}</td><td class="r">${x.rest?'<span style="color:var(--warn)">'+nfmt(x.rest)+'</span>':'—'}</td></tr>`}).join('')}
+    </tbody></table></div><div class="tiny muted" style="margin-top:8px">Деньги и даты выплат не меняются — у каждой выплаты просто появится клиент. Отменить любую можно потом кнопкой «↩».</div>
+  </div><div class="mf"><button class="btn pri big" data-ok ${S.canWrite?'':'disabled'}>Перенести</button><button class="btn" data-no>Отмена</button></div>`);
+  m.querySelector('[data-no]').onclick=()=>closeModal();
+  m.querySelector('[data-ok]').onclick=async()=>{closeModal();
+    try{const keys=new Set([...Object.keys(plan),...genericPays().map(g=>g.key)]);
+      for(const k of keys){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
+        Object.keys(cur.byEmp).forEach(e=>{if(sum[e])cur.byEmp[e]=(cur.byEmp[e]||[]).filter(x=>x.cid||x.rest||!num(x.amount))});
+        Object.entries(plan[k]||{}).forEach(([e,arr])=>{cur.byEmp[e]=(cur.byEmp[e]||[]).concat(arr)});await setDoc(BASE+'/payments/'+k,cur)}
+      toast('Старые выплаты перенесены на клиентов ✓')}catch(e){}};
 }
+/* сверка */
+function payChecks(L,K,A){
+  const out=[];const M=cidPays();const gen=genericPays();
+  if(gen.length)out.push({lvl:'warn',t:`Старые выплаты без клиентов: ${gen.length} на ${money(gen.reduce((a,g)=>a+g.amount,0))}. Из-за них непонятно, за кого заплачено.`,btn:'<button class="btn sm pri" data-act="migratePays">Перенести на клиентов</button>'});
+  liveClients().filter(c=>isClosed(c)&&!c.archived).forEach(c=>{const r=calcClient(c);const nm=(c.no?'#'+c.no+' ':'')+esc(c.name||'');
+    if(c.exam!=='IELTS'&&!c.teacherId)out.push({lvl:'err',t:`${nm}: не указан учитель — за этого клиента учителю ничего не начислено`,cid:c.id});
+    if(c.exam!=='IELTS'&&!c.techId)out.push({lvl:'err',t:`${nm}: не указан тех специалист — тех ничего не получит`,cid:c.id});
+    [[c.teacherId,'учитель'],[c.techId,'тех']].forEach(([id,w])=>{if(id&&S.emps[id]&&!isNoPay(id)&&!jrOf(id)&&!(r.byEmp[id]>0))out.push({lvl:'warn',t:`${nm}: у ${esc(empName(id))} (${w}) процент 0 — начислено 0 ₸`,cid:c.id})})});
+  Object.entries(M).forEach(([e,byC])=>Object.entries(byC).forEach(([cid,it])=>{const c=S.clients[cid];const nm=c?(c.no?'#'+c.no+' ':'')+esc(c.name||''):'удалённый клиент';
+    if(!c||c.deleted||!isClosed(c)){out.push({lvl:'err',t:`${esc(empName(e))}: выплата ${money(it.sum)} за ${nm} — ${!c||c.deleted?'клиента удалили':'сделку переоткрыли'}. Скорее всего, её нужно отменить.`,btn:`<button class="btn sm" data-act="unpayCl" data-emp="${e}" data-cid="${cid}">↩ Отменить выплату</button>`});return}
+    const x=(A[e]&&A[e].acc.find(y=>y.cid===cid));if(!x)return;
+    if(it.sum>x.amount)out.push({lvl:'warn',t:`${esc(empName(e))} · ${nm}: заплачено ${money(it.sum)}, а положено ${money(x.amount)} — переплата ${money(it.sum-x.amount)} (сумма клиента изменилась после оплаты?)`,cid});
+    else if(it.sum<x.amount&&x.left>0)out.push({lvl:'warn',t:`${esc(empName(e))} · ${nm}: заплачено ${money(it.sum)}, а положено ${money(x.amount)} — нужно доплатить ${money(x.left)}`,cid})}));
+  Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>{const r=(arr||[]).filter(x=>x.rest).reduce((a,x)=>a+num(x.amount),0);if(r)out.push({lvl:'info',t:`${esc(empName(e))}: переплата ${money(r)} за ${esc(periodLabel(k))} (после переноса старых выплат). Если это ошибка — отмените в «Истории выплат».`})}));
+  return out}
+function viewPayTeam(L,keys){
+  const A=allocAll(L,keys);const M=cidPays();const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);
+  const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;
+  const tv=S.pay.tv||'emp';const chk=payChecks(L,keys,A);
+  const tb=`<div class="toolbar">${seg('paymode',[{id:'team',name:'💰 Оплата команде'},{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],'team')}<div class="grow"></div>${seg('tpview',[{id:'emp',name:'По игрокам'},{id:'cl',name:'По клиентам'}],tv)}</div>`;
+  const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
+      <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · все закрытые сделки, которые ещё не оплачены</div></div>
+    ${tot>0?`<button class="btn big tp-all" data-act="payAll" ${S.canWrite?'':'disabled'}>Оплатить всем</button>`:''}</div>`;
+  const ico={err:'⛔',warn:'⚠',info:'ℹ'};
+  const chkHtml=`<details class="tp-chk ${chk.some(x=>x.lvl==='err')?'err':chk.length?'warn':'ok'}" ${chk.length?'open':''}><summary>${chk.length?'⚠ Сверка — '+chk.length+' '+plural(chk.length,'замечание','замечания','замечаний'):'✓ Сверка: всё сходится'}</summary>
+    ${chk.length?`<div class="tp-chkl">${chk.map(x=>`<div class="tp-chki ${x.lvl}"><span>${ico[x.lvl]}</span><div class="grow">${x.t}</div>${x.btn||''}${x.cid?`<button class="btn sm" data-cid="${x.cid}">Открыть</button>`:''}</div>`).join('')}</div>`:'<div class="small muted" style="padding:0 2px 10px">Все закрытые клиенты с учителем и техом, проценты есть, выплаты совпадают с начислениями.</div>'}</details>`;
+  const roleTxt=(cid,eid)=>{const cc=S.clients[cid];if(!cc)return '';const r_=calcClient(cc);return r_.shares.filter(z=>z.empId===eid).map(z=>roleWord(z.role)+' '+(z.retake?z.pct+'% от пересдачи '+money(z.rfee):z.pct+'% от '+money(r_.revenue))).join(' + ')};
+  const cno=c=>c&&c.no?'<span class="cno">#'+c.no+'</span> ':'';
+  let body='';
+  if(tv==='emp'){
+    const emps=rows.filter(r=>r.due>0||(A[r.e.id]&&A[r.e.id].acc.some(x=>x.amount-x.left>0)));
+    const card=r=>{const al=A[r.e.id];const tab=(S.pay.tab||{})[r.e.id]||'due';const paidL=al.acc.filter(x=>x.amount-x.left>0||((M[r.e.id]||{})[x.cid]||{sum:0}).sum>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      const dueL=al.open;
+      const tabs=`<div class="tp-tabs"><button class="${tab==='due'?'on':''}" data-tptab="${r.e.id}" data-v="due">К оплате · ${dueL.length}</button><button class="${tab==='paid'?'on':''}" data-tptab="${r.e.id}" data-v="paid">Оплачено · ${paidL.length}</button></div>`;
+      const list=tab==='due'?(dueL.length?dueL.map(x=>{const c=S.clients[x.cid]||{};const cs=((M[r.e.id]||{})[x.cid]||{sum:0}).sum;const st=stOf(x,cs);return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}<span class="tp-open" data-cid="${x.cid}" title="Открыть карточку клиента" style="cursor:pointer">↗</span></div>
+          <div class="tiny muted">${roleTxt(x.cid,r.e.id)} · закрыта ${x.date?dshow(x.date):'—'}${x.via?' · вышел младший '+esc(empName(x.via))+' (ему '+money(x.jr)+')':''}</div>${st.id==='more'?'<div class="tiny" style="color:var(--warn);font-weight:650">'+st.t+' (было '+money(x.amount-x.left)+' из '+money(x.amount)+')</div>':''}</div>
+        <div class="tp-am">${money(x.left)}</div><button class="btn sm tp-pay" data-act="payCl" data-emp="${r.e.id}" data-cid="${x.cid}" ${S.canWrite?'':'disabled'}>Оплатить</button></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">Всё оплачено ✓</div>')
+        :(paidL.length?paidL.slice(0,60).map(x=>{const c=S.clients[x.cid]||{};const it=(M[r.e.id]||{})[x.cid];const st=stOf(x,it?it.sum:0);const last=it?it.list.map(y=>y.date).sort().slice(-1)[0]:'';
+          return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}<span class="tp-open" data-cid="${x.cid}" style="cursor:pointer">↗</span></div>
+          <div class="tiny muted">закрыта ${x.date?dshow(x.date):'—'} · ${it?'оплачено '+dshow(last):'по старой общей выплате'}</div><div class="tiny" style="color:${st.c};font-weight:650">${st.t}</div></div>
+          <div class="tp-am">${money(it?it.sum:x.amount-x.left)}</div>${it?`<button class="btn sm ghost tp-undo" data-act="unpayCl" data-emp="${r.e.id}" data-cid="${x.cid}">↩ Отменить</button>`:'<span style="width:86px"></span>'}</div>`}).join('')+(paidL.length>60?'<div class="tiny muted" style="padding:8px 16px">Показаны последние 60 — остальные в «Подробно»</div>':''):'<div class="small muted" style="padding:14px 16px">Оплаченных клиентов пока нет</div>');
+      return `<div class="tp-card"><div class="tp-ch">${avatar(r.e,40)}<div class="grow"><div class="tp-nm">${esc(r.e.name)}</div><div class="tiny muted">${r.e.techLevel==='senior'?'старший тех · ':''}начислено ${money(al.total)} · выплачено ${money(al.paid)}</div></div>
+        <div class="tp-due">${money(r.due)}</div><button class="btn sm" data-act="empLedger" data-emp="${r.e.id}">Подробно</button>${r.due>0?`<button class="btn sm pri" data-act="teamPay" data-emp="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить всё</button>`:''}</div>${tabs}<div class="tp-list">${list}</div></div>`};
+    const zero=rows.filter(r=>!emps.includes(r));
+    body=(emps.length?`<div class="tp-grid">${emps.map(card).join('')}</div>`:'<div class="card empty"><b>Долгов нет 🎉</b>Когда закроете сделки, здесь появятся игроки и клиенты.</div>')
+      +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без начислений: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':'')).join(', ')}</div>`:'');
+  }else{
+    const cf=S.pay.cf||'debt';
+    const cl=liveClients().filter(c=>isClosed(c)&&!c.archived).map(c=>{const r=calcClient(c);const sh=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const x=(A[id]&&A[id].acc.find(y=>y.cid===c.id))||{amount:a,left:a};const cs=((M[id]||{})[c.id]||{sum:0}).sum;return {id,x,st:stOf(x,cs)}});
+      const left=sh.reduce((a,z)=>a+Math.max(0,z.x.left),0);const prob=sh.some(z=>z.st.id==='more'||z.st.id==='over')||(c.exam!=='IELTS'&&(!c.teacherId||!c.techId));
+      return {c,sh,left,prob,tot:sh.reduce((a,z)=>a+z.x.amount,0)}}).filter(o=>cf==='all'||(cf==='debt'&&o.left>0)||(cf==='prob'&&o.prob)).sort((a,b)=>String(closedDate(b.c)).localeCompare(String(closedDate(a.c))));
+    body=`<div class="row" style="margin:0 0 10px;gap:10px">${seg('tpcf',[{id:'debt',name:'С долгом'},{id:'prob',name:'⚠ Проблемы'},{id:'all',name:'Все закрытые'}],cf)}<span class="small muted">${cl.length} ${plural(cl.length,'клиент','клиента','клиентов')}</span></div>
+      ${cl.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Закрыта</th><th>Команда за этого клиента</th><th class="r">Осталось</th><th></th></tr></thead><tbody>
+      ${cl.slice(0,200).map(o=>`<tr><td>${cno(o.c)}<b class="click" data-cid="${o.c.id}" style="cursor:pointer">${esc(o.c.name)}</b><div class="tiny muted">${esc(CITY_NAME[o.c.city]||'')} · сделка ${money(calcClient(o.c).revenue)}</div></td><td>${dshow(closedDate(o.c))}</td>
+        <td style="white-space:normal">${o.sh.length?o.sh.map(z=>`<span class="tp-pc ${z.st.id}" title="${esc(z.st.t)}">${esc(empName(z.id))} ${nfmt(z.x.amount)} <b>${z.st.id==='ok'?'✓':z.st.id==='none'?'✕':'⚠'}</b></span>`).join(''):'<span class="small" style="color:var(--danger)">никому не начислено</span>'}${o.c.exam!=='IELTS'&&!o.c.teacherId?' <span class="tiny" style="color:var(--danger)">нет учителя</span>':''}${o.c.exam!=='IELTS'&&!o.c.techId?' <span class="tiny" style="color:var(--danger)">нет теха</span>':''}</td>
+        <td class="r"><b style="color:${o.left?'var(--accent)':'var(--ok)'}">${o.left?nfmt(o.left):'✓'}</b></td>
+        <td style="text-align:right;white-space:nowrap">${o.left?`<button class="btn sm tp-pay" data-act="payClTeam" data-cid="${o.c.id}" ${S.canWrite?'':'disabled'}>Оплатить команду</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="tiny muted" style="margin-top:6px">✓ оплачено · ✕ не оплачено · ⚠ сумма не сходится (доплатить или переплата — наведите на имя)</div>`:'<div class="card empty"><b>Таких клиентов нет</b></div>'}`;
+  }
+  return tb+head+chkHtml+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml('all');
+}
+async function payClTeam(cid){const c=S.clients[cid];if(!c)return;const L=ledger(),K=allPeriodKeys();const key=periodKeyOf(closedDate(c));const at=nowIso();
+  const list=[];Object.keys(calcClient(c).byEmp).forEach(id=>{if(!S.emps[id])return;const x=empAlloc(id,L,K).acc.find(y=>y.cid===cid);if(x&&x.left>0)list.push({key,empId:id,e:{amount:Math.round(x.left),date:today(),at,by:S.uid||'',cid}})});
+  if(!list.length)return;const tot=list.reduce((a,z)=>a+z.e.amount,0);
+  if(!await ask('Оплатить команду за клиента?',(c.no?'#'+c.no+' ':'')+c.name+': '+list.map(z=>empName(z.empId)+' '+money(z.e.amount)).join(', ')+' — всего '+money(tot),'Оплатить'))return;
+  try{await writePays(list);toast('✓ Команде за '+c.name+': '+money(tot))}catch(e){}}
 function empLedgerDialog(empId){
   const A=empAlloc(empId);const pays=[];allPeriodKeys().forEach(k=>paymentsOf(k,empId).forEach((p,i)=>pays.push({...p,key:k,i})));pays.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   const st=x=>!x.ready&&x.left>0?'<span class="muted">⏳ выплата '+dshow(x.pay)+'</span>':x.left<=0?'<span style="color:var(--ok)">✓ оплачено</span>':x.left<x.amount?'<span style="color:var(--warn)">частично · осталось '+nfmt(x.left)+'</span>':'<span style="color:var(--accent)">не оплачено</span>';
@@ -2380,7 +2485,7 @@ function payHistory(sk,empIds,own){
   list.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   return `<div class="card" style="margin-top:16px"><div class="sectiontitle" style="margin-top:0">История выплат</div>
     ${list.length?`<div class="tablewrap" style="box-shadow:none"><table class="t"><thead><tr><th>Дата</th><th>Игрок</th><th class="r">Сумма</th><th>За что</th><th>Кто отметил</th>${own?'<th></th>':''}</tr></thead><tbody>
-    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):p.cid?'За клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<button class="btn sm ghost tp-undo" data-unbonus="${p.id}">↩ Отменить</button>`:`<button class="btn sm ghost tp-undo" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">↩ Не оплачено</button>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
+    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):p.cid?'За клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):p.rest?'<span style="color:var(--warn)">Переплата</span> — остаток старой выплаты · '+periodLabel(p.key):'Общая выплата · '+periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<button class="btn sm ghost tp-undo" data-unbonus="${p.id}">↩ Отменить</button>`:`<button class="btn sm ghost tp-undo" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">↩ Не оплачено</button>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
     :'<div class="muted small">Выплат пока не было.</div>'}</div>`}
 function payDialog(empIds,keys){
   keys=Array.isArray(keys)?keys:[keys];const L=ledger();
@@ -2405,8 +2510,11 @@ function payDialog(empIds,keys){
     rows.forEach(r=>{if(one){let rem=amt;r.parts.forEach((p,i)=>{const a=i===r.parts.length-1?rem:Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a});}
       else{let rem=r.due;r.parts.forEach(p=>{if(rem<=0)return;const a=Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a})}});
     S.payFlash={ids:rows.map(r=>r.empId),until:Date.now()+2600};
+    const ALC={},keysAll=allPeriodKeys();
     try{for(const k of Object.keys(byKey)){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
-        byKey[k].forEach(x=>(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:Math.round(x.a),date,at:nowIso(),by:S.uid||''}));
+        byKey[k].forEach(x=>{const at=nowIso();let rem=Math.round(x.a);const al=(ALC[x.id]=ALC[x.id]||empAlloc(x.id,L,keysAll));
+          al.acc.filter(y=>y.key===k&&y.left>0).forEach(y=>{if(rem<=0)return;const u=Math.min(rem,Math.round(y.left));y.left-=u;rem-=u;(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:u,date,at,by:S.uid||'',cid:y.cid})});
+          if(rem>0)(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:rem,date,at,by:S.uid||''})});
         await setDoc(BASE+'/payments/'+k,cur)}
       if(bon>0)await addBonus(rows[0].empId,bon,date,brs);
       toast(bon>0?'Выплачено ✓ + бонус '+money(bon):'Выплачено ✓')}catch(e){}
@@ -4310,6 +4418,9 @@ function bindView(r){
     if(d.act==='newEmp')return openEmp(null);
     if(d.act==='payCl'){e.preventDefault();return payOneClient(d.emp,d.cid)}
     if(d.act==='teamPay'){e.preventDefault();return teamPayDialog([d.emp])}
+    if(d.act==='unpayCl'){e.preventDefault();return unpayClient(d.emp,d.cid)}
+    if(d.act==='payClTeam'){e.preventDefault();return payClTeam(d.cid)}
+    if(d.act==='migratePays'){e.preventDefault();return migrateDialog()}
     if(d.act==='empLedger'){e.preventDefault();return empLedgerDialog(d.emp)}
     if(d.act==='payAll'&&S.route==='payouts'&&payScope().md==='team')return teamPayDialog(teamDebt(ledger(),allPeriodKeys()).filter(r=>r.due>0).map(r=>r.e.id));
     if(d.act==='payAll')return payDialog(liveEmps().map(x=>x.id),payScope().sk);
