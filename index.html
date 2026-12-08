@@ -739,7 +739,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 01:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 01:55</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2178,10 +2178,13 @@ function empAlloc(empId,L,keys){
   keys.forEach(k=>{const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
     acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:closedDate(c)||'',key:k,pay:payDayOf(k),ready:true})})});
   acc.sort((x,y)=>(x.ready===y.ready?0:x.ready?-1:1)||String(x.date).localeCompare(String(y.date)));
-  const pays=[];keys.forEach(k=>paymentsOf(k,empId).forEach(p=>pays.push(p)));
-  let pool=0,paid=0;
-  pays.forEach(p=>{const a=num(p.amount);paid+=a;if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0);if(t){const u=Math.min(t.left,a);t.left-=u;pool+=a-u;return}}pool+=a});
-  acc.forEach(x=>{if(pool<=0||x.left<=0)return;const u=Math.min(x.left,pool);x.left-=u;pool-=u});
+  /* 1) выплата «за клиента» — только этому клиенту; 2) общая выплата периода — только клиентам этого периода (от старых к новым);
+     3) остаток — клиентам предыдущего периода (сделки 1-го числа); 4) что осталось — переплата, на других клиентов НЕ переносится */
+  let paid=0;const left={};const fill=(L_,amt)=>{for(const x of L_){if(amt<=0)break;if(x.left<=0)continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u}return amt};
+  keys.forEach(k=>paymentsOf(k,empId).forEach(p=>{const a=num(p.amount);paid+=a;if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0);if(t){const u=Math.min(t.left,a);t.left-=u;if(a-u>0)left[t.key]=(left[t.key]||0)+a-u;return}}left[k]=(left[k]||0)+a}));
+  Object.keys(left).forEach(k=>{left[k]=fill(acc.filter(x=>x.key===k),left[k])});
+  Object.keys(left).forEach(k=>{if(left[k]>0)left[k]=fill(acc.filter(x=>x.key===prevPeriod(k)),left[k])});
+  const pool=Object.values(left).reduce((a,x)=>a+Math.max(0,x),0);
   const total=acc.reduce((s_,x)=>s_+x.amount,0);const R_=acc.filter(x=>x.ready);
   const open=R_.filter(x=>x.left>0);const due=open.reduce((s_,x)=>s_+x.left,0);const wait=acc.filter(x=>!x.ready&&x.left>0);
   return {acc,total,totalReady:R_.reduce((s_,x)=>s_+x.amount,0),paid,due,open,wait,waitSum:wait.reduce((s_,x)=>s_+x.left,0),over:Math.max(0,pool)}}
@@ -2212,8 +2215,8 @@ function empLedgerDialog(empId){
   const A=empAlloc(empId);const pays=[];allPeriodKeys().forEach(k=>paymentsOf(k,empId).forEach((p,i)=>pays.push({...p,key:k,i})));pays.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   const st=x=>!x.ready&&x.left>0?'<span class="muted">⏳ выплата '+dshow(x.pay)+'</span>':x.left<=0?'<span style="color:var(--ok)">✓ оплачено</span>':x.left<x.amount?'<span style="color:var(--warn)">частично · осталось '+nfmt(x.left)+'</span>':'<span style="color:var(--accent)">не оплачено</span>';
   const m=openModal(`<div class="mh"><h2>${esc(empName(empId))} — все начисления и выплаты</h2></div><div class="mb">
-    <div class="kpis" style="margin-top:0">${kpi('coins','Начислено',money(A.total),{sub:'по закрытым сделкам за всё время'})}${kpi('check','Выплачено',money(A.paid),{sub:'выплат: '+pays.length})}${kpi('wallet','Долг сейчас',money(A.due),{hero:true,sub:'все закрытые сделки, которые ещё не оплачены'})}${A.waitSum?kpi('clock','Будет к выплате',money(A.waitSum),{sub:'текущий период'}):''}</div>
-    <div class="small" style="font-weight:650;margin:12px 0 6px">Клиенты (${A.acc.length}) — от старых к новым</div>
+    <div class="kpis" style="margin-top:0">${kpi('coins','Начислено',money(A.total),{sub:'по закрытым сделкам за всё время'})}${kpi('check','Выплачено',money(A.paid),{sub:'выплат: '+pays.length})}${kpi('wallet','Долг сейчас',money(A.due),{hero:true,sub:'все закрытые сделки, которые ещё не оплачены'})}${A.waitSum?kpi('clock','Будет к выплате',money(A.waitSum),{sub:'текущий период'}):''}${A.over?kpi('undo','Переплата',money(A.over),{sub:'заплачено больше, чем начислено за те периоды; на новых клиентов не переносится'}):''}</div>
+    <div class="small" style="font-weight:650;margin:12px 0 6px">Клиенты (${A.acc.length})</div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Роль</th><th>Сделка закрыта</th><th class="r">Начислено</th><th>Статус</th></tr></thead><tbody>
     ${A.acc.map(x=>{const c=S.clients[x.cid]||{};return `<tr class="click" data-cid="${x.cid}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(x.name)}</b></td><td class="small">${x.roles.map(roleWord).join(', ')}${x.via?'<div class="tiny muted">вышел '+esc(empName(x.via))+'</div>':''}</td><td>${x.date?dshow(x.date):'—'}</td><td class="r">${nfmt(x.amount)}</td><td class="small">${st(x)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Нет закрытых сделок</td></tr>'}
     </tbody><tfoot><tr><td colspan="3">Итого начислено</td><td class="r">${nfmt(A.total)}</td><td></td></tr></tfoot></table></div>
@@ -2221,7 +2224,7 @@ function empLedgerDialog(empId){
     <div class="tablewrap"><table class="t"><thead><tr><th>Дата</th><th class="r">Сумма</th><th>За что</th></tr></thead><tbody>
     ${pays.map(p=>`<tr><td>${dshow(p.date)}</td><td class="r"><b>${nfmt(p.amount)}</b></td><td class="small">${p.cid?'за клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):'общая выплата · '+esc(periodLabel(p.key))}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Выплат не было</td></tr>'}
     </tbody><tfoot><tr><td>Итого выплачено</td><td class="r">${nfmt(A.paid)}</td><td></td></tr></tfoot></table></div>
-    <div class="tiny muted" style="margin-top:8px">Общие выплаты гасят клиентов по порядку — от самых старых к новым. Выплата «за клиента» гасит именно этого клиента.</div>
+    <div class="tiny muted" style="margin-top:8px">Выплата «за клиента» гасит именно этого клиента. Общая выплата за период гасит только клиентов этого периода. Если заплатили больше — это переплата, на новых клиентов она не переносится.</div>
   </div><div class="mf"><button class="btn" data-no>Закрыть</button></div>`,{cls:'wide'});
   m.querySelector('[data-no]').onclick=()=>closeModal();
 }
