@@ -721,7 +721,7 @@ tr.payflash td{animation:payFl 2.4s ease-out}
 .tp-nm{font-weight:700;font-size:16px}.tp-due{font-size:20px;font-weight:800;color:var(--accent);white-space:nowrap}
 .tp-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}.tp-row:last-child{border-bottom:none}
 .tp-cn{font-weight:600}.tp-open{margin-left:6px;color:var(--muted);text-decoration:none;font-size:13px}.tp-open:hover{color:var(--accent)}
-.tp-am{font-weight:700;white-space:nowrap}.tp-pay{border-color:var(--ok)!important;color:var(--ok)!important;font-weight:650}.tp-pay:hover{background:var(--ok)!important;color:#fff!important}
+.tp-am{font-weight:700;white-space:nowrap}.tp-undo{color:var(--danger)!important;white-space:nowrap}.tp-pay{border-color:var(--ok)!important;color:var(--ok)!important;font-weight:650}.tp-pay:hover{background:var(--ok)!important;color:#fff!important}
 @media(max-width:560px){.tp-grid{grid-template-columns:1fr}.tp-big{font-size:30px}.tp-hero{flex-direction:column;align-items:flex-start}}
 details.more{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:16px}
 details.more>summary{cursor:pointer;padding:12px 0;font-weight:650;list-style:none}details.more>summary::before{content:'▸ ';color:var(--muted)}details.more[open]>summary::before{content:'▾ '}
@@ -739,7 +739,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 22:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 00:05</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2193,6 +2193,7 @@ function viewPayTeam(L,keys){
       ${sumCl>r.due?`<div class="tiny muted" style="padding:8px 16px 12px">Часть уже выплачена раньше общей суммой — поэтому долг ${money(r.due)}, меньше суммы по клиентам.</div>`:''}</div>`};
   return tb+head+(debt.length?`<div class="tp-grid">${debt.map(card).join('')}</div>`:'<div class="card empty"><b>Долгов нет 🎉</b>Когда закроете сделки, здесь появятся игроки и клиенты, за которых нужно заплатить.</div>')
     +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без долга: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':'')).join(', ')}</div>`:'')
+    +payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)
     +untouchableHtml('all');
 }
 async function payOneClient(empId,cid){
@@ -2207,7 +2208,7 @@ function payHistory(sk,empIds,own){
   list.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
   return `<div class="card" style="margin-top:16px"><div class="sectiontitle" style="margin-top:0">История выплат</div>
     ${list.length?`<div class="tablewrap" style="box-shadow:none"><table class="t"><thead><tr><th>Дата</th><th>Игрок</th><th class="r">Сумма</th><th>За что</th><th>Кто отметил</th>${own?'<th></th>':''}</tr></thead><tbody>
-    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):p.cid?'За клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<a href="#" data-unbonus="${p.id}">отменить</a>`:`<a href="#" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">отменить</a>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
+    ${list.slice(0,300).map(p=>`<tr><td>${dshow(p.date)}</td><td><b>${esc(empName(p.empId))}</b></td><td class="r"><b>${p.bonus?'🎁 ':''}${money(p.amount)}</b></td><td>${p.bonus?'<b>Бонус</b>'+(p.reason?' — '+esc(p.reason):''):p.cid?'За клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):periodLabel(p.key)}</td><td class="muted small">${esc(S.names[p.by]||(liveEmps().find(e=>e.userId===p.by)||{}).name||'')}</td>${own?`<td>${p.bonus?`<button class="btn sm ghost tp-undo" data-unbonus="${p.id}">↩ Отменить</button>`:`<button class="btn sm ghost tp-undo" data-unpay="${p.empId}" data-key="${p.key}" data-i="${p.i}">↩ Не оплачено</button>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`
     :'<div class="muted small">Выплат пока не было.</div>'}</div>`}
 function payDialog(empIds,keys){
   keys=Array.isArray(keys)?keys:[keys];const L=ledger();
@@ -2269,7 +2270,8 @@ function clientPayDialog(cid){
   };
 }
 async function unpay(key,empId,i){
-  if(!await ask('Отменить выплату?','Отметка о выплате будет удалена.','Отменить выплату'))return;
+  const pp=((S.payments[key]||{}).byEmp||{})[empId]||[];const it=pp[i];
+  if(!await ask('Отметить как не оплачено?',(it?empName(empId)+' · '+money(it.amount)+' от '+dshow(it.date)+'. ':'')+'Отметка о выплате удалится, и эта сумма снова станет долгом игроку.','Да, не оплачено'))return;
   const cur=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));const arr=cur.byEmp[empId]||[];const removed=arr.splice(i,1)[0];
   try{await setDoc(BASE+'/payments/'+key,cur);toast('Отметка удалена',async()=>{const c2=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));(c2.byEmp[empId]=c2.byEmp[empId]||[]).splice(i,0,removed);await setDoc(BASE+'/payments/'+key,c2)})}catch(e){}
 }
