@@ -859,7 +859,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2400,7 +2400,7 @@ function payChecks(L,K,A){
 function viewPayTeam(L,keys){
   const A=allocAll(L,keys);const M=cidPays();const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);
   const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;
-  const tv=S.pay.tv||'emp';const chk=payChecks(L,keys,A);
+  const tv=S.pay.tv||'emp';const chk=[];
   const tb=`<div class="toolbar">${seg('paymode',[{id:'team',name:'💰 Оплата команде'},{id:'p10',name:'По датам'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],'team')}<div class="grow"></div>${seg('tpview',[{id:'emp',name:'По игрокам'},{id:'cl',name:'По клиентам'}],tv)}</div>`;
   const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
       <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · все закрытые сделки, которые ещё не оплачены</div></div>
@@ -2442,7 +2442,7 @@ function viewPayTeam(L,keys){
         <td style="text-align:right;white-space:nowrap">${o.left?`<button class="btn sm tp-pay" data-act="payClTeam" data-cid="${o.c.id}" ${S.canWrite?'':'disabled'}>Оплатить команду</button>`:''}</td></tr>`).join('')}</tbody></table></div>
       <div class="tiny muted" style="margin-top:6px">✓ оплачено · ✕ не оплачено · ⚠ сумма не сходится (доплатить или переплата — наведите на имя)</div>`:'<div class="card empty"><b>Таких клиентов нет</b></div>'}`;
   }
-  return tb+head+chkHtml+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml('all');
+  return tb+head+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml('all');
 }
 async function payClTeam(cid){const c=S.clients[cid];if(!c)return;const L=ledger(),K=allPeriodKeys();const key=periodKeyOf(closedDate(c));const at=nowIso();
   const list=[];Object.keys(calcClient(c).byEmp).forEach(id=>{if(!S.emps[id])return;const x=empAlloc(id,L,K).acc.find(y=>y.cid===cid);if(x&&x.left>0)list.push({key,empId:id,e:{amount:Math.round(x.left),date:today(),at,by:S.uid||'',cid}})});
