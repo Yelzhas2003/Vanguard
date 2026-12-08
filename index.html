@@ -739,7 +739,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 00:05</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 00:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2171,12 +2171,23 @@ function viewPayouts(){
   <p class="small muted">Игрокам начисляется только по закрытым сделкам — в период даты закрытия (с учётом возвратов). «Выплатить» закрывает долг игрока в выбранном промежутке — после этого у него в кабинете «К выплате» снова 0. Нажмите на строку, чтобы увидеть клиентов.</p>`+payHistory(sk,empIds,own);
 }
 /* «Оплата команде»: сколько я должен команде сейчас (только закрытые сделки) и за каких клиентов */
+/* Распределение выплат по клиентам: выплата «за клиента» гасит этого клиента, общие выплаты гасят клиентов от старых к новым.
+   Сумма остатков по клиентам всегда = начислено − выплачено (долг игрока). */
+function empAlloc(empId,L,keys){
+  L=L||ledger();keys=keys||allPeriodKeys();const acc=[];
+  keys.forEach(k=>{const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
+    acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:closedDate(c)||'',key:k})})});
+  acc.sort((x,y)=>String(x.date).localeCompare(String(y.date)));
+  const pays=[];keys.forEach(k=>paymentsOf(k,empId).forEach(p=>pays.push(p)));
+  let pool=0,paid=0;
+  pays.forEach(p=>{const a=num(p.amount);paid+=a;if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0);if(t){const u=Math.min(t.left,a);t.left-=u;pool+=a-u;return}}pool+=a});
+  acc.forEach(x=>{if(pool<=0||x.left<=0)return;const u=Math.min(x.left,pool);x.left-=u;pool-=u});
+  const total=acc.reduce((s_,x)=>s_+x.amount,0);
+  return {acc,total,paid,due:total-paid,open:acc.filter(x=>x.left>0)}}
 function teamDebt(L,keys){
-  return liveEmps().map(e=>{const a=aggRow(keys,e.id,L);const cl={};
-    keys.forEach(k=>{const r=payRow(k,e.id,L);if(r.due<=0)return;const src=(r.cur&&r.cur.clients)||{};const part=r.paid>0;
-      Object.entries(src).forEach(([cid,x])=>{const rest=num(x.amount)-paidForClient(cid,e.id);if(rest<=0)return;x={...x,amount:rest};const t=cl[cid]||(cl[cid]={cid,name:x.name,amount:0,roles:[],keys:[],part:false,jr:0});t.amount+=num(x.amount);if(x.via){t.via=x.via;t.jr+=num(x.jr)}(x.roles||[]).forEach(z=>{if(!t.roles.includes(z))t.roles.push(z)});t.keys.push(k);if(part)t.part=true})});
-    return {e,due:a.due,paid:a.paid,clients:Object.values(cl).sort((x,y)=>String(closedDate(S.clients[x.cid]||{})||'').localeCompare(String(closedDate(S.clients[y.cid]||{})||'')))}})
-    .filter(r=>r.due!==0||r.e.active!==false).sort((a,b)=>b.due-a.due||String(a.e.name).localeCompare(String(b.e.name)))}
+  return liveEmps().map(e=>{const A=empAlloc(e.id,L,keys);
+    return {e,due:A.due,paid:A.paid,total:A.total,clients:A.open.map(x=>({cid:x.cid,name:x.name,amount:x.left,full:x.amount,roles:x.roles,via:x.via,jr:x.jr,date:x.date}))}})
+    .filter(r=>r.due!==0||r.total||r.e.active!==false).sort((a,b)=>b.due-a.due||String(a.e.name).localeCompare(String(b.e.name)))}
 function viewPayTeam(L,keys){
   const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);const zero=rows.filter(r=>r.due<=0);
   const tot=debt.reduce((a,r)=>a+r.due,0);const nC=new Set(debt.flatMap(r=>r.clients.map(x=>x.cid))).size;
@@ -2184,20 +2195,36 @@ function viewPayTeam(L,keys){
   const head=`<div class="tp-hero"><div><div class="tp-lbl">Я должен команде</div><div class="tp-big">${money(tot)}</div>
       <div class="tp-sub">${debt.length?debt.length+' '+plural(debt.length,'игроку','игрокам','игрокам')+' · за '+nC+' '+plural(nC,'клиента','клиентов','клиентов'):'Все выплачены — долгов нет'} · только закрытые сделки</div></div>
     ${tot>0?`<button class="btn big tp-all" data-act="payAll" ${S.canWrite?'':'disabled'}>Оплатить всем</button>`:''}</div>`;
-  const card=r=>{const sumCl=r.clients.reduce((a,x)=>a+x.amount,0);
-    return `<div class="tp-card"><div class="tp-ch">${avatar(r.e,40)}<div class="grow"><div class="tp-nm">${esc(r.e.name)}</div><div class="tiny muted">${r.clients.length} ${plural(r.clients.length,'клиент','клиента','клиентов')}${r.e.techLevel==='senior'?' · старший тех':''}</div></div>
-      <div class="tp-due">${money(r.due)}</div><button class="btn sm pri" data-pay="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить всё</button></div>
+  const card=r=>{
+    return `<div class="tp-card"><div class="tp-ch">${avatar(r.e,40)}<div class="grow"><div class="tp-nm">${esc(r.e.name)}</div><div class="tiny muted">${r.clients.length} ${plural(r.clients.length,'клиент','клиента','клиентов')}${r.e.techLevel==='senior'?' · старший тех':''} · начислено ${money(r.total)} − выплачено ${money(r.paid)}</div></div>
+      <div class="tp-due">${money(r.due)}</div><button class="btn sm" data-act="empLedger" data-emp="${r.e.id}">Подробно</button><button class="btn sm pri" data-pay="${r.e.id}" ${S.canWrite?'':'disabled'}>Оплатить всё</button></div>
       <div class="tp-list">${r.clients.map(x=>{const c=S.clients[x.cid]||{};return `<div class="tp-row"><div class="grow"><div class="tp-cn">${c.no?'<span class="cno">#'+c.no+'</span> ':''}${esc(x.name||c.name||'')}<span class="tp-open" data-cid="${x.cid}" title="Открыть карточку клиента" style="cursor:pointer">↗</span></div>
-          <div class="tiny muted">${x.roles.map(roleWord).join(', ')} · закрыта ${closedDate(c)?dshow(closedDate(c)):'—'}${x.via?' · вышел младший '+esc(empName(x.via))+' (ему '+money(x.jr)+')':''}</div></div>
-        <div class="tp-am">${money(x.amount)}</div><button class="btn sm tp-pay" data-act="payCl" data-emp="${r.e.id}" data-cid="${x.cid}" ${S.canWrite?'':'disabled'}>Оплатить</button></div>`}).join('')}</div>
-      ${sumCl>r.due?`<div class="tiny muted" style="padding:8px 16px 12px">Часть уже выплачена раньше общей суммой — поэтому долг ${money(r.due)}, меньше суммы по клиентам.</div>`:''}</div>`};
+          <div class="tiny muted">${x.roles.map(roleWord).join(', ')} · закрыта ${x.date?dshow(x.date):'—'}${x.via?' · вышел младший '+esc(empName(x.via))+' (ему '+money(x.jr)+')':''}</div></div>
+        <div class="tp-am">${money(x.amount)}${x.amount<x.full?'<div class="tiny muted" style="font-weight:500;text-align:right">из '+money(x.full)+', часть выплачена</div>':''}</div><button class="btn sm tp-pay" data-act="payCl" data-emp="${r.e.id}" data-cid="${x.cid}" data-amt="${x.amount}" ${S.canWrite?'':'disabled'}>Оплатить</button></div>`}).join('')}</div></div>`};
   return tb+head+(debt.length?`<div class="tp-grid">${debt.map(card).join('')}</div>`:'<div class="card empty"><b>Долгов нет 🎉</b>Когда закроете сделки, здесь появятся игроки и клиенты, за которых нужно заплатить.</div>')
-    +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без долга: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':'')).join(', ')}</div>`:'')
+    +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без долга: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':r.due<0?' (переплата '+money(-r.due)+')':'')).join(', ')}</div>`:'')
     +payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)
     +untouchableHtml('all');
 }
+function empLedgerDialog(empId){
+  const A=empAlloc(empId);const pays=[];allPeriodKeys().forEach(k=>paymentsOf(k,empId).forEach((p,i)=>pays.push({...p,key:k,i})));pays.sort((a,b)=>String(b.at||b.date).localeCompare(String(a.at||a.date)));
+  const st=x=>x.left<=0?'<span style="color:var(--ok)">✓ оплачено</span>':x.left<x.amount?'<span style="color:var(--warn)">частично · осталось '+nfmt(x.left)+'</span>':'<span style="color:var(--accent)">не оплачено</span>';
+  const m=openModal(`<div class="mh"><h2>${esc(empName(empId))} — все начисления и выплаты</h2></div><div class="mb">
+    <div class="kpis" style="margin-top:0">${kpi('coins','Начислено',money(A.total),{sub:'по закрытым сделкам за всё время'})}${kpi('check','Выплачено',money(A.paid),{sub:'выплат: '+pays.length})}${kpi('wallet','Долг',money(A.due),{hero:true,sub:'начислено − выплачено'})}</div>
+    <div class="small" style="font-weight:650;margin:12px 0 6px">Клиенты (${A.acc.length}) — от старых к новым</div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Роль</th><th>Сделка закрыта</th><th class="r">Начислено</th><th>Статус</th></tr></thead><tbody>
+    ${A.acc.map(x=>{const c=S.clients[x.cid]||{};return `<tr class="click" data-cid="${x.cid}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(x.name)}</b></td><td class="small">${x.roles.map(roleWord).join(', ')}${x.via?'<div class="tiny muted">вышел '+esc(empName(x.via))+'</div>':''}</td><td>${x.date?dshow(x.date):'—'}</td><td class="r">${nfmt(x.amount)}</td><td class="small">${st(x)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Нет закрытых сделок</td></tr>'}
+    </tbody><tfoot><tr><td colspan="3">Итого начислено</td><td class="r">${nfmt(A.total)}</td><td></td></tr></tfoot></table></div>
+    <div class="small" style="font-weight:650;margin:16px 0 6px">Выплаты (${pays.length})</div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Дата</th><th class="r">Сумма</th><th>За что</th></tr></thead><tbody>
+    ${pays.map(p=>`<tr><td>${dshow(p.date)}</td><td class="r"><b>${nfmt(p.amount)}</b></td><td class="small">${p.cid?'за клиента '+((S.clients[p.cid]||{}).no?'#'+S.clients[p.cid].no+' ':'')+esc((S.clients[p.cid]||{}).name||''):'общая выплата · '+esc(periodLabel(p.key))}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Выплат не было</td></tr>'}
+    </tbody><tfoot><tr><td>Итого выплачено</td><td class="r">${nfmt(A.paid)}</td><td></td></tr></tfoot></table></div>
+    <div class="tiny muted" style="margin-top:8px">Общие выплаты гасят клиентов по порядку — от самых старых к новым. Выплата «за клиента» гасит именно этого клиента.</div>
+  </div><div class="mf"><button class="btn" data-no>Закрыть</button></div>`,{cls:'wide'});
+  m.querySelector('[data-no]').onclick=()=>closeModal();
+}
 async function payOneClient(empId,cid){
-  const c=S.clients[cid];if(!c)return;const key=periodKeyOf(closedDate(c));const r=calcClient(c);const amt=Math.max(0,(r.byEmp[empId]||0)-paidForClient(cid,empId));if(!key||!amt)return;
+  const c=S.clients[cid];if(!c)return;const key=periodKeyOf(closedDate(c));const t=empAlloc(empId).open.find(x=>x.cid===cid);const amt=t?Math.round(t.left):0;if(!key||!amt)return;
   const entry={amount:amt,date:today(),at:nowIso(),by:S.uid||'',cid};
   try{const cur=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};(cur.byEmp[empId]=cur.byEmp[empId]||[]).push(entry);await setDoc(BASE+'/payments/'+key,cur);
     toast('✓ '+empName(empId)+': '+money(amt)+' за '+(c.name||'клиента'),async()=>{const c2=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));const arr=(c2.byEmp||{})[empId]||[];const i=arr.findIndex(x=>x.at===entry.at&&x.cid===cid);if(i>=0){arr.splice(i,1);await setDoc(BASE+'/payments/'+key,c2)}})}catch(e){}
@@ -2213,7 +2240,7 @@ function payHistory(sk,empIds,own){
 function payDialog(empIds,keys){
   keys=Array.isArray(keys)?keys:[keys];const L=ledger();
   const order=keys.slice().sort((a,b)=>periodRange(a).start.localeCompare(periodRange(b).start));
-  const rows=empIds.map(id=>{const parts=order.map(k=>({k,due:payRow(k,id,L).due})).filter(x=>x.due>0);return {empId:id,parts,due:parts.reduce((a,x)=>a+x.due,0)}}).filter(r=>r.due>0);
+  const rows=empIds.map(id=>{const parts=order.map(k=>({k,due:payRow(k,id,L).due})).filter(x=>x.due>0);const net=order.reduce((a,k)=>a+payRow(k,id,L).due,0);return {empId:id,parts,due:Math.min(parts.reduce((a,x)=>a+x.due,0),net)}}).filter(r=>r.due>0);
   if(!rows.length)return;
   const one=rows.length===1;
   const m=openModal(`<div class="mh"><h2>${one?'Выплатить: '+esc(emp(rows[0].empId).name):'Выплатить всем'}</h2></div><div class="mb">
@@ -2231,7 +2258,7 @@ function payDialog(empIds,keys){
     closeModal();
     const byKey={};const push=(k,id,a)=>{if(a<=0)return;(byKey[k]=byKey[k]||[]).push({id,a})};
     rows.forEach(r=>{if(one){let rem=amt;r.parts.forEach((p,i)=>{const a=i===r.parts.length-1?rem:Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a});}
-      else r.parts.forEach(p=>push(p.k,r.empId,p.due))});
+      else{let rem=r.due;r.parts.forEach(p=>{if(rem<=0)return;const a=Math.min(rem,p.due);push(p.k,r.empId,a);rem-=a})}});
     S.payFlash={ids:rows.map(r=>r.empId),until:Date.now()+2600};
     try{for(const k of Object.keys(byKey)){const cur=JSON.parse(JSON.stringify(S.payments[k]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};
         byKey[k].forEach(x=>(cur.byEmp[x.id]=cur.byEmp[x.id]||[]).push({amount:Math.round(x.a),date,at:nowIso(),by:S.uid||''}));
@@ -2243,7 +2270,7 @@ function payDialog(empIds,keys){
 /* Выплата за конкретного клиента */
 function paidForClient(cid,empId){let s_=0;Object.values(S.payments||{}).forEach(p=>((p&&p.byEmp&&p.byEmp[empId])||[]).forEach(x=>{if(x.cid===cid)s_+=num(x.amount)}));return s_}
 function clientPayInfo(cid){const c=S.clients[cid];if(!c||c.deleted||!isClosed(c))return null;const key=periodKeyOf(closedDate(c));if(!key)return null;
-  const r=calcClient(c);const rows=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const pd=paidForClient(cid,id);return {empId:id,share:a,paid:pd,left:Math.max(0,a-pd),roles:r.shares.filter(x=>x.empId===id).map(x=>roleWord(x.role)+(x.via?' (вышел '+empName(x.via)+')':'')).join(', ')}});
+  const r=calcClient(c);const L_=ledger(),K_=allPeriodKeys();const rows=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const t=empAlloc(id,L_,K_).acc.find(x=>x.cid===cid);const lf=t?Math.round(t.left):0;return {empId:id,share:a,paid:a-lf,left:lf,roles:r.shares.filter(x=>x.empId===id).map(x=>roleWord(x.role)+(x.via?' (вышел '+empName(x.via)+')':'')).join(', ')}});
   return {c,key,rows,left:rows.reduce((a,x)=>a+x.left,0),paid:rows.reduce((a,x)=>a+x.paid,0)}}
 function clientPayDialog(cid){
   const c=S.clients[cid];if(!c)return;
@@ -4137,6 +4164,7 @@ function bindView(r){
     if(d.act==='exportClients')return exportClients(d.fmt);
     if(d.act==='newEmp')return openEmp(null);
     if(d.act==='payCl'){e.preventDefault();return payOneClient(d.emp,d.cid)}
+    if(d.act==='empLedger'){e.preventDefault();return empLedgerDialog(d.emp)}
     if(d.act==='payAll')return payDialog(liveEmps().map(x=>x.id),payScope().sk);
     if(d.act==='payExport')return exportPayouts(d.fmt);
     if(d.act==='newExp')return openExp(null);
