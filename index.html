@@ -838,7 +838,11 @@ details.more[open]{padding-bottom:4px}
 .pc-box{margin-top:14px;padding:12px 14px;border:1px dashed var(--line2);border-radius:14px}.pc-box.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
 .pot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pot-col{display:flex;flex-direction:column;gap:8px}
 .pot-h{font-weight:700;font-size:15px;display:flex;align-items:baseline;gap:8px}.pot-h span{font-weight:500;font-size:12.5px;color:var(--muted)}
-.pot-col .kpis{grid-template-columns:repeat(3,1fr)!important}
+.pot-col .kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pot-col .kpi{min-width:0}
+@media(max-width:860px){.pot-col .kpis{grid-template-columns:1fr!important;gap:8px!important}.pot-col .kpi{padding:12px 14px}.pot-col .kpi .kv{margin-top:4px}.pot-col .kpi .v{font-size:20px!important}
+  .view .toolbar .tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.view .toolbar .tabs::-webkit-scrollbar{display:none}.view .toolbar .tabs button{white-space:nowrap;flex:none}
+  .pot-tbl th:nth-child(3),.pot-tbl td:nth-child(3){display:none}}
 @media(max-width:1000px){.pot-grid{grid-template-columns:1fr}}
 .tk-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.tk-prog{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
 .tk-ring{width:52px;height:52px;flex:none}.tk-big{font-size:20px;font-weight:750;letter-spacing:-.01em}
@@ -907,7 +911,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:00</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:20</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2793,16 +2797,17 @@ function playersTable(){const L=ledger();const rows=liveEmps().filter(e=>e.activ
   <tr class="sub"><td><b>Итого</b></td><td class="r"><b>${nfmt(T('potential'))}</b></td><td></td><td class="r"><b>${nfmt(T('earned'))}</b></td><td class="r"><b>${nfmt(T('paid'))}</b></td><td class="r"><b>${nfmt(T('due'))}</b></td><td class="r">${T('lost')?'−'+nfmt(T('lost')):'—'}</td></tr>
   </tbody></table></div>`}
 /* «Потенциально»: сделки в работе (дата утверждена, нужно решить, пересдача) — без привязки к датам */
+function paidNowPct(c){const pl=planOf(c);if(pl==='custom')return num(c.paidPct);const P=planArr(c)||[100];const pa=partsOf(c);return P.reduce((a,x,i)=>a+(pa[i]?num(x):0),0)}
 function potView(city){
   const L=liveClients().filter(c=>!c.archived&&!isClosed(c)&&(city==='all'||!city||c.city===city)&&['process','decide','retake'].includes(statusById(c.status).id))
-    .map(c=>{const pc=partCalc(c);const rp=minusCalc(calcClient({...c,retake:null,retakes:[]}),pc);const rf=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}),pc);return {c,rp,rf}})
+    .map(c=>{const pc=partCalc(c);const rp=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:paidNowPct(c),refund:0}),pc);const rf=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}),pc);return {c,rp,rf}})
     .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')));
   const T=(w,f)=>L.reduce((a,x)=>a+f(x[w]),0);const tm=r=>r.sharesTotal+(r.curator||0);
   const col=(w,ttl,sub)=>`<div class="pot-col"><div class="pot-h">${ttl}<span>${sub}</span></div><div class="kpis" style="margin:0">${kpi('wallet','Сумма сделок',money(T(w,r=>r.revenue)),{hero:w==='rf'})}${kpi('users','Команде',money(T(w,tm)))}${kpi('coins','Vanguard чистыми',money(T(w,r=>r.vanguard)))}</div></div>`;
   const byS={};L.forEach(x=>{const st=statusById(x.c.status);(byS[st.id]=byS[st.id]||{st,n:0}).n++});
   return `<div class="small muted" style="margin:-4px 2px 14px">Все сделки в работе прямо сейчас — без привязки к датам: ${Object.values(byS).map(x=>`<span style="color:${x.st.color};font-weight:650">${esc(x.st.name)} · ${x.n}</span>`).join(' · ')||'нет'}. Частично закрытые суммы сюда не входят — они уже в «Закрытых сделках».</div>
-  <div class="pot-grid">${col('rp','Уже заплачено','что клиенты внесли на сегодня')}${col('rf','Если заплатят всё','полная стоимость сделок')}</div>
-  ${L.length?`<div class="tablewrap" style="margin-top:16px"><table class="t"><thead><tr><th>Клиент</th><th>Статус</th><th>Экзамен</th><th class="r">Сумма<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th><th class="r">Команде<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th><th class="r">Vanguard чистыми<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th></tr></thead><tbody>
+  <div class="pot-grid">${col('rp','Уже внесено','реально оплаченные платежи клиентов')}${col('rf','Если заплатят всё','полная стоимость сделок')}</div>
+  ${L.length?`<div class="tablewrap" style="margin-top:16px"><table class="t pot-tbl"><thead><tr><th>Клиент</th><th>Статус</th><th>Экзамен</th><th class="r">Сумма<div class="tiny muted" style="font-weight:500">внесено / всего</div></th><th class="r">Команде<div class="tiny muted" style="font-weight:500">с внесённого / всего</div></th><th class="r">Vanguard чистыми<div class="tiny muted" style="font-weight:500">с внесённого / всего</div></th></tr></thead><tbody>
     ${L.map(x=>{const st=statusById(x.c.status);return `<tr class="click" data-cid="${x.c.id}"><td>${x.c.no?'<span class="cno">#'+x.c.no+'</span> ':''}<b>${esc(x.c.name)}</b><div class="tiny muted">${esc(CITY_NAME[x.c.city]||'')}${partInfo(x.c)?' · частично закрыта '+money(partInfo(x.c).amount):''}</div></td><td><span style="color:${st.color};font-weight:650">${esc(st.name)}</span></td><td>${x.c.examDate?dshow(x.c.examDate):'—'}</td>
       <td class="r">${nfmt(x.rp.revenue)} <span class="muted">/ ${nfmt(x.rf.revenue)}</span></td><td class="r">${nfmt(tm(x.rp))} <span class="muted">/ ${nfmt(tm(x.rf))}</span><div class="tiny muted">${x.rf.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')}</div></td><td class="r"><b>${nfmt(x.rp.vanguard)}</b> <span class="muted">/ ${nfmt(x.rf.vanguard)}</span></td></tr>`}).join('')}
     </tbody><tfoot><tr><td colspan="3">Итого · ${L.length}</td><td class="r">${nfmt(T('rp',r=>r.revenue))} / ${nfmt(T('rf',r=>r.revenue))}</td><td class="r">${nfmt(T('rp',tm))} / ${nfmt(T('rf',tm))}</td><td class="r">${nfmt(T('rp',r=>r.vanguard))} / ${nfmt(T('rf',r=>r.vanguard))}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сделок в работе нет</b></div>'}`}
