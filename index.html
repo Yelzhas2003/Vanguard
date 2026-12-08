@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <meta name="theme-color" content="#0C0805">
-<script id="boot">try{if(!localStorage.getItem('vg-glass1'))localStorage.setItem('vg-glass1','1');if(!localStorage.getItem('vg-mono1')){localStorage.setItem('vg-mono1','1');localStorage.setItem('vg-theme','mono');localStorage.setItem('vg-accent','')}}catch(e){}try{var _t=localStorage.getItem('vg-theme'),_a=localStorage.getItem('vg-accent'),_r=document.documentElement;if(_a)_r.dataset.accent=_a;if(_t)_r.dataset.theme=_t;else if(matchMedia('(prefers-color-scheme: dark)').matches)_r.dataset.theme='dark';var _c={orange:'#0C0805',purple:'#0A050C',blue:'#05080C',green:'#050C08',white:'#090909'};var _d=_r.dataset.theme==='dark',_col=_d?(_c[_a||'orange']||'#0C0805'):_r.dataset.theme==='glass'?'#D9B7AE':_r.dataset.theme==='mono'?'#09090B':'#FFFFFF';document.querySelector('meta[name=theme-color]').content=_col;_r.style.backgroundColor=_d?_col:''}catch(e){}</script>
+<script id="boot">try{if(!localStorage.getItem('vg-glass1')){localStorage.setItem('vg-glass1','1');localStorage.setItem('vg-theme','glass');localStorage.setItem('vg-accent','')}}catch(e){}try{var _t=localStorage.getItem('vg-theme'),_a=localStorage.getItem('vg-accent'),_r=document.documentElement;if(_a)_r.dataset.accent=_a;if(_t)_r.dataset.theme=_t;else if(matchMedia('(prefers-color-scheme: dark)').matches)_r.dataset.theme='dark';var _c={orange:'#0C0805',purple:'#0A050C',blue:'#05080C',green:'#050C08',white:'#090909'};var _d=_r.dataset.theme==='dark',_col=_d?(_c[_a||'orange']||'#0C0805'):_r.dataset.theme==='glass'?'#D9B7AE':'#FFFFFF';document.querySelector('meta[name=theme-color]').content=_col;_r.style.backgroundColor=_d?_col:''}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -877,110 +877,6 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .segpill{display:block;position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:#1C1214;box-shadow:0 4px 14px rgba(28,18,20,.25);pointer-events:none;
   transition:transform .42s cubic-bezier(.34,1.32,.5,1),width .42s cubic-bezier(.34,1.32,.5,1),height .3s ease}
 @media (prefers-reduced-motion:reduce){:root[data-theme="glass"] .segpill{transition:none}}
-/* ===== Тема «Минимал» — чистый тёмный интерфейс без лишнего (unslop) ===== */
-:root[data-theme="mono"]{
-  --bg:#09090B; --card:#111113; --soft:#17171A; --line:#222226; --line2:#2C2C31;
-  --text:#EDEDEF; --text2:#A1A1AA; --muted:#71717A;
-  --accent:#EDEDEF; --accent-soft:rgba(255,255,255,.06); --on-accent:#0A0A0B;
-  --danger:#F07171; --ok:#5BD08A; --warn:#E3B45A;
-  --s1:#E4E4E7; --s2:#3F3F46; --s3:#8A8AF0;
-  --shadow:none; --glow:none; --glass:#0C0C0E; --wall-ov:transparent; --r:12px; color-scheme:dark;
-  --xF97316:#D4D4D8;--xFB923C:#E4E4E7;--xEA580C:#A1A1AA;--xFDBA74:#D4D4D8;--xC2410C:#71717A;--xFED7AA:#3F3F46;--xFFF4EC:#18181B;--xFFE8D6:#27272A;
-  --t249_115_22:228,228,231;--t251_146_60:228,228,231;--t234_88_12:161,161,170;--t253_186_116:212,212,216;--t255_170_110:212,212,216;
-  background:#09090B;
-}
-:root[data-theme="mono"] body{background:#09090B!important}
-:root[data-theme="mono"] body:before,:root[data-theme="mono"] body:after{display:none!important}
-:root[data-theme="mono"] *{text-shadow:none!important}
-:root[data-theme="mono"] .side{background:#0C0C0E!important;border-right:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--text2)}
-:root[data-theme="mono"] .side .logo,:root[data-theme="mono"] .side .logo>div{color:var(--text)!important}
-:root[data-theme="mono"] .side .logo>div{letter-spacing:.02em!important;font-weight:600!important}
-:root[data-theme="mono"] .side .logo small{color:var(--muted)!important}
-:root[data-theme="mono"] .logo i.lg{background:transparent!important;box-shadow:none!important}
-:root[data-theme="mono"] .side .nav .grp{color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:500!important}
-:root[data-theme="mono"] .side .nav a{color:var(--text2)!important;border-radius:8px;font-weight:500}
-:root[data-theme="mono"] .side .nav a:hover{background:#151518!important;color:var(--text)!important}
-:root[data-theme="mono"] .side .nav a.on{background:#1C1C20!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
-:root[data-theme="mono"] .side .nav a svg,:root[data-theme="mono"] .side .nav a.on svg{filter:none!important;color:inherit}
-:root[data-theme="mono"] .top{background:#09090B!important;backdrop-filter:none!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
-:root[data-theme="mono"] .top h1{text-shadow:none}
-:root[data-theme="mono"] .phead h2{font-weight:600;letter-spacing:-.025em}
-:root[data-theme="mono"] .phead .psub{color:var(--muted)}
-:root[data-theme="mono"] .iconbtn{background:transparent;border-color:var(--line);color:var(--text2);border-radius:8px}
-:root[data-theme="mono"] .iconbtn:hover{background:var(--soft);box-shadow:none}
-/* карточки — плоские, тонкая граница */
-:root[data-theme="mono"] .card,:root[data-theme="mono"] .kpi,:root[data-theme="mono"] .chartbox,:root[data-theme="mono"] .tablewrap,:root[data-theme="mono"] .week,:root[data-theme="mono"] .tp-card,
-:root[data-theme="mono"] .col,:root[data-theme="mono"] .calc,:root[data-theme="mono"] .tk-row,:root[data-theme="mono"] .tk-add,:root[data-theme="mono"] .tp-chk{
-  background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;backdrop-filter:none!important}
-:root[data-theme="mono"] .kcard{background:#151518!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:none!important}
-:root[data-theme="mono"] .kcard:before{box-shadow:none!important}
-:root[data-theme="mono"] .kcard:hover{border-color:var(--line2)!important;box-shadow:none!important}
-:root[data-theme="mono"] .kpi.hero{background:var(--card)!important;border-color:var(--line2)!important;box-shadow:none!important}
-:root[data-theme="mono"] .kpi.hero *,:root[data-theme="mono"] .kpi.hero .v{color:var(--text)!important}
-:root[data-theme="mono"] .kpi .kh,:root[data-theme="mono"] .kpi .kh svg{color:var(--muted)!important;font-weight:500;text-transform:none;letter-spacing:0}
-:root[data-theme="mono"] .kpi .v,:root[data-theme="mono"] .kpi .kv .v{font-weight:500!important;letter-spacing:-.02em;color:var(--text)}
-:root[data-theme="mono"] .liq{display:none!important}
-:root[data-theme="mono"] .dl.up{color:var(--ok)}:root[data-theme="mono"] .dl.dn{color:var(--danger)}
-/* «геройские» плашки — без градиентов */
-:root[data-theme="mono"] .tp-hero,:root[data-theme="mono"] .mebanner,:root[data-theme="mono"] .todaybar{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px!important}
-:root[data-theme="mono"] .mebanner:before,:root[data-theme="mono"] .mebanner:after{display:none}
-:root[data-theme="mono"] .mebanner *,:root[data-theme="mono"] .todaybar *{color:inherit}
-:root[data-theme="mono"] .mebanner .muted,:root[data-theme="mono"] .todaybar .tb-lbl,:root[data-theme="mono"] .todaybar .tb-sub,:root[data-theme="mono"] .todaybar .tb-k{color:var(--muted)!important}
-:root[data-theme="mono"] .mb-mid,:root[data-theme="mono"] .mb-right,:root[data-theme="mono"] .tb-cell{background:#151518!important;border-color:var(--line)!important;box-shadow:none!important;backdrop-filter:none!important}
-:root[data-theme="mono"] .mb-lbl{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);opacity:1}
-:root[data-theme="mono"] .mb-ava{box-shadow:0 0 0 1px var(--line2)!important}
-:root[data-theme="mono"] .mb-btns .btn,:root[data-theme="mono"] .mebanner .btn{background:transparent!important;border-color:var(--line2)!important;color:var(--text)!important}
-:root[data-theme="mono"] .mb-btns .btn:first-child{background:#EDEDEF!important;color:#0A0A0B!important;border-color:#EDEDEF!important}
-:root[data-theme="mono"] .mb-big{font-weight:500;letter-spacing:-.02em}
-:root[data-theme="mono"] .tp-lbl{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
-:root[data-theme="mono"] .tp-big{font-weight:500;letter-spacing:-.03em}
-:root[data-theme="mono"] .tp-sub{color:var(--muted);opacity:1}
-:root[data-theme="mono"] .tp-all{background:var(--text)!important;color:#0A0A0B!important;border-radius:8px!important}
-:root[data-theme="mono"] .tp-due{color:var(--text);font-weight:600}
-/* кнопки */
-:root[data-theme="mono"] .btn{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:8px;font-weight:500;box-shadow:none}
-:root[data-theme="mono"] .btn:hover{background:var(--soft)}
-:root[data-theme="mono"] .btn.pri{background:#EDEDEF!important;border-color:#EDEDEF!important;color:#0A0A0B!important;box-shadow:none!important}
-:root[data-theme="mono"] .btn.pri:hover{background:#FFFFFF!important;filter:none;box-shadow:none!important}
-:root[data-theme="mono"] .tp-pay{border-color:var(--line2)!important;color:var(--text)!important}
-:root[data-theme="mono"] .tp-pay:hover{background:var(--ok)!important;border-color:var(--ok)!important;color:#0A0A0B!important}
-:root[data-theme="mono"] .tp-undo{color:var(--danger)!important}
-/* переключатели */
-:root[data-theme="mono"] .seg,:root[data-theme="mono"] .tabs{background:#0E0E10;border:1px solid var(--line)!important;border-radius:9px;padding:2px}
-:root[data-theme="mono"] .seg button,:root[data-theme="mono"] .tabs button{border:0!important;border-radius:7px!important;background:transparent;color:var(--text2);font-weight:500}
-:root[data-theme="mono"] .seg button.on,:root[data-theme="mono"] .tabs button.on{background:#202024!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
-:root[data-theme="mono"] .seg.status button.on{background:#1A1A1D!important;box-shadow:inset 0 0 0 1px var(--sc)!important;color:var(--text)!important}
-:root[data-theme="mono"] .seg button.on img{filter:none}
-/* поля и таблицы */
-:root[data-theme="mono"] .input,:root[data-theme="mono"] .select{background-color:#0E0E10;border-color:var(--line2);border-radius:8px;color:var(--text)}
-:root[data-theme="mono"] .input:focus,:root[data-theme="mono"] .select:focus{border-color:#52525B;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
-:root[data-theme="mono"] .t th{background:transparent!important;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
-:root[data-theme="mono"] .t tfoot td{background:#0E0E10!important}
-:root[data-theme="mono"] .t td,:root[data-theme="mono"] .t th{border-color:var(--line)!important}
-:root[data-theme="mono"] .t tr.click:hover td{background:#141417}
-/* окна, подсказки */
-:root[data-theme="mono"] .ov{background:rgba(0,0,0,.6);backdrop-filter:none}
-:root[data-theme="mono"] .modal{background:#0F0F11!important;border:1px solid var(--line2)!important;border-radius:14px!important;box-shadow:0 24px 60px rgba(0,0,0,.6)!important;backdrop-filter:none}
-:root[data-theme="mono"] .mf,:root[data-theme="mono"] .mh,:root[data-theme="mono"] .dayh{background:transparent!important;border-color:var(--line)!important}
-:root[data-theme="mono"] .thpop{background:#111113;border-color:var(--line2)}
-:root[data-theme="mono"] .toast{background:#EDEDEF;color:#0A0A0B;border:0;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-:root[data-theme="mono"] .toast button{color:#0A0A0B;text-decoration:underline}
-:root[data-theme="mono"] .chip{background:#17171A;border-color:var(--line);color:var(--text2)}
-:root[data-theme="mono"] .chip.acc{background:#1E1E22;color:var(--text)}
-:root[data-theme="mono"] .dot{box-shadow:none!important}
-:root[data-theme="mono"] .ev{background:#151518;box-shadow:inset 2px 0 0 var(--ec)}
-:root[data-theme="mono"] .day.today .dayh{background:#17171A}
-:root[data-theme="mono"] .day.today .dayh b{color:var(--text)}
-:root[data-theme="mono"] .nowline{border-color:var(--danger);box-shadow:none}:root[data-theme="mono"] .nowline:before{background:var(--danger);box-shadow:none}:root[data-theme="mono"] .nowline span{background:var(--danger);color:#fff}
-:root[data-theme="mono"] .tk-plus{background:#202024;color:var(--text)}
-:root[data-theme="mono"] .tk-dues button.on{background:#202024;border-color:var(--line2);color:var(--text)}
-:root[data-theme="mono"] .tk-go:hover{color:#0A0A0B}
-:root[data-theme="mono"] .rttab.on{background:#17171A;border-color:var(--line2);box-shadow:inset 0 2px 0 var(--text)}
-:root[data-theme="mono"] .view.enter .jv{animation:calmIn .35s ease both!important}
-:root[data-theme="mono"] input[type=date],:root[data-theme="mono"] input[type=time],:root[data-theme="mono"] input[type=month]{color-scheme:dark}
-:root[data-theme="mono"] #login{background:#09090B}
-:root[data-theme="mono"] #login .card{background:#111113!important;border-color:var(--line2)}
-:root[data-theme="mono"] .noemo-x{display:none}
 @media(max-width:860px){:root[data-theme="glass"] .side{margin:0;border-radius:0 24px 24px 0;height:100vh!important;top:0!important}:root[data-theme="glass"] .main{padding-left:0}}
 </style>
 </head>
@@ -989,7 +885,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 06:40</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 06:00</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1432,18 +1328,18 @@ function placePill(force){const nav=$('#nav');if(!nav)return;let p=PILL.el;if(!p
 (function(){const sd=document.getElementById('side');if(!sd)return;const re=()=>setTimeout(()=>placePill(true),200);sd.addEventListener('mouseenter',re);sd.addEventListener('mouseleave',re);addEventListener('resize',()=>placePill(true))})();
 /* ---------- тема ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('vg-theme',t)}catch(e){}syncBar();if(S.route==='analytics')render()}
-function syncBar(){try{const d=document.documentElement.dataset.theme==='dark';const c=d?(getComputedStyle(document.documentElement).getPropertyValue('--x0C0805').trim()||'#0C0805'):document.documentElement.dataset.theme==='glass'?'#D9B7AE':document.documentElement.dataset.theme==='mono'?'#09090B':'#FFFFFF';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c;document.documentElement.style.backgroundColor=d?c:''}catch(e){}}
+function syncBar(){try{const d=document.documentElement.dataset.theme==='dark';const c=d?(getComputedStyle(document.documentElement).getPropertyValue('--x0C0805').trim()||'#0C0805'):document.documentElement.dataset.theme==='glass'?'#D9B7AE':'#FFFFFF';let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c;document.documentElement.style.backgroundColor=d?c:''}catch(e){}}
 try{const ac=localStorage.getItem('vg-accent');if(ac)document.documentElement.dataset.accent=ac}catch(e){}
 try{const t=localStorage.getItem('vg-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}
 syncBar();
 const ACCENTS=[{id:'orange',name:'Оранжевая',c:'#F97316'},{id:'purple',name:'Пурпурная',c:'#B316F9'},{id:'blue',name:'Синяя',c:'#166FF9'},{id:'green',name:'Зелёная',c:'#06D46C'},{id:'white',name:'Белая',c:'#E5E5E5'}];
 function setAccent(a){if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('vg-accent',a||'')}catch(e){}syncBar()}
 $('#theme').onclick=e=>{e.stopPropagation();const old=document.querySelector('.thpop');if(old){old.remove();return}
-  const r=$('#theme').getBoundingClientRect();const cur=document.documentElement.dataset.theme==='dark'?(document.documentElement.dataset.accent||'orange'):document.documentElement.dataset.theme==='glass'?'glass':document.documentElement.dataset.theme==='mono'?'mono':'light';
+  const r=$('#theme').getBoundingClientRect();const cur=document.documentElement.dataset.theme==='dark'?(document.documentElement.dataset.accent||'orange'):document.documentElement.dataset.theme==='glass'?'glass':'light';
   const pop=document.createElement('div');pop.className='thpop';pop.style.top=(r.bottom+8)+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
-  pop.innerHTML='<div class="ttl">Минимал</div><button data-th="mono" class="'+(document.documentElement.dataset.theme==='mono'?'on':'')+'"><i style="background:linear-gradient(135deg,#27272A,#09090B);box-shadow:inset 0 0 0 1px #3F3F46"></i>Минимал · тёмная</button><div class="ttl">Стекло</div><button data-th="glass" class="'+(document.documentElement.dataset.theme==='glass'?'on':'')+'"><i style="background:linear-gradient(135deg,#F3D6CC,#A3285A)"></i>Стекло · бордо</button><div class="ttl">Тёмные темы</div>'+ACCENTS.map(x=>`<button data-th="${x.id}" class="${cur===x.id?'on':''}"><i style="background:radial-gradient(circle at 35% 35%,#fff8,transparent 60%),${x.c}"></i>${x.name}</button>`).join('')+'<div class="ttl">Светлая</div><button data-th="light" class="'+(cur==='light'?'on':'')+'"><i style="background:#F3F5F8"></i>Дневная</button>';
+  pop.innerHTML='<div class="ttl">Стекло</div><button data-th="glass" class="'+(document.documentElement.dataset.theme==='glass'?'on':'')+'"><i style="background:linear-gradient(135deg,#F3D6CC,#A3285A)"></i>Стекло · бордо</button><div class="ttl">Тёмные темы</div>'+ACCENTS.map(x=>`<button data-th="${x.id}" class="${cur===x.id?'on':''}"><i style="background:radial-gradient(circle at 35% 35%,#fff8,transparent 60%),${x.c}"></i>${x.name}</button>`).join('')+'<div class="ttl">Светлая</div><button data-th="light" class="'+(cur==='light'?'on':'')+'"><i style="background:#F3F5F8"></i>Дневная</button>';
   document.body.appendChild(pop);
-  pop.onclick=ev=>{const b=ev.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;if(t==='mono'){setAccent('');setTheme('mono')}else if(t==='glass'){setAccent('');setTheme('glass')}else if(t==='light'){setAccent('');setTheme('light')}else{setAccent(t);setTheme('dark')}pop.remove();render()};
+  pop.onclick=ev=>{const b=ev.target.closest('[data-th]');if(!b)return;const t=b.dataset.th;if(t==='glass'){setAccent('');setTheme('glass')}else if(t==='light'){setAccent('');setTheme('light')}else{setAccent(t);setTheme('dark')}pop.remove();render()};
   setTimeout(()=>document.addEventListener('click',function h(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',h)}}),0)};
 
 
@@ -1463,15 +1359,6 @@ $('#theme').onclick=e=>{e.stopPropagation();const old=document.querySelector('.t
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains('segpill')))){go();return}}})
     .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   addEventListener('resize',()=>{document.querySelectorAll('.segpill').forEach(p=>p.dataset.pos='');go()});
-  new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});go()})();
-
-/* ---- тема «Минимал»: эмодзи в интерфейсе не показываем (только отображение, данные не трогаем) ---- */
-(function(){const RX=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}\u{2B50}\u{2B06}\u{2934}\u{2935}\u{2B05}-\u{2B07}]\u{FE0F}?\s?/gu;let raf=0;
-  const KEEP=/[✓✕↩↗▸▾●]/;const RT=new RegExp(RX.source,'u');
-  function strip(root){if(document.documentElement.dataset.theme!=='mono')return;const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.tagName)||p.isContentEditable)return 2;return RT.test(n.nodeValue)?1:2}});
-    const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{RX.lastIndex=0;const v=n.nodeValue.replace(RX,m=>KEEP.test(m)?m:'');if(v!==n.nodeValue)n.nodeValue=v})}
-  const go=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;strip()})};
-  new MutationObserver(go).observe(document.body,{subtree:true,childList:true,characterData:false});
   new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});go()})();
 /* ---------- рендер ---------- */
 let rq=false;
