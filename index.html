@@ -739,7 +739,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 22:00</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 08.12 · 22:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -854,18 +854,19 @@ function periodKeyOf(d){
   if(!d||typeof d!=='string')return null;
   const p=d.slice(0,10).split('-').map(Number);
   if(!p[0]||!p[1]||!p[2])return null;
+  if(p[2]===1){let y=p[0],m=p[1]-1;if(m<1){m=12;y--}return y+'-'+pad(m)+'-3'}
   return p[0]+'-'+pad(p[1])+'-'+(p[2]<=10?1:p[2]<=20?2:3);
 }
 function periodRange(key){
   const [y,m,p]=key.split('-').map(Number);
   const last=new Date(y,m,0).getDate();
-  return {start:isoDate(y,m,p===1?1:p===2?11:21),end:isoDate(y,m,p===1?10:p===2?20:last)};
+  return {start:isoDate(y,m,p===1?2:p===2?11:21),end:p===3?(m===12?isoDate(y+1,1,1):isoDate(y,m+1,1)):isoDate(y,m,p===1?10:20)};
 }
 function nextPeriod(key){let [y,m,p]=key.split('-').map(Number);p++;if(p>3){p=1;m++;if(m>12){m=1;y++}}return y+'-'+pad(m)+'-'+p}
 function prevPeriod(key){let [y,m,p]=key.split('-').map(Number);p--;if(p<1){p=3;m--;if(m<1){m=12;y--}}return y+'-'+pad(m)+'-'+p}
 function payDayOf(key){const [y,m,p]=key.split('-').map(Number);return p===1?isoDate(y,m,10):p===2?isoDate(y,m,20):(m===12?isoDate(y+1,1,1):isoDate(y,m+1,1))}
 function periodLabel(key){const [y,m,p]=key.split('-').map(Number);const pd=payDayOf(key);
-  return (p===1?'1–10 '+MONTHS_GEN[m-1]:p===2?'11–20 '+MONTHS_GEN[m-1]:'21–'+new Date(y,m,0).getDate()+' '+MONTHS_GEN[m-1])+' '+y+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
+  return (p===1?'2–10 '+MONTHS_GEN[m-1]+' '+y:p===2?'11–20 '+MONTHS_GEN[m-1]+' '+y:'21 '+MONTHS_GEN[m-1]+' – 1 '+MONTHS_GEN[Number(pd.slice(5,7))-1]+' '+pd.slice(0,4))+' · выплата '+pd.slice(8)+'.'+pd.slice(5,7)}
 /* Время Астаны (UTC+5) — всегда, на любом устройстве */
 const KZ_OFF=300;
 function kzOf(t){const d=t instanceof Date?t:new Date(t===undefined?Date.now():t);return new Date(d.getTime()+(d.getTimezoneOffset()+KZ_OFF)*60000)}
@@ -2313,7 +2314,7 @@ function openEmpCard(id){
     const stop=()=>{try{ch.destroy()}catch(e){}};modalStack[modalStack.length-1].onClose=stop;
   });
 }
-function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'1–10':p===2?'11–20':'21–'+new Date(y,m,0).getDate())+'.'+pad(m)}
+function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'2–10':p===2?'11–20':'21–1')+'.'+pad(m)}
 
 /* ===== АНАЛИТИКА ===== */
 function anRange(){
@@ -2454,6 +2455,7 @@ function viewAnalytics(){
     <div class="chartbox"><h3>Воронка статусов</h3><div class="small muted">Доля успешных = довольные ÷ все закрытые сделки${s.success===null?'':': <b>'+s.success+'%</b>'}</div><div class="cv"><canvas id="ch-status"></canvas></div></div>
     <div class="chartbox w2"><h3>Ожидаемые деньги по неделям</h3><div class="small muted">Сумма клиентов по датам экзаменов, которые ещё впереди</div><div class="cv"><canvas id="ch-weeks"></canvas></div></div>
   </div>
+  ${untouchableHtml(a.city)}
   ${playersTable()}
   <div class="sectiontitle" style="margin-top:32px">Возвраты и недовольные клиенты</div>
   <div class="kpis">
@@ -2725,7 +2727,7 @@ function viewSales(){
     <div class="sectiontitle">Продажники</div>
     ${rows.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Продажник</th><th class="r">Лидов</th><th class="r">Броней из лидов</th><th class="r">Отказов</th><th class="r">Конверсия</th><th class="r">Экзаменов</th><th class="r">Сумма</th><th class="r">Средний чек</th><th class="r">Довольны</th></tr></thead><tbody>
       ${rows.map(([id,b])=>`<tr><td><b>${id?esc(empName(id)):'<span class="muted">не указан</span>'}</b></td><td class="r">${nfmt(b.leads)}</td><td class="r">${nfmt(b.booked)}</td><td class="r">${nfmt(b.lost)}</td><td class="r">${b.leads?Math.round(b.booked/b.leads*100)+'%':'—'}</td><td class="r">${nfmt(b.sales)}</td><td class="r"><b>${nfmt(b.sum)}</b></td><td class="r">${b.sales?nfmt(Math.round(b.sum/b.sales)):'—'}</td><td class="r">${b.good+b.bad?Math.round(b.good/(b.good+b.bad)*100)+'%':'—'}</td></tr>`).join('')}</tbody></table></div>`
-      :'<div class="card empty"><b>Пока нет данных</b>Добавляйте лиды в разделе «Лиды» — здесь появится статистика.</div>'}`;
+      :'<div class="card empty"><b>Пока нет данных</b>Добавляйте лиды в разделе «Лиды» — здесь появится статистика.</div>'}`+untouchableHtml(a.city);
 }
 function drawSales(){
   withChart(()=>{if(S.route!=='sales')return;const el=id=>document.getElementById(id);
@@ -3088,17 +3090,28 @@ function untouchableList(city){
   return liveClients().filter(c=>!c.archived&&!isClosed(c)&&(['retake','decide'].includes(statusById(c.status).id)||(c.examDate&&examPassed(c)))&&(!city||city==='all'||c.city===city))
     .map(c=>{const paid=Math.round(calcClient({...c,retake:null,retakes:[]}).paid*stageShare(c));return {c,paid,team:Math.round(calcAt(c).sharesTotal),st:statusById(c.status)}})
     .filter(x=>x.paid>0).sort((a,b)=>((a.c.examDate||'0')+(a.c.examTime||'')).localeCompare((b.c.examDate||'0')+(b.c.examTime||'')))}
+function untouchableClosed(city){const key=currentKey();const rg=periodRange(key);
+  return {key,rg,list:liveClients().filter(c=>!c.archived&&isClosed(c)&&(!city||city==='all'||c.city===city)&&(()=>{const d=closedDate(c);return d&&d>=rg.start&&d<=rg.end})())
+    .map(c=>{const r=calcClient(c);return {c,sum:r.revenue,team:r.sharesTotal,van:r.vanguard}}).filter(x=>x.sum>0).sort((a,b)=>String(closedDate(a.c)).localeCompare(String(closedDate(b.c))))}}
 function untouchableHtml(city){
-  const L=untouchableList(city);const tot=L.reduce((a,x)=>a+x.paid,0);
-  const groups=[];L.forEach(x=>{let g=groups.find(y=>y.st.id===x.st.id);if(!g)groups.push(g={st:x.st,items:[]});g.items.push(x)});
+  const L=untouchableList(city);const tot=L.reduce((a,x)=>a+x.paid,0);const teamO=L.reduce((a,x)=>a+x.team,0);
+  const C=untouchableClosed(city);const totC=C.list.reduce((a,x)=>a+x.sum,0);const teamC=C.list.reduce((a,x)=>a+x.team,0);
+  const pd=payDayOf(C.key);const nx=periodRange(nextPeriod(C.key)).start;
   const plan=c=>{const P=planArr(c);return !P||P.length<2?'100%':planLabel(c)+' · засчитано '+Math.round(stageShare(c)*100)+'%'};
   return `<div class="sectiontitle" style="margin-top:28px">🔒 Неприкосновенные деньги</div>
-  <div class="kpis">${kpi('wallet','Неприкосновенно сейчас',money(tot),{hero:true,sub:'Из них будущая доля команды — '+money(L.reduce((a,x)=>a+x.team,0))+' (станет долгом, когда сделку закроют). '+'Деньги клиентов, у которых экзамен уже прошёл, но сделка ещё не закрыта: ждём результат, пересдача (даже если её дата не указана), нужно решить. Пока сделка не закрыта, эти деньги лучше не трогать — возможен возврат. При оплате частями (50/50, 60/40, 40/30/30) считается только то, что засчитано до закрытия.'})}
-    ${groups.map(g=>kpi('clock',g.st.name,money(g.items.reduce((a,x)=>a+x.paid,0))+' · '+g.items.length)).join('')}</div>
-  ${L.length?`<div class="tablewrap" style="margin-top:12px"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Этап</th><th>Экзамен был</th><th>Оплата</th><th class="r">Сумма сделки</th><th class="r">Из них команде</th><th class="r">Неприкосновенно</th></tr></thead><tbody>
+  <div class="kpis">${kpi('wallet','Итого неприкосновенно',money(tot+totC),{hero:true,sub:'Сделки в работе + сделки, закрытые в текущем периоде. Эти деньги не трогаем.'})}
+    ${kpi('clock','Сейчас — сделки не закрыты',money(tot)+' · '+L.length,{sub:'Экзамен прошёл, но сделка ещё не закрыта: ждём результат, пересдача, нужно решить. Из них команде '+money(teamO)+'.'})}
+    ${kpi('check','Закрытые сделки периода',money(totC)+' · '+C.list.length,{sub:'Закрыты '+dshow(C.rg.start).slice(0,5)+' – '+dshow(C.rg.end).slice(0,5)+' (включительно). Не трогаем до выплаты '+dshow(pd).slice(0,5)+', с '+dshow(nx).slice(0,5)+' считается заново. Из них команде '+money(teamC)+'.'})}</div>
+  <div class="small" style="font-weight:650;margin:14px 2px 6px">Сейчас — сделки не закрыты</div>
+  ${L.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Этап</th><th>Экзамен был</th><th>Оплата</th><th class="r">Сумма сделки</th><th class="r">Из них команде</th><th class="r">Неприкосновенно</th></tr></thead><tbody>
     ${L.map(({c,paid,team,st})=>`<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td>
       <td><span class="dot" style="background:${st.color}"></span> ${esc(st.name)}</td><td>${c.examDate?dshow(c.examDate)+(c.examTime?' '+c.examTime:''):'<span class="muted">дата не указана</span>'}${c.retake&&c.retake.date?'<div class="tiny muted">пересдача '+dshow(c.retake.date)+'</div>':st.id==='retake'?'<div class="tiny muted">дата пересдачи не указана</div>':''}</td><td class="small">${plan(c)}</td><td class="r">${nfmt(Math.round(num(c.cost)))}</td><td class="r">${team?nfmt(team):'—'}</td><td class="r"><b>${nfmt(paid)}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="6">Итого</td><td class="r">${nfmt(L.reduce((a,x)=>a+x.team,0))}</td><td class="r">${nfmt(tot)}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сейчас таких денег нет</b>Здесь появятся клиенты, у которых экзамен уже прошёл, но сделка ещё не закрыта.</div>'}`}
+  </tbody><tfoot><tr><td colspan="6">Итого</td><td class="r">${nfmt(teamO)}</td><td class="r">${nfmt(tot)}</td></tr></tfoot></table></div>`:'<div class="card empty" style="padding:18px"><b>Таких сделок нет</b></div>'}
+  <div class="small" style="font-weight:650;margin:18px 2px 6px">Закрытые сделки периода · ${esc(periodLabel(C.key))}</div>
+  ${C.list.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Сделка закрыта</th><th>Итог</th><th class="r">Сумма</th><th class="r">Команде</th><th class="r">Vanguard</th></tr></thead><tbody>
+    ${C.list.map(({c,sum,team,van})=>`<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${dshow(closedDate(c))}</td><td>${closedOutcome(c)==='bad'?'<span style="color:var(--danger)">возврат</span>':'<span style="color:var(--ok)">доволен</span>'}</td><td class="r"><b>${nfmt(sum)}</b></td><td class="r">${team?nfmt(team):'—'}</td><td class="r">${nfmt(van)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="4">Итого</td><td class="r">${nfmt(totC)}</td><td class="r">${nfmt(teamC)}</td><td class="r">${nfmt(C.list.reduce((a,x)=>a+x.van,0))}</td></tr></tfoot></table></div>`:'<div class="card empty" style="padding:18px"><b>В этом периоде закрытых сделок пока нет</b></div>'}
+  <div class="tablewrap" style="margin-top:12px;padding:12px 16px;box-shadow:none"><div class="row"><b class="grow">Итого неприкосновенно</b><b style="font-size:18px">${money(tot+totC)}</b></div><div class="tiny muted">${money(tot)} (не закрыты) + ${money(totC)} (закрыты в периоде)</div></div>`}
 
 /* ===== Бонусы игрокам (тренер платит сверху, уменьшают «Чистые Vanguard») ===== */
 function liveBonuses(){return Object.values(S.bonuses||{}).filter(b=>!b.deleted)}
