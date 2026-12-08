@@ -835,6 +835,11 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .seg:not(.status)>button,:root[data-theme="glass"] .tabs>button{position:relative;z-index:1;transition:color .28s ease}
 :root[data-theme="glass"] .seg.haspill:not(.status)>button.on,:root[data-theme="glass"] .tabs.haspill>button.on{background:transparent!important;box-shadow:none!important}
 .segpill{display:none}
+.pc-box{margin-top:14px;padding:12px 14px;border:1px dashed var(--line2);border-radius:14px}.pc-box.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.pot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pot-col{display:flex;flex-direction:column;gap:8px}
+.pot-h{font-weight:700;font-size:15px;display:flex;align-items:baseline;gap:8px}.pot-h span{font-weight:500;font-size:12.5px;color:var(--muted)}
+.pot-col .kpis{grid-template-columns:repeat(3,1fr)!important}
+@media(max-width:1000px){.pot-grid{grid-template-columns:1fr}}
 .tk-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.tk-prog{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
 .tk-ring{width:52px;height:52px;flex:none}.tk-big{font-size:20px;font-weight:750;letter-spacing:-.01em}
 .tk-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:18px;box-shadow:var(--shadow)}
@@ -902,7 +907,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 08:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:00</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1053,13 +1058,28 @@ function accrualDate(c,mode){
 }
 /* Начисления: период → игрок → {total, byRole, clients} */
 function roleWord(r){return {teacher:'учитель',tech:'тех',sales:'продажа',extra:'доплата',ielts:'организатор IELTS'}[r]||r}
+/* Частично закрытая сделка (статус «Пересдача»): часть суммы уже невозвратная — команде начисляется сразу, в период даты отметки */
+function partInfo(c){const p=c&&c.partClose;if(!p||!p.on||!p.date)return null;const base=calcClient({...c,retake:null,retakes:[],refund:0});if(!(base.revenue>0))return null;
+  const amt=p.mode==='full'?base.revenue:Math.min(Math.round(num(p.amount)),base.revenue);if(!(amt>0))return null;return {date:p.date,amount:amt,k:amt/base.revenue,base}}
+function scaleCalc(r,k){const sh=r.shares.map(x=>({...x,amount:Math.round(x.amount*k),jr:x.jr?Math.round(x.jr*k):x.jr}));const by={};sh.forEach(x=>{by[x.empId]=(by[x.empId]||0)+x.amount});
+  return {...r,paid:Math.round(r.paid*k),revenue:Math.round(r.revenue*k),fee:0,refund:0,expense:0,rexp:0,curator:Math.round((r.curator||0)*k),sharesTotal:sh.reduce((a,x)=>a+x.amount,0),vanguard:Math.round(r.vanguard*k),shares:sh,byEmp:by}}
+function partCalc(c){const pi=partInfo(c);return pi?scaleCalc(pi.base,pi.k):null}
+function minusCalc(r,p){if(!p)return r;const used={};const sh=r.shares.map(x=>{const pa=p.shares.find((y,i)=>!used[i]&&y.empId===x.empId&&y.role===x.role&&!!y.retake===!!x.retake);let a=x.amount;if(pa){used[p.shares.indexOf(pa)]=1;a=Math.max(0,x.amount-pa.amount)}return {...x,amount:a,jr:x.jr&&pa&&pa.jr?Math.max(0,x.jr-pa.jr):x.jr}});
+  const by={};sh.forEach(x=>{by[x.empId]=(by[x.empId]||0)+x.amount});return {...r,paid:Math.max(0,r.paid-p.paid),revenue:Math.max(0,r.revenue-p.revenue),curator:Math.max(0,(r.curator||0)-(p.curator||0)),sharesTotal:sh.reduce((a,x)=>a+x.amount,0),vanguard:Math.max(0,r.vanguard-p.vanguard),shares:sh,byEmp:by}}
 function buildLedger(clients,mode){
   const L={};
+  const put=(key,c,r,part,pdate)=>r.shares.forEach(s=>{if(!s.empId||!s.amount)return;const P=L[key]||(L[key]={});
+      const e=P[s.empId]||(P[s.empId]={total:0,byRole:{teacher:0,tech:0,sales:0,extra:0,ielts:0},clients:{}});
+      e.total+=s.amount; e.byRole[s.role]=(e.byRole[s.role]||0)+s.amount;
+      const cl=e.clients[c.id]||(e.clients[c.id]={name:c.name||'',amount:0,roles:[]});
+      cl.amount+=s.amount;if(!(cl.roles||(cl.roles=[])).includes(s.role))cl.roles.push(s.role);if(s.via){cl.via=s.via;cl.jr=(cl.jr||0)+(s.jr||0)}if(part){cl.part=true;cl.pdate=pdate}});
   clients.forEach(c=>{
     if(!c||c.deleted)return;
+    const pc=partCalc(c);const pi=pc?partInfo(c):null;
+    if(pc){const pk=periodKeyOf(pi.date);if(pk)put(pk,c,pc,true,pi.date)}
     if(!isClosed(c))return;
     const key=periodKeyOf(closedDate(c)); if(!key)return;
-    const r=calcClient(c);
+    const r=minusCalc(calcClient(c),pc);
     r.shares.forEach(s=>{
       if(!s.empId||!s.amount)return;
       const P=L[key]||(L[key]={});
@@ -1821,6 +1841,12 @@ function drawClientForm(){
       ${(()=>{const L=c._rtList||allRt(c);const I=c._rtI||0;const lbl=r=>r.date?dshow(r.date).slice(0,5):'без даты';
         return `<div class="rttabs">${L.map((r,i)=>`<button type="button" class="rttab ${i===I?'on':''}" data-rttab="${i}"><b>Пересдача ${i+1}</b><span>${rtKindName(r)||'вид не выбран'} · ${lbl(r)}</span></button>`).join('')}<button type="button" class="rttab add" data-act="addRetake">+ Ещё пересдача</button></div>
         <div class="row"><b class="grow">Пересдача ${I+1}${L.length>1&&I<L.length-1?' <span class="muted small" style="font-weight:500">· прошлая, можно редактировать</span>':''}</b>${L.length>1?`<button type="button" class="btn sm ghost" data-act="delRetake" style="color:var(--danger)">Удалить пересдачу ${I+1}</button>`:''}${c.status!=='retake'?'<button type="button" class="btn sm danger" data-act="dropRetake">Убрать пересдачу</button>':''}</div>`})()}
+      ${c.status==='retake'?(()=>{const pc=c.partClose||{};const base=calcClient({...c,retake:null,retakes:[],refund:0});const pi=partInfo(c);const sc=pi?scaleCalc(pi.base,pi.k):null;
+        return `<div class="pc-box ${pc.on?'on':''}"><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="pc-on" ${pc.on?'checked':''} ${S.canWrite?'':'disabled'}><b>Частично закрытая сделка</b><span class="tiny muted">сумма уже не возвращается — команде начисляется сразу</span></label>
+        ${pc.on?`<div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">${seg('pcmode',[{id:'full',name:'Вся сумма · '+money(base.revenue)},{id:'part',name:'Часть суммы'}],pc.mode||'full')}
+          ${(pc.mode||'full')==='part'?`<div class="pct" style="display:inline-flex"><input class="input num" id="pc-amt" inputmode="numeric" value="${pc.amount?nfmt(pc.amount):''}" placeholder="Сумма" style="width:130px">₸</div>`:''}
+          <label class="small muted">Дата <input type="date" class="input" id="pc-date" value="${esc(pc.date||today())}" style="width:auto;display:inline-block"></label></div>
+          <div class="tiny muted" style="margin-top:8px" id="pc-sum">${sc?'Закрывается невозвратно: <b style="color:var(--text)">'+money(pi.amount)+'</b> · команде '+money(sc.sharesTotal+(sc.curator||0))+' ('+sc.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')+') · Vanguard '+money(sc.vanguard)+' · попадёт в период '+esc(periodLabel(periodKeyOf(pi.date)))+'. Клиент остаётся в «Пересдаче».':'Укажите сумму'}</div>`:''}</div>`})():''}
       <div class="field" style="margin-top:10px">${seg('rkind',[{id:'free',name:'Бесплатная'},{id:'paid',name:'Платная'},{id:'expense',name:'Расходная (платим мы)'}],rt?(rt.kind==='other'?'':rt.kind):'free')}</div>
       ${rt&&rt.kind==='paid'?`<div class="field"><label class="lbl">Клиент доплачивает, ₸ <span class="muted">(добавится к выручке)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmt(num(rt.fee))}" style="max-width:240px"></div>
         ${(()=>{if(!('tPct' in rt)){rt.tPct='';rt.hPct='';rt.vPct=''}
@@ -1995,6 +2021,10 @@ function bindClientForm(box){
     drawClientForm()}});
   ['teacher','tech','sales','ielts'].forEach(k=>{const el=$('#r-'+k,box);if(!el)return;if(rateSum(F,k)){el.oninput=()=>{F.rates[k+'Sum']=num(el.value.replace(/[^\d]/g,''));drawCalc()};el.onblur=()=>{el.value=nfmt(num(F.rates[k+'Sum']))};el.onfocus=()=>el.select()}else el.oninput=()=>{F.rates[k]=num(el.value);drawCalc()}});
   const act=a=>$(`[data-act="${a}"]`,box);
+  {const cb=$('#pc-on',box);if(cb)cb.onchange=()=>{if(cb.checked){F.partClose={on:true,mode:'full',amount:'',date:today(),...(F.partClose||{}),on:true}}else{F.partClose={...(F.partClose||{}),on:false};F._pcOff=true}drawClientForm()};
+   const g=$('[data-seg="pcmode"]',box);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;F.partClose.mode=b.dataset.v;drawClientForm()};
+   const am=$('#pc-amt',box);if(am){am.oninput=()=>{const v=num(am.value.replace(/\D/g,''));F.partClose.amount=v;am.value=v?nfmt(v):''};am.onchange=()=>drawClientForm()}
+   const dt=$('#pc-date',box);if(dt)dt.onchange=()=>{F.partClose.date=dt.value||today();drawClientForm()}}
   if(act('dropRetake'))act('dropRetake').onclick=()=>{F.retake=null;recalcRefund();drawClientForm()};
   if(act('addRetake'))act('addRetake').onclick=()=>{const L=F._rtList;if(!L)return;const bad=L.findIndex(r=>rtCheck(r));if(bad>=0){F._rtI=bad;drawClientForm();toast('Пересдача '+(bad+1)+': '+rtCheck(L[bad]));return}
     L.push({kind:'free',fee:'',comment:'',dateMode:F.exam==='IELTS'?'manual':'slot',slotId:'',date:'',time:'',teacherId:'',techId:''});F._rtI=L.length-1;recalcRefund();drawClientForm()};
@@ -2022,6 +2052,7 @@ async function saveClient(){
   if(c.exam==='Другое'&&!String(c.examOther||'').trim()){toast('Укажите, какой экзамен');return}
   {const was=c.id&&S.clients[c.id]&&S.clients[c.id].exam==='IELTS';if(c.exam==='IELTS'&&c.city!=='shymkent'){toast('IELTS можно только для клиентов Шымкента');return}if(c.exam==='IELTS'&&!was&&!canAddIelts()){toast('Нет доступа к IELTS');return}}
   if(c.rtOn&&!c.retakeOf){toast('Выберите клиента, который пришёл на пересдачу');return}
+  if(c.status==='retake'&&c.partClose&&c.partClose.on&&c.partClose.mode==='part'&&!(num(c.partClose.amount)>0)){toast('Частично закрытая сделка: укажите сумму');return}
   if(c.payPlan==='manual'){const sh=(c.payShares||[]).map(num);if(sh.length<2||sh.some(x=>!(x>0))||sh.reduce((a,x)=>a+x,0)!==100){toast('Условия оплаты «Вручную»: проценты платежей должны быть больше 0 и в сумме ровно 100%');return}}
   if(!c.soldBy){toast('Укажите, кто продал');const el=$('#c-soldBy');if(el){el.focus();el.scrollIntoView({block:'center'})}return}
   const need=(cond,msg,id)=>{if(cond){toast(msg);const el=id&&$('#'+id);if(el){el.focus();el.scrollIntoView({block:'center'})}return true}return false};
@@ -2052,7 +2083,7 @@ async function saveClient(){
     dateMode:c.dateMode,slotId:c.dateMode==='slot'&&!mainSess?(c.slotId||''):'',sessionId:'',examDate:c.dateMode==='tbd'?'':(c.examDate||''),examTime:c.dateMode==='tbd'?'':(c.examTime||''),payDate:c.payDate||'',
     cost:Math.round(num(c.cost)),payPlan:c.payPlan,payShares:c.payPlan==='manual'?(c.payShares||[]).map(num):[],payParts:c.payPlan==='custom'?[]:c.payParts,paidMode:c.payPlan==='100'?'100':'other',paidPct:c.payPlan==='custom'?num(c.paidPct):pctFromParts(c.payPlan,c.payParts),
     soldBy:c.soldBy||'self',teacherId:c.exam==='IELTS'?'':(c.teacherId||''),techId:c.exam==='IELTS'?'':(c.techId||''),ieltsOrgId:c.exam==='IELTS'?(c.ieltsOrgId||''):'',curator:c.exam==='IELTS'?Math.round(num(c.curator)):0,vcomMode:c.exam==='IELTS'&&c.vcomMode==='sum'?'sum':'pct',vcomPct:c.exam==='IELTS'?num(c.vcomPct):0,vcomSum:c.exam==='IELTS'?Math.round(num(c.vcomSum)):0,status:c.status,
-    retake:rt,retakes:RTP.map(x=>x.rt),addon:rt?rt.kind:(RTP.length?RTP[RTP.length-1].rt.kind:'none'),
+    retake:rt,retakes:RTP.map(x=>x.rt),partClose:c.partClose&&c.partClose.on?{on:true,mode:c.partClose.mode||'full',amount:Math.round(num(c.partClose.amount)),date:c.partClose.date||today()}:(old&&old.partClose&&old.partClose.on&&c.status!=='retake'&&!c._pcOff?old.partClose:null),addon:rt?rt.kind:(RTP.length?RTP[RTP.length-1].rt.kind:'none'),
     refund:Math.round(num(c.refund)),refundMode:c.refundMode||'sum',refundPct:c.refundMode==='pct'?num(c.refundPct):'',refundComment:c.closed&&c.closed.outcome==='bad'?String(c.closed.comment||'').trim():String(c.refundComment||'').trim(),
     expense:Math.round(num(c.expense)),comment:String(c.comment||'').trim(),decideReason:c.status==='decide'?(c.decideReason||''):(c.decideReason||''),decideNote:String(c.decideNote||'').trim(),
     level:String(c.level||'').trim(),target:String(c.target||'').trim(),deadline:c.deadline||'',infoLater:c.status==='bron'&&!!c.infoLater&&!(String(c.level||'').trim()&&String(c.target||'').trim()&&c.deadline),
@@ -2363,7 +2394,7 @@ function oldKeyOf(d){if(!d||typeof d!=='string')return null;const p=d.slice(0,10
 function empAlloc(empId,L,keys){
   L=L||ledger();keys=keys||allPeriodKeys();const acc=[];
   keys.forEach(k=>{const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
-    acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:closedDate(c)||'',key:k,pay:payDayOf(k),ready:true})})});
+    acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:(x.part&&!isClosed(c)?x.pdate:closedDate(c))||'',part:!!x.part,key:k,pay:payDayOf(k),ready:true})})});
   acc.sort((x,y)=>(x.ready===y.ready?0:x.ready?-1:1)||String(x.date).localeCompare(String(y.date)));
   /* 1) выплата «за клиента» — только этому клиенту; 2) общая выплата периода — только клиентам этого периода (от старых к новым);
      3) остаток — клиентам предыдущего периода (сделки 1-го числа); 4) что осталось — переплата, на других клиентов НЕ переносится */
@@ -2441,7 +2472,7 @@ function payChecks(L,K,A){
   Object.entries(S.payments||{}).forEach(([k,p])=>Object.entries((p&&p.byEmp)||{}).forEach(([e,arr])=>{const r=(arr||[]).filter(x=>x.rest).reduce((a,x)=>a+num(x.amount),0);if(r)out.push({lvl:'info',t:`${esc(empName(e))}: переплата ${money(r)} за ${esc(periodLabel(k))} (после переноса старых выплат). Если это ошибка — отмените в «Истории выплат».`})}));
   return out}
 /* «Ожидаемая выплата»: сделки в работе (дата утверждена, нужно решить, пересдача) — сумма игрока станет к оплате после закрытия */
-function expectedOf(empId){return liveClients().filter(c=>!c.archived&&!isClosed(c)&&['process','decide','retake'].includes(statusById(c.status).id)).map(c=>{let a=0;try{a=calcClient({...c,paidPct:100,refund:0}).byEmp[empId]||0}catch(e){}return {c,a}}).filter(x=>x.a>0)
+function expectedOf(empId){return liveClients().filter(c=>!c.archived&&!isClosed(c)&&['process','decide','retake'].includes(statusById(c.status).id)).map(c=>{let a=0;try{a=(calcClient({...c,paidPct:100,refund:0}).byEmp[empId]||0)-((partCalc(c)||{byEmp:{}}).byEmp[empId]||0)}catch(e){}return {c,a}}).filter(x=>x.a>0)
   .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')))}
 function viewPayTeam(L,keys){
   const A=allocAll(L,keys);const M=cidPays();const rows=teamDebt(L,keys);const debt=rows.filter(r=>r.due>0);
@@ -2481,7 +2512,7 @@ function viewPayTeam(L,keys){
       +(zero.length?`<div class="small muted" style="margin:14px 2px 0">Без начислений: ${zero.map(r=>esc(r.e.name)+(jrOf(r.e.id)?' (получает через '+esc(empName(jrOf(r.e.id).seniorId))+')':'')).join(', ')}</div>`:'');
   }else{
     const cf=S.pay.cf||'debt';
-    const cl=liveClients().filter(c=>isClosed(c)&&!c.archived).map(c=>{const r=calcClient(c);const sh=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const x=(A[id]&&A[id].acc.find(y=>y.cid===c.id))||{amount:a,left:a};const cs=((M[id]||{})[c.id]||{sum:0}).sum;return {id,x,st:stOf(x,cs)}});
+    const cl=liveClients().filter(c=>(isClosed(c)||partInfo(c))&&!c.archived).map(c=>{const r=isClosed(c)?calcClient(c):partCalc(c);const sh=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const x=(A[id]&&A[id].acc.find(y=>y.cid===c.id))||{amount:a,left:a};const cs=((M[id]||{})[c.id]||{sum:0}).sum;return {id,x,st:stOf(x,cs)}});
       const left=sh.reduce((a,z)=>a+Math.max(0,z.x.left),0);const prob=sh.some(z=>z.st.id==='more'||z.st.id==='over')||(c.exam!=='IELTS'&&(!c.teacherId||!c.techId));
       return {c,sh,left,prob,tot:sh.reduce((a,z)=>a+z.x.amount,0)}}).filter(o=>cf==='all'||(cf==='debt'&&o.left>0)||(cf==='prob'&&o.prob)).sort((a,b)=>String(closedDate(b.c)).localeCompare(String(closedDate(a.c))));
     body=`<div class="row" style="margin:0 0 10px;gap:10px">${seg('tpcf',[{id:'debt',name:'С долгом'},{id:'prob',name:'Проблемы'},{id:'all',name:'Все закрытые'}],cf)}<span class="small muted">${cl.length} ${plural(cl.length,'клиент','клиента','клиентов')}</span></div>
@@ -2494,8 +2525,8 @@ function viewPayTeam(L,keys){
   }
   return tb+head+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml('all');
 }
-async function payClTeam(cid){const c=S.clients[cid];if(!c)return;const L=ledger(),K=allPeriodKeys();const key=periodKeyOf(closedDate(c));const at=nowIso();
-  const list=[];Object.keys(calcClient(c).byEmp).forEach(id=>{if(!S.emps[id])return;const x=empAlloc(id,L,K).acc.find(y=>y.cid===cid);if(x&&x.left>0)list.push({key,empId:id,e:{amount:Math.round(x.left),date:today(),at,by:S.uid||'',cid}})});
+async function payClTeam(cid){const c=S.clients[cid];if(!c)return;const L=ledger(),K=allPeriodKeys();const at=nowIso();
+  const list=[];Object.keys(calcClient(c).byEmp).forEach(id=>{if(!S.emps[id])return;const x=empAlloc(id,L,K).acc.find(y=>y.cid===cid&&y.left>0);if(x&&x.left>0)list.push({key:x.key,empId:id,e:{amount:Math.round(x.left),date:today(),at,by:S.uid||'',cid}})});
   if(!list.length)return;const tot=list.reduce((a,z)=>a+z.e.amount,0);
   if(!await ask('Оплатить команду за клиента?',(c.no?'#'+c.no+' ':'')+c.name+': '+list.map(z=>empName(z.empId)+' '+money(z.e.amount)).join(', ')+' — всего '+money(tot),'Оплатить'))return;
   try{await writePays(list);toast('✓ Команде за '+c.name+': '+money(tot))}catch(e){}}
@@ -2532,7 +2563,7 @@ function teamPayDialog(empIds){
       S.payFlash={ids:rows.map(r=>r.id),until:Date.now()+2600};toast('Выплачено '+money(tot)+' ✓')}catch(e){}};
 }
 async function payOneClient(empId,cid){
-  const c=S.clients[cid];if(!c)return;const key=periodKeyOf(closedDate(c));const t=empAlloc(empId).acc.find(x=>x.cid===cid&&x.left>0);const amt=t?Math.round(t.left):0;if(!key||!amt)return;
+  const c=S.clients[cid];if(!c)return;const t=empAlloc(empId).acc.find(x=>x.cid===cid&&x.left>0);const key=t?t.key:null;const amt=t?Math.round(t.left):0;if(!key||!amt)return;
   const entry={amount:amt,date:today(),at:nowIso(),by:S.uid||'',cid};
   try{const cur=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));cur.byEmp=cur.byEmp||{};(cur.byEmp[empId]=cur.byEmp[empId]||[]).push(entry);await setDoc(BASE+'/payments/'+key,cur);
     toast('✓ '+empName(empId)+': '+money(amt)+' за '+(c.name||'клиента'),async()=>{const c2=JSON.parse(JSON.stringify(S.payments[key]||{byEmp:{}}));const arr=(c2.byEmp||{})[empId]||[];const i=arr.findIndex(x=>x.at===entry.at&&x.cid===cid);if(i>=0){arr.splice(i,1);await setDoc(BASE+'/payments/'+key,c2)}})}catch(e){}
@@ -2582,12 +2613,12 @@ function payDialog(empIds,keys){
 }
 /* Выплата за конкретного клиента */
 function paidForClient(cid,empId){let s_=0;Object.values(S.payments||{}).forEach(p=>((p&&p.byEmp&&p.byEmp[empId])||[]).forEach(x=>{if(x.cid===cid)s_+=num(x.amount)}));return s_}
-function clientPayInfo(cid){const c=S.clients[cid];if(!c||c.deleted||!isClosed(c))return null;const key=periodKeyOf(closedDate(c));if(!key)return null;
-  const r=calcClient(c);const L_=ledger(),K_=allPeriodKeys();const rows=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const t=empAlloc(id,L_,K_).acc.find(x=>x.cid===cid);const lf=t?Math.round(t.left):0;return {empId:id,share:a,paid:a-lf,left:lf,roles:r.shares.filter(x=>x.empId===id).map(x=>roleWord(x.role)+(x.via?' (вышел '+empName(x.via)+')':'')).join(', ')}});
+function clientPayInfo(cid){const c=S.clients[cid];if(!c||c.deleted||(!isClosed(c)&&!partInfo(c)))return null;const key=periodKeyOf(isClosed(c)?closedDate(c):partInfo(c).date);if(!key)return null;
+  const r=isClosed(c)?calcClient(c):partCalc(c);const L_=ledger(),K_=allPeriodKeys();const rows=Object.entries(r.byEmp).filter(([id,a])=>a>0&&S.emps[id]).map(([id,a])=>{const t=empAlloc(id,L_,K_).acc.find(x=>x.cid===cid);const lf=t?Math.round(t.left):0;return {empId:id,share:a,paid:a-lf,left:lf,roles:r.shares.filter(x=>x.empId===id).map(x=>roleWord(x.role)+(x.via?' (вышел '+empName(x.via)+')':'')).join(', ')}});
   return {c,key,rows,left:rows.reduce((a,x)=>a+x.left,0),paid:rows.reduce((a,x)=>a+x.paid,0)}}
 function clientPayDialog(cid){
   const c=S.clients[cid];if(!c)return;
-  if(!isClosed(c)){toast('Сначала закройте сделку — игрокам начисляется только после закрытия');return}
+  if(!isClosed(c)&&!partInfo(c)){toast('Сначала закройте сделку — игрокам начисляется только после закрытия');return}
   const P=clientPayInfo(cid);if(!P||!P.rows.length){toast('По этому клиенту некому платить');return}
   const m=openModal(`<div class="mh"><h2>Выплата за клиента</h2></div><div class="mb">
     <div class="small muted" style="margin-bottom:10px">${c.no?'#'+c.no+' ':''}<b style="color:var(--text)">${esc(c.name)}</b> · сделка закрыта ${dshow(closedDate(c))} · период ${esc(periodLabel(P.key))}</div>
@@ -2663,7 +2694,7 @@ function anRange(){
   const a=S.an;
   if(a.mode==='today'){const t=today();return {start:t,end:t}}
   if(a.mode==='decade'){const k=a.period||currentKey();return periodRange(k)}
-  if(a.mode==='custom'){return {start:a.from||'2000-01-01',end:a.to||'2999-12-31'}}
+  if(a.mode==='custom'||a.mode==='pot'){return {start:a.from||'2000-01-01',end:a.to||'2999-12-31'}}
   const ym=a.month||today().slice(0,7);const [y,m]=ym.split('-').map(Number);return {start:ym+'-01',end:isoDate(y,m,new Date(y,m,0).getDate())};
 }
 function fin(city,rng){
@@ -2678,10 +2709,11 @@ function fin(city,rng){
   const revCl=all.filter(c=>c.examDate&&c.examDate>=rng.start&&c.examDate<=rng.end&&examPassed(c));
   const rtIn=r=>r.kind==='paid'&&r.date>=rng.start&&r.date<=rng.end&&happened(r.date,r.time);
   const rtFee=all.reduce((a,c)=>a+allRt(c).filter(rtIn).reduce((b,r)=>b+Math.round(num(r.fee)),0),0);
-  const R_=closed.map(c=>calcAt(c));
+  const R_=closed.map(c=>minusCalc(calcAt(c),partCalc(c)));
+  const partIn=all.filter(c=>{const pi=partInfo(c);return pi&&pi.date>=rng.start&&pi.date<=rng.end});partIn.forEach(c=>R_.push(partCalc(c)));
   const gexp=Object.values(S.expenses).filter(x=>!x.deleted&&x.date>=rng.start&&x.date<=rng.end&&inC(x)).reduce((a,x)=>a+num(x.amount),0);
   const f={turnover:bank.reduce((a,c)=>a+gross(c),0),bank:bank.reduce((a,c)=>a+calcAt(c).revenue,0),bankN:bank.length,bankList:bank,
-    closedSum:closed.reduce((a,c)=>a+calcAt(c).revenue,0),closedN:closed.length,closedList:closed,
+    closedSum:closed.reduce((a,c)=>a+minusCalc(calcAt(c),partCalc(c)).revenue,0)+partIn.reduce((a,c)=>a+partInfo(c).amount,0),closedN:closed.length+partIn.length,closedList:closed,partList:partIn,
     team:R_.reduce((a,r)=>a+r.sharesTotal+(r.curator||0),0),curator:R_.reduce((a,r)=>a+(r.curator||0),0),refund:R_.reduce((a,r)=>a+r.refund,0),cexp:R_.reduce((a,r)=>a+r.expense,0),gexp,
     waitSum:wait.reduce((a,c)=>a+calcClient(c).cost,0),waitN:wait.length,waitList:wait,
     waitPList:wait.filter(c=>c.examDate&&c.examDate>=rng.start&&c.examDate<=rng.end),
@@ -2731,6 +2763,8 @@ function finBreakdown(f){
   const g=c=>{const r=calcAt(c);return r.paid+r.fee};
   return tbl(`Банк Vanguard — ${f.bankN} ${plural(f.bankN,'клиент','клиента','клиентов')} · ${money(f.bank)}`,'bank',rows,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['В банке',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Закрыта в периоде',c=>cin.has(c.id)?'✓ '+dshow(closedDate(c)).slice(0,5):'—']])
    +tbl(`Закрытые сделки — ${f.closedN} · ${money(f.closedSum)}`,'closed',f.closedList,[['Сумма',c=>nfmt(g(c))],['Возврат',c=>{const r=calcAt(c);return r.refund?'<span style="color:var(--danger)">−'+nfmt(r.refund)+'</span>':'—'}],['После возврата',c=>'<b>'+nfmt(calcAt(c).revenue)+'</b>'],['Команде',c=>{const r=calcAt(c);return r.sharesTotal?'−'+nfmt(r.sharesTotal):'—'}],['Куратор',c=>{const r=calcAt(c);return r.curator?'−'+nfmt(r.curator):'—'}],['Vanguard',c=>'<b>'+nfmt(calcAt(c).vanguard)+'</b>']])
+   +(f.partList&&f.partList.length?tbl(`Частично закрытые (пересдача) — ${f.partList.length} · ${money(f.partList.reduce((a,c)=>a+partInfo(c).amount,0))}`,'part',f.partList,[
+      ['Дата отметки',c=>dshow(partInfo(c).date)],['Закрыто невозвратно',c=>'<b>'+nfmt(partInfo(c).amount)+'</b>'],['Команде',c=>nfmt(partCalc(c).sharesTotal+(partCalc(c).curator||0))],['Vanguard',c=>nfmt(partCalc(c).vanguard)]],true):'')
    +(f.waitPN?tbl(`Ожидается в этом периоде — ${f.waitPN} · ${money(f.waitPSum)}`,'waitp',f.waitPList.slice().sort((a,b)=>(a.examDate+(a.examTime||'')).localeCompare(b.examDate+(b.examTime||''))),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')
    +(f.waitN?tbl(`Ожидается всего — ${f.waitN} · ${money(f.waitSum)}`,'wait',f.waitList.slice().sort((a,b)=>(a.examDate||'9').localeCompare(b.examDate||'9')),[['Сумма',c=>nfmt(calcClient(c).cost)]]):'')}
 function clientsBreakdown(s){const td=today();
@@ -2758,16 +2792,31 @@ function playersTable(){const L=ledger();const rows=liveEmps().filter(e=>e.activ
     :`<tr><td><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center">${avatar(r.e,26)}<b>${esc(r.e.name)}</b></div></td><td class="r">${nfmt(r.potential)}</td><td class="r">${nfmt(r.openN)}</td><td class="r">${nfmt(r.earned)}</td><td class="r">${nfmt(r.paid)}</td><td class="r"><b>${nfmt(r.due)}</b></td><td class="r">${r.lost?'<span style="color:var(--danger)">−'+nfmt(r.lost)+'</span>':'—'}</td></tr>`).join('')}
   <tr class="sub"><td><b>Итого</b></td><td class="r"><b>${nfmt(T('potential'))}</b></td><td></td><td class="r"><b>${nfmt(T('earned'))}</b></td><td class="r"><b>${nfmt(T('paid'))}</b></td><td class="r"><b>${nfmt(T('due'))}</b></td><td class="r">${T('lost')?'−'+nfmt(T('lost')):'—'}</td></tr>
   </tbody></table></div>`}
+/* «Потенциально»: сделки в работе (дата утверждена, нужно решить, пересдача) — без привязки к датам */
+function potView(city){
+  const L=liveClients().filter(c=>!c.archived&&!isClosed(c)&&(city==='all'||!city||c.city===city)&&['process','decide','retake'].includes(statusById(c.status).id))
+    .map(c=>{const pc=partCalc(c);const rp=minusCalc(calcClient({...c,retake:null,retakes:[]}),pc);const rf=minusCalc(calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}),pc);return {c,rp,rf}})
+    .sort((a,b)=>String(a.c.examDate||'9').localeCompare(String(b.c.examDate||'9')));
+  const T=(w,f)=>L.reduce((a,x)=>a+f(x[w]),0);const tm=r=>r.sharesTotal+(r.curator||0);
+  const col=(w,ttl,sub)=>`<div class="pot-col"><div class="pot-h">${ttl}<span>${sub}</span></div><div class="kpis" style="margin:0">${kpi('wallet','Сумма сделок',money(T(w,r=>r.revenue)),{hero:w==='rf'})}${kpi('users','Команде',money(T(w,tm)))}${kpi('coins','Vanguard чистыми',money(T(w,r=>r.vanguard)))}</div></div>`;
+  const byS={};L.forEach(x=>{const st=statusById(x.c.status);(byS[st.id]=byS[st.id]||{st,n:0}).n++});
+  return `<div class="small muted" style="margin:-4px 2px 14px">Все сделки в работе прямо сейчас — без привязки к датам: ${Object.values(byS).map(x=>`<span style="color:${x.st.color};font-weight:650">${esc(x.st.name)} · ${x.n}</span>`).join(' · ')||'нет'}. Частично закрытые суммы сюда не входят — они уже в «Закрытых сделках».</div>
+  <div class="pot-grid">${col('rp','Уже заплачено','что клиенты внесли на сегодня')}${col('rf','Если заплатят всё','полная стоимость сделок')}</div>
+  ${L.length?`<div class="tablewrap" style="margin-top:16px"><table class="t"><thead><tr><th>Клиент</th><th>Статус</th><th>Экзамен</th><th class="r">Сумма<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th><th class="r">Команде<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th><th class="r">Vanguard чистыми<div class="tiny muted" style="font-weight:500">заплачено / всего</div></th></tr></thead><tbody>
+    ${L.map(x=>{const st=statusById(x.c.status);return `<tr class="click" data-cid="${x.c.id}"><td>${x.c.no?'<span class="cno">#'+x.c.no+'</span> ':''}<b>${esc(x.c.name)}</b><div class="tiny muted">${esc(CITY_NAME[x.c.city]||'')}${partInfo(x.c)?' · частично закрыта '+money(partInfo(x.c).amount):''}</div></td><td><span style="color:${st.color};font-weight:650">${esc(st.name)}</span></td><td>${x.c.examDate?dshow(x.c.examDate):'—'}</td>
+      <td class="r">${nfmt(x.rp.revenue)} <span class="muted">/ ${nfmt(x.rf.revenue)}</span></td><td class="r">${nfmt(tm(x.rp))} <span class="muted">/ ${nfmt(tm(x.rf))}</span><div class="tiny muted">${x.rf.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')}</div></td><td class="r"><b>${nfmt(x.rp.vanguard)}</b> <span class="muted">/ ${nfmt(x.rf.vanguard)}</span></td></tr>`}).join('')}
+    </tbody><tfoot><tr><td colspan="3">Итого · ${L.length}</td><td class="r">${nfmt(T('rp',r=>r.revenue))} / ${nfmt(T('rf',r=>r.revenue))}</td><td class="r">${nfmt(T('rp',tm))} / ${nfmt(T('rf',tm))}</td><td class="r">${nfmt(T('rp',r=>r.vanguard))} / ${nfmt(T('rf',r=>r.vanguard))}</td></tr></tfoot></table></div>`:'<div class="card empty"><b>Сделок в работе нет</b></div>'}`}
 function viewAnalytics(){
   const a=S.an;const rng=anRange();const s=stats(a.city,rng);
   const keys=allPeriodKeys();
   const tb=`<div class="toolbar">
     <select class="select" id="an-city"><option value="all">Все города</option>${CITIES.map(c=>`<option value="${c.id}" ${a.city===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
-    <div class="tabs">${[['today','Сегодня'],['decade','10 дней'],['month','Месяц'],['custom','Даты']].map(([k,n])=>`<button data-anmode="${k}" class="${a.mode===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="tabs">${[['today','Сегодня'],['decade','10 дней'],['month','Месяц'],['custom','Даты'],['pot','Потенциально']].map(([k,n])=>`<button data-anmode="${k}" class="${a.mode===k?'on':''}">${n}</button>`).join('')}</div>
     ${a.mode==='decade'?`<select class="select" id="an-period">${keys.map(k=>`<option value="${k}" ${(a.period||currentKey())===k?'selected':''}>${periodLabel(k)}</option>`).join('')}</select>`:''}
     ${a.mode==='month'?`<input type="month" class="input" id="an-month" value="${a.month||today().slice(0,7)}">`:''}
     ${a.mode==='custom'?`<input type="date" class="input" id="an-from" value="${a.from}"><span class="muted">—</span><input type="date" class="input" id="an-to" value="${a.to}">`:''}
   </div>`;
+  if(a.mode==='pot')return tb+potView(a.city);
   const k=(label,v,hero)=>`<div class="kpi ${hero?'hero':''}"><div class="k">${label}</div><div class="v">${v}</div></div>`;
   const n=Math.round((new Date(rng.end)-new Date(rng.start))/864e5)+1;
   const pr=a.mode==='month'?(()=>{let [y,m]=rng.start.split('-').map(Number);m--;if(m<1){m=12;y--}return {start:isoDate(y,m,1),end:isoDate(y,m,new Date(y,m,0).getDate())}})()
@@ -2839,7 +2888,7 @@ function chartOpts(horizontal,single){
 }
 function drawAnalytics(){
   withChart(()=>{
-    if(S.route!=='analytics')return;
+    if(S.route!=='analytics'||S.an.mode==='pot')return;
     const cs=getComputedStyle(document.documentElement);const c1=cs.getPropertyValue('--s1').trim(),c2=cs.getPropertyValue('--s2').trim(),c3=cs.getPropertyValue('--s3').trim();const dark=document.documentElement.dataset.theme==='dark';const cA=dark?c1:c2,cB=dark?c2:c1;
     const a=S.an;const rng=anRange();
     // время
@@ -3432,7 +3481,7 @@ function exportStatement(empId,fmt){
 /* ===== Неприкосновенные деньги: экзамен уже был, но сделка ещё не закрыта ===== */
 function untouchableList(city){
   return liveClients().filter(c=>!c.archived&&!isClosed(c)&&(['retake','decide'].includes(statusById(c.status).id)||(c.examDate&&examPassed(c)))&&(!city||city==='all'||c.city===city))
-    .map(c=>{const paid=Math.round(calcClient({...c,retake:null,retakes:[]}).paid*stageShare(c));return {c,paid,team:Math.round(calcAt(c).sharesTotal),st:statusById(c.status)}})
+    .map(c=>{const pi=partInfo(c);const paid=Math.max(0,Math.round(calcClient({...c,retake:null,retakes:[]}).paid*stageShare(c))-(pi?pi.amount:0));return {c,paid,team:Math.round(calcAt(c).sharesTotal),st:statusById(c.status)}})
     .filter(x=>x.paid>0).sort((a,b)=>((a.c.examDate||'0')+(a.c.examTime||'')).localeCompare((b.c.examDate||'0')+(b.c.examTime||'')))}
 function untouchableClosed(city){const key=currentKey();const rg=payDayOf(key)<=today()?{start:'9',end:'0'}:periodRange(key);
   return {key,rg,list:liveClients().filter(c=>!c.archived&&isClosed(c)&&(!city||city==='all'||c.city===city)&&(()=>{const d=closedDate(c);return d&&d>=rg.start&&d<=rg.end})())
