@@ -859,7 +859,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:00</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:20</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1406,9 +1406,9 @@ function clientMatches(c,city){
   if(f.exam&&c.exam!==f.exam)return false;
   if(f.status&&c.status!==f.status)return false;
   if(f.emp){const ids=[c.teacherId,c.techId,c.soldBy,...((c.rates&&c.rates.extras)||[]).map(x=>x.empId)];if(!ids.includes(f.emp))return false}
-  const d=accrualDate(c,cfg().accrual)||'';
-  if(f.from&&d<f.from)return false;
-  if(f.to&&d>f.to)return false;
+  if(f.from||f.to){/* клиент попадает, если в выбранные даты была любая его дата: экзамен, закрытие сделки, пересдача */
+    const ds=[c.examDate,isClosed(c)?closedDate(c):'',(c.closed&&c.closed.date)||'',accrualDate(c,cfg().accrual)||'',...allRt(c).map(r=>r.date)].filter(Boolean).map(x=>String(x).slice(0,10));
+    if(!ds.some(d=>(!f.from||d>=f.from)&&(!f.to||d<=f.to)))return false}
   return true;
 }
 function viewBoard(city){
