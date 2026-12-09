@@ -941,7 +941,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:50</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:58</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1350,8 +1350,7 @@ const ROUTES=[
   {id:'all',name:'Все города',ic:'globe'},
   {grp:'Работа'},
   {id:'schedule',name:'Расписание',ic:'cal'},
-  {id:'upcoming',name:'Ближайшие записи',ic:'clock'},
-  {id:'waiting',name:'Ждём результатов',ic:'clock'},
+  {id:'upcoming',name:'Записи и итоги',ic:'clock'},
   {id:'tasks',name:'Задачи',ic:'check'},
   {id:'payouts',name:'Выплата',ic:'wallet'},
   {id:'staff',name:'Игроки',ic:'users',tr:1},
@@ -1366,7 +1365,7 @@ function mePicker(){const me=cabEmp(),my=myEmp();return `<div class="toolbar"><s
 function cabEmp(){if(isOwner()&&S.meAs&&emp(S.meAs)&&!emp(S.meAs).deleted)return emp(S.meAs);return myEmp()}
 function routeOk(id){const r=ROUTES.find(x=>x.id===id);return r&&r.id&&routeVis(r)}
 function homeRoute(){return !isOwner()&&myEmp()?'me':'astana'}
-function readHash(){const h=location.hash.replace('#','');S.route=routeOk(h)?h:(S.route&&S.route!=='astana'&&routeOk(S.route)?S.route:homeRoute())}
+function readHash(){let h=location.hash.replace('#','');if(h==='waiting'){S.up=S.up||{city:'',days:14};S.up.tab='wait';h='upcoming';try{history.replaceState(null,'','#upcoming')}catch(e){}}S.route=routeOk(h)?h:(S.route&&S.route!=='astana'&&routeOk(S.route)?S.route:homeRoute())}
 window.addEventListener('hashchange',()=>{readHash();$('#side').classList.remove('open');render()});
 $('#burger').onclick=()=>$('#side').classList.toggle('open');
 function applyMini(v){document.querySelector('.app').classList.toggle('mini',v);try{localStorage.setItem('vg-mini',v?'1':'0')}catch(e){}}
@@ -1374,12 +1373,12 @@ try{applyMini(localStorage.getItem('vg-mini')==='1')}catch(e){}
 $('#sidetoggle').onclick=()=>applyMini(!document.querySelector('.app').classList.contains('mini'));
 document.addEventListener('click',e=>{if(innerWidth<=860&&$('#side').classList.contains('open')&&!e.target.closest('#side')&&!e.target.closest('#burger'))$('#side').classList.remove('open')});
 function renderNav(){
-  $('#nav').innerHTML=ROUTES.filter(routeVis).filter((r,i,a)=>!r.grp||(a[i+1]&&!a[i+1].grp)).map(r=>r.grp?'<div class="grp">'+r.grp+'</div>':`<a href="#${r.id}" class="${S.route===r.id?'on':''}" title="${r.name}">${icon(r.ic)}<span class="nl">${r.name}${r.id==='waiting'&&waitingList().length?' <b style="color:var(--warn)">'+waitingList().length+'</b>':''}${r.id==='tasks'&&myOpenTasks()?' <b style="color:var(--danger)">'+myOpenTasks()+'</b>':''}</span></a>`).join('');
+  $('#nav').innerHTML=ROUTES.filter(routeVis).filter((r,i,a)=>!r.grp||(a[i+1]&&!a[i+1].grp)).map(r=>r.grp?'<div class="grp">'+r.grp+'</div>':`<a href="#${r.id}" class="${S.route===r.id?'on':''}" title="${r.name}">${icon(r.ic)}<span class="nl">${r.name}${r.id==='upcoming'&&waitingList().length?' <b style="color:var(--warn)">'+waitingList().length+'</b>':''}${r.id==='tasks'&&myOpenTasks()?' <b style="color:var(--danger)">'+myOpenTasks()+'</b>':''}</span></a>`).join('');
   const m=myEmp();
   $('#who').innerHTML=isOwner()?'<b>'+(isTrainer()?'Тренер':'Капитан')+'</b>'+(m?'<br>'+esc(m.name):''):(m?esc(m.name)+'<br>Игрок':'Игрок<br><span class="tiny">аккаунт не привязан</span>');
 }
 
-const PAGE_SUB={me:'Ваши клиенты, записи и выплаты',schedule:'Слоты, экзамены и события команды',upcoming:'Ближайшие экзамены и пересдачи',tasks:'Задачи команды: передано → в процессе → feedback → окончено',
+const PAGE_SUB={me:'Ваши клиенты, записи и выплаты',schedule:'Слоты, экзамены и события команды',upcoming:'Ближайшие экзамены и пересдачи · клиенты, у которых экзамен уже прошёл',tasks:'Задачи команды: передано → в процессе → feedback → окончено',
   myan:'Мои деньги, клиенты и нагрузка — в графиках',waiting:'Экзамен по «Дата утверждена» уже прошёл — переведите клиента в следующий этап',payouts:'Начисления только по закрытым сделкам · выплаты 10, 20 и 1 числа',staff:'Игроки, роли, ставки и доступы',leads:'Заявки до брони',sales:'Продажи по дате экзамена',analytics:'Деньги Vanguard по периодам и городам',
   expenses:'Расходы и чистая прибыль',journal:'Последние 500 изменений',settings:'Статусы, правила и параметры'};
 function pageHead(r){const t=ROUTES.find(x=>x.id===r);if(!t)return '';let sub=PAGE_SUB[r]||'';
@@ -1459,7 +1458,6 @@ function render(){
   else if(r==='settings')html=viewSettings();
   else if(r==='leads')html=viewLeads();
   else if(r==='journal')html=viewJournal();
-  else if(r==='waiting')html=viewWaiting();
   else if(r==='tasks')html=viewTasks();
   else if(r==='upcoming')html=viewUpcoming();
   else if(r==='sales')html=viewSales();
@@ -3867,7 +3865,11 @@ function todaySales(city){const td=today();const inC=c=>city==='all'||!city||c.c
     [['Броней',nfmt(b.length),true],['Новых лидов',nfmt(ld.length)],['Отказов',nfmt(ld.filter(l=>l.status==='lost').length)]])}
 
 /* ===== БЛИЖАЙШИЕ ЗАПИСИ ===== */
-function viewUpcoming(){if(!S.up)S.up={city:'',days:14};const U=S.up;const td=today();const to=addDays(td,U.days-1);
+function viewUpcoming(){if(!S.up)S.up={city:'',days:14};const nW=waitingList().length;
+  const sw=`<div class="toolbar">${seg('uptab',[{id:'up',name:'Ближайшие записи'},{id:'wait',name:'Ждём результатов'+(nW?' · '+nW:'')}],S.up.tab||'up')}</div>`;
+  if(S.up.tab==='wait')return sw+`<p class="small muted" style="margin:-4px 2px 12px">Экзамен по «Дата утверждена» уже прошёл — переведите клиента в следующий этап.</p>`+viewWaiting();
+  return sw+viewUpcoming2()}
+function viewUpcoming2(){const U=S.up;const td=today();const to=addDays(td,U.days-1);
   const items=buildItems(td,to,{free:false,ev:()=>true,cl:()=>true}).filter(it=>!it.free&&(it.kind==='session'||it.kind==='exam'||(it.kind==='slot'&&it.title))&&(!U.city||it.city===U.city))
     .filter(it=>!(it.date===td&&it.start&&it.start<nowHM()&&toMin(it.start)+300<toMin(nowHM())))
     .sort((a,b)=>(a.date+(a.start||'99')).localeCompare(b.date+(b.start||'99')));
@@ -3881,7 +3883,7 @@ function viewUpcoming(){if(!S.up)S.up={city:'',days:14};const U=S.up;const td=to
     <div class="tablewrap"><table class="t" style="table-layout:fixed;min-width:860px"><colgroup><col style="width:80px"><col style="width:160px"><col style="width:20%"><col style="width:100px"><col style="width:18%"><col style="width:100px"><col></colgroup><thead><tr><th>Время</th><th>Что</th><th>Клиент</th><th>Город</th><th>Связка</th><th>На месте</th><th>Адрес</th></tr></thead><tbody>
     ${byDay[d].map(it=>{const c=S.clients[cid(it)];const passed=happened(it.date,it.start);return `<tr ${c?`data-cid="${c.id}" style="cursor:pointer;${passed?'opacity:.55':''}"`:''}><td><b>${it.start||'—'}</b></td><td><span class="badge" style="border-color:${it.color};color:${it.color}">${esc(it.type)}</span></td><td><b>${esc(it.title||'')}</b></td><td>${esc(CITY_NAME[it.city]||(c&&CITY_NAME[c.city])||'')}</td><td>${esc(it.who||(c?pairName({teacherId:c.teacherId,techId:c.techId}):''))}</td><td>${it.arrive?'<b style="color:var(--prio)">'+it.arrive+'</b>':'—'}</td><td class="small">${esc(c&&c.address||'')}</td></tr>`}).join('')}
     </tbody></table></div>`).join('')}
-function bindUpcoming(v){$$('[data-upcity]',v).forEach(b=>b.onclick=()=>{S.up.city=b.dataset.upcity;render()});$$('[data-updays]',v).forEach(b=>b.onclick=()=>{S.up.days=Number(b.dataset.updays);render()})}
+function bindUpcoming(v){{const g=$('[data-seg="uptab"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;S.up.tab=b.dataset.v;render()}}$$('[data-upcity]',v).forEach(b=>b.onclick=()=>{S.up.city=b.dataset.upcity;render()});$$('[data-updays]',v).forEach(b=>b.onclick=()=>{S.up.days=Number(b.dataset.updays);render()})}
 
 /* ===== ЖУРНАЛ ИЗМЕНЕНИЙ ===== */
 const LOG_MAX=500;
