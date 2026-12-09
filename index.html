@@ -941,7 +941,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:58</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 06:25</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -962,14 +962,14 @@ details.more[open]{padding-bottom:4px}
 
 <script id="logic">
 /* ===== Чистая логика расчёта (без интерфейса) ===== */
-const CITIES=[{id:'astana',name:'Астана'},{id:'almaty',name:'Алматы'},{id:'shymkent',name:'Шымкент'}];
-const CITY_NAME={astana:'Астана',almaty:'Алматы',shymkent:'Шымкент',general:'Общий'};
+const CITIES=[{id:'astana',name:'Астана'},{id:'almaty',name:'Алматы'},{id:'shymkent',name:'Шымкент'},{id:'bishkek',name:'Бишкек'}];
+const CITY_NAME={astana:'Астана',almaty:'Алматы',shymkent:'Шымкент',bishkek:'Бишкек',general:'Общий'};
 const ROLES=[{id:'ielts',name:'Организатор IELTS'},{id:'teacher',name:'Учитель'},{id:'tech',name:'Тех специалист'},{id:'sales',name:'Продажник'},{id:'owner',name:'Тренер'}];
 const ROLE_NAME={ielts:'Организатор IELTS',teacher:'Учитель',tech:'Тех специалист',sales:'Продажа',extra:'Доплата',owner:'Тренер'};
 const EXAMS=['TOEFL iBT','Duolingo','IELTS','CSCA','GMAT/GRE','Другое'];
 const ADDONS=[{id:'none',name:'Нет'},{id:'paid',name:'Пересдача платная'},{id:'free',name:'Пересдача бесплатная'}];
-const DEFAULT_RATES={astana:{teacher:10,tech:20,sales:10},almaty:{teacher:25,tech:25,sales:10},shymkent:{teacher:10,tech:25,sales:10}};
-const RATE_HINTS={astana:{teacher:'обычно 10%',tech:'20% (или 10% для второго тех специалиста)'},almaty:{teacher:'25% (или 10%)',tech:'обычно 25%'},shymkent:{teacher:'обычно 10%',tech:'обычно 25%'}};
+const DEFAULT_RATES={astana:{teacher:10,tech:20,sales:10},almaty:{teacher:25,tech:25,sales:10},shymkent:{teacher:10,tech:25,sales:10},bishkek:{teacher:10,tech:20,sales:10}};
+const RATE_HINTS={astana:{teacher:'обычно 10%',tech:'20% (или 10% для второго тех специалиста)'},almaty:{teacher:'25% (или 10%)',tech:'обычно 25%'},shymkent:{teacher:'обычно 10%',tech:'обычно 25%'},bishkek:{teacher:'обычно 10%',tech:'обычно 20%'}};
 const DEFAULT_STATUSES=[
   {id:'bron',name:'Бронь',color:'#7DCB8E'},
   {id:'offered',name:'Дата предложена',color:'#E9B949'},
@@ -1346,7 +1346,7 @@ const ROUTES=[
   {id:'me',name:'Мой кабинет',ic:'user',me:1},
   {id:'myan',name:'Моя аналитика',ic:'chart',me:1},
   {grp:'Клиенты'},
-  {id:'astana',name:'Астана',ic:'pin'},{id:'almaty',name:'Алматы',ic:'pin'},{id:'shymkent',name:'Шымкент',ic:'pin'},
+  {id:'astana',name:'Астана',ic:'pin'},{id:'almaty',name:'Алматы',ic:'pin'},{id:'shymkent',name:'Шымкент',ic:'pin'},{id:'bishkek',name:'Бишкек',ic:'pin'},
   {id:'all',name:'Все города',ic:'globe'},
   {grp:'Работа'},
   {id:'schedule',name:'Расписание',ic:'cal'},
@@ -1651,7 +1651,7 @@ function openClient(id,copy,presetStatus){
 /* роли игрока по городам */
 function rolesIn(e,city){
   if(!e)return [];
-  if(e.rolesByCity)return (e.rolesByCity[city]||[]).slice();
+  if(e.rolesByCity){if(!(city in e.rolesByCity)){const any=Object.values(e.rolesByCity).flat();return ['teacher','sales'].filter(r=>any.includes(r))}return (e.rolesByCity[city]||[]).slice()}
   if(!(e.cities||[]).includes(city))return [];
   const r=(e.roles||[]).filter(x=>x!=='owner');if(!r.includes('sales')&&!e.noSales)r.push('sales');return r;
 }
@@ -2236,9 +2236,9 @@ function openEmp(id){
 function ensureRates(){
   ['teacher','tech','sales'].forEach(r=>{if(!E.rc[r].on)return;E.rc[r].cities.forEach(c=>{E.rates[c]=E.rates[c]||{};if(E.rates[c][r]===undefined||E.rates[c][r]===''||(!num(E.rates[c][r])&&!E._touched&&r!=='sales'))E.rates[c][r]=DEFAULT_RATES[c][r]})});
 }
-const ROLE_BOX=[{id:'teacher',name:'Учитель',hint:'Учитель автоматически работает во всех трёх городах. Укажите процент для каждого города.',def:['astana','almaty','shymkent'],allCities:true},
+const ROLE_BOX=[{id:'teacher',name:'Учитель',hint:'Учитель автоматически работает во всех городах. Укажите процент для каждого города.',def:['astana','almaty','shymkent','bishkek'],allCities:true},
   {id:'tech',name:'Тех специалист',hint:'Привязан к своему городу — отметьте город (обычно один).',def:[]},
-  {id:'sales',name:'Продажник',hint:'Получает процент с клиентов, которых привёл.',def:['astana','almaty','shymkent']},
+  {id:'sales',name:'Продажник',hint:'Получает процент с клиентов, которых привёл.',def:['astana','almaty','shymkent','bishkek']},
   {id:'ielts',name:'Организатор IELTS',hint:'Только Шымкент, только клиенты IELTS. Процент от суммы после куратора (Асель).',def:['shymkent'],only:['shymkent']}];
 function techLevelHtml(){const srs=liveEmps().filter(x=>x.id!==E.id&&x.techLevel==='senior'&&x.active!==false);
   return `<div style="margin:12px 0 0 28px;padding-top:10px;border-top:1px dashed var(--line)"><div class="tiny muted" style="margin-bottom:6px">Уровень тех специалиста</div>${seg('tlevel',[{id:'',name:'Обычный'},{id:'senior',name:'Старший тех'},{id:'junior',name:'Младший тех'}],E.techLevel||'')}

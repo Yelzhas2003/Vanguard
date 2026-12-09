@@ -77,7 +77,7 @@ function empByWa(idStr) {
 const isOwnerEmp = (e) => e && ((e.roles || []).includes('owner') || e.access === 'captain');
 function asUser(e, fn) { const keep = S.uid; S.uid = (e && e.userId) || S.botUid; try { return fn(); } finally { S.uid = keep; } }
 async function asUserAsync(e, fn) { const keep = S.uid; S.uid = (e && e.userId) || S.botUid; try { return await fn(); } finally { S.uid = keep; } }
-const CITY_WORDS = { 'астан': 'astana', 'алмат': 'almaty', 'шымк': 'shymkent', 'чимк': 'shymkent' };
+const CITY_WORDS = { 'астан': 'astana', 'алмат': 'almaty', 'шымк': 'shymkent', 'чимк': 'shymkent', 'бишк': 'bishkek' };
 function cityFromText(t) { t = String(t || '').toLowerCase(); for (const k in CITY_WORDS) if (t.includes(k)) return CITY_WORDS[k]; return ''; }
 function defaultCity(e) {
   if (!e) return '';
@@ -232,7 +232,7 @@ async function handleText(chat, who, e, text, isGroup, reply, dm) {
   if (cmd === 'отмена') { pending.delete(key); return reply('Ок, отменил.'); }
   if (['расписание', 'свободно', 'связки', 'бронь'].includes(cmd)) {
     const city = cityFromText(arg) || defaultCity(e);
-    if (!city) return reply('Укажите город: /расписание Астана (или Алматы, Шымкент)');
+    if (!city) return reply('Укажите город: /расписание Астана (или Алматы, Шымкент, Бишкек)');
     const opts = freeOptions(city, e);
     if (!opts.length) return reply(`На ближайшие 2 недели в ${ctx.CITY_NAME[city]} свободных связок нет 😕\nДобавьте слоты на сайте: ${SITE}#schedule`);
     pending.set(key, { kind: 'pick', opts, city, at: Date.now() });
