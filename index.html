@@ -904,6 +904,36 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .kcard{border-radius:14px!important}
 :root[data-theme="glass"] .chip,:root[data-theme="glass"] .kbtn,:root[data-theme="glass"] .tk-due{border-radius:999px}
 @media(max-width:860px){:root[data-theme="glass"] .side{margin:0;border-radius:0 24px 24px 0;height:100vh!important;top:0!important}:root[data-theme="glass"] .main{padding-left:0}}
+.nbell{position:relative}
+.nbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent,#9b1c3a);color:var(--on-accent,#fff);font-size:10.5px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg,#fff)}
+.nbell.ring svg{animation:nring .9s ease}
+@keyframes nring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.npanel{position:fixed;top:62px;right:14px;width:400px;max-width:calc(100vw - 20px);max-height:min(72vh,640px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(30,10,15,.22);z-index:900;overflow:hidden;animation:npin .18s ease}
+.npanel.out{animation:npout .16s ease forwards}
+@keyframes npin{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes npout{to{opacity:0;transform:translateY(-6px) scale(.98)}}
+.nhead{display:flex;align-items:center;gap:8px;padding:14px 14px 10px 18px;border-bottom:1px solid var(--line)}
+.nhead b{font-size:15px}.nhead .grow{flex:1}.nhead .iconbtn.sm{width:30px;height:30px}
+.nlist{overflow:auto;padding:6px 8px 10px}
+.nsec{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text3,var(--text2));padding:10px 10px 6px}
+.nsec span{font-weight:500}
+.nitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:12px;cursor:pointer;color:var(--text);position:relative;font:inherit}
+.nitem:hover{background:var(--soft)}
+.nitem.unread{background:color-mix(in srgb,var(--accent,#9b1c3a) 7%,transparent)}
+.nic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text2)}
+.nic .i{width:17px;height:17px}
+.nitem.t-warn .nic{background:rgba(233,150,40,.14);color:#c77a12}
+.nitem.t-ok .nic{background:rgba(22,163,74,.12);color:#16a34a}
+.nitem.t-info .nic{background:color-mix(in srgb,var(--accent,#9b1c3a) 11%,transparent);color:var(--accent,#9b1c3a)}
+.nb{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:12px}
+.nb b{font-size:13.5px;font-weight:600;line-height:1.3}
+.nb span{font-size:12.5px;color:var(--text2);line-height:1.35}
+.ndot{position:absolute;right:10px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--accent,#9b1c3a)}
+.nempty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:34px 10px;color:var(--text2)}
+.nempty .i{width:26px;height:26px;color:#16a34a;margin-bottom:4px}
+:root[data-theme="glass"] .npanel{background:rgba(255,248,246,.82);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-color:rgba(255,255,255,.7)}
+:root[data-theme="dark"] .npanel{box-shadow:0 18px 50px rgba(0,0,0,.5)}
+@media (max-width:640px){.npanel{top:58px;right:8px;left:8px;width:auto;max-height:78vh}}
 </style>
 </head>
 <body>
@@ -911,7 +941,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 09:40</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 05:50</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -920,6 +950,7 @@ details.more[open]{padding-bottom:4px}
       <h1 id="title">Vanguard</h1><div class="bc" id="bc"></div>
       <div class="who" id="who"></div>
       <button class="iconbtn hide" id="logout" aria-label="Выйти" title="Выйти" onclick="SB&&SB.auth.signOut()"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></button>
+      <button class="iconbtn nbell hide" id="bell" aria-label="Уведомления" title="Уведомления"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg><b class="nbadge hide"></b></button>
       <button class="iconbtn" id="sound" aria-label="Звук" title="Звук анимаций вкл / выкл"></button>
       <button class="iconbtn" id="theme" aria-label="Тема" title="Тема оформления"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </header>
@@ -1457,6 +1488,7 @@ function render(){
   if(r==='upcoming')bindUpcoming(v);
   if(r==='sales'){bindSales(v);drawSales()}
   const CALM=['analytics','sales','leads','expenses','myan'].includes(r);v.classList.toggle('calm',CALM);
+  try{bellUpdate()}catch(e){}
   try{fxView(v,entering,CALM)}catch(e){}
   try{fxBoard(v);if(entering){v.querySelectorAll('.kcard,.ev').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,18)));
     const J='.phead,.mebanner,.todaybar,.kpi,.chartbox,.card,.tablewrap,.funnel,.week,.col,.note';let k=0;
@@ -4647,6 +4679,79 @@ function bindView(r){
   }
 }
 
+/* ===== Уведомления (на сайте) ===== */
+function nAllClients(){return Object.values(S.clients||{}).filter(c=>!c.deleted&&!c.archived)}
+function nRoleOf(c,id){const r=[];if(c.teacherId===id)r.push('учитель');if(c.techId===id)r.push('тех');if(c.soldBy===id)r.push('продажа');if(c.ieltsOrgId===id)r.push('IELTS');((c.rates&&c.rates.extras)||[]).forEach(x=>{if(x.empId===id)r.push(x.name||'доп.')});return r}
+function nCname(c){return (c.no?'#'+c.no+' ':'')+(c.name||'клиент')}
+function nSince(c,stId){const nm='статус → '+statusById(stId).name;const h=(c.history||[]).filter(x=>x.action===nm).pop();return (h&&h.at)||c.updatedAt||c.createdAt||''}
+function nDays(iso){if(!iso)return 0;return Math.floor((Date.now()-new Date(iso).getTime())/864e5)}
+function notifList(){
+  const out=new Map();const add=n=>{if(!out.has(n.id))out.set(n.id,n)};
+  const td=today(),tm=addDays(today(),1),own=isOwner(),me=meId(),meE=myEmp();
+  const C=nAllClients();const now=nowIso();
+  const whenEx=c=>(c.examDate===td?'Сегодня':'Завтра')+(c.examTime?' в '+c.examTime:'');
+  C.forEach(c=>{const st=statusById(c.status).id;const mine=meE?nRoleOf(c,meE.id):[];const rel=own||mine.length;
+    if(!rel)return;
+    if(st==='process'&&(c.examDate===td||c.examDate===tm)&&!examPassed(c))add({id:'ex:'+c.id+':'+c.examDate,kind:'todo',ic:'cal',tone:'info',t:whenEx(c)+' экзамен · '+nCname(c),s:(c.exam||'')+' · '+(CITY_NAME[c.city]||'')+(mine.length&&!own?' · ты: '+mine.join(', '):c.techId?' · тех '+empName(c.techId):''),at:c.examDate+'T'+(c.examTime||'09:00'),go:{cid:c.id}});
+    (allRt(c)||[]).forEach((r,i)=>{if(st==='retake'&&r&&r.date&&(r.date===td||r.date===tm))add({id:'rx:'+c.id+':'+r.date,kind:'todo',ic:'cal',tone:'info',t:(r.date===td?'Сегодня':'Завтра')+' пересдача · '+nCname(c),s:(c.exam||'')+' · '+(CITY_NAME[c.city]||''),at:r.date+'T09:00',go:{cid:c.id}})});
+    if(!own)return;
+    if(st==='process'&&c.examDate&&examPassed(c))add({id:'res:'+c.id+':'+c.examDate,kind:'todo',ic:'check',tone:'warn',t:'Экзамен прошёл — обновите статус · '+nCname(c),s:'Экзамен был '+dshow(c.examDate)+', статус всё ещё «Дата утверждена»',at:c.examDate+'T'+(c.examTime||'09:00'),go:{cid:c.id}});
+    if(st==='decide'){const since=nSince(c,'decide');const d=nDays(since);if(d>=3)add({id:'dec:'+c.id+':'+String(since).slice(0,10),kind:'todo',ic:'clock',tone:'warn',t:'Уже '+d+' '+plural(d,'день','дня','дней')+' в «Нужно решить» · '+nCname(c),s:c.decideReason?String(c.decideReason).slice(0,80):'Решите, что дальше: пересдача или закрытие',at:since,go:{cid:c.id}})}
+    if(st==='retake'&&c.retake&&c.retake.date&&happened(c.retake.date,c.retake.time))add({id:'rres:'+c.id+':'+c.retake.date,kind:'todo',ic:'check',tone:'warn',t:'Пересдача прошла — обновите статус · '+nCname(c),s:'Пересдача была '+dshow(c.retake.date),at:c.retake.date+'T'+(c.retake.time||'09:00'),go:{cid:c.id}});
+    if(st==='retake'&&c.retake&&!c.retake.date)add({id:'rtd:'+c.id+':'+(c.retakes||[]).length,kind:'todo',ic:'cal',tone:'warn',t:'Пересдача без даты · '+nCname(c),s:'Назначьте дату пересдачи',at:c.updatedAt||c.createdAt||'',go:{cid:c.id}});
+    if(['decide','retake'].includes(st)||(st==='process'&&c.examDate&&examPassed(c))){const pct=paidNowPct(c);if(pct<100){let full=0;try{full=calcClient({...c,retake:null,retakes:[],paidPct:100,refund:0}).revenue}catch(e){}const left=Math.round(full*(100-pct)/100);
+      if(left>0)add({id:'pay:'+c.id+':'+pct,kind:'todo',ic:'wallet',tone:'info',t:'Ожидается оплата '+(100-pct)+'% · '+nCname(c),s:'Клиент доплачивает '+money(left)+' при закрытии сделки',at:c.examDate||'',go:{cid:c.id}})}}
+  });
+  if(meE)C.forEach(c=>{const r=nRoleOf(c,meE.id);if(r.length&&c.createdAt&&nDays(c.createdAt)<=7&&c.createdBy!==S.uid)add({id:'new:'+c.id+':'+meE.id,kind:'ev',ic:'user',tone:'info',t:'Новый клиент у тебя · '+nCname(c),s:'Ты: '+r.join(', ')+' · '+(c.exam||'')+' · '+(CITY_NAME[c.city]||''),at:c.createdAt,go:{cid:c.id}})});
+  /* выплаты */
+  if(meE)Object.entries(S.payments||{}).forEach(([k,p])=>((p&&p.byEmp&&p.byEmp[meE.id])||[]).forEach(x=>{if(x.mig||x.rest||!num(x.amount)||!x.at||nDays(x.at)>30)return;const c=x.cid&&S.clients[x.cid];
+    add({id:'po:'+k+':'+x.at+':'+(x.cid||''),kind:'ev',ic:'coins',tone:'ok',t:'Тебе выплатили '+money(x.amount),s:c?'За клиента '+nCname(c):'Выплата за '+periodLabel(k).split(' · ')[0],at:x.at,go:{hash:'#myan'}})}));
+  const pk=periodKeyOf(td);const pd=payDayOf(pk);const pdk=(pd===td||pd===tm)?pk:null;
+  if(pdk){let L=null,K=null;try{L=buildLedger(Object.values(S.clients||{}).filter(c=>!c.deleted),cfg().accrual);K=allPeriodKeys()}catch(e){}
+    if(L&&own){let tot=0;try{tot=teamDebt(L,K).reduce((a,r)=>a+(r.due>0?r.due:0),0)}catch(e){}if(tot>0)add({id:'pd:'+pdk,kind:'todo',ic:'wallet',tone:'warn',t:(pd===td?'Сегодня':'Завтра')+' день выплат команде',s:'К выплате команде '+money(tot)+' · '+periodLabel(pdk).split(' · ')[0],at:pd+'T08:00',go:{hash:'#payouts'}})}
+    if(L&&meE&&!own){let due=0;try{due=empAlloc(meE.id,L,K).due}catch(e){}if(due>0)add({id:'pdm:'+pdk,kind:'ev',ic:'wallet',tone:'info',t:(pd===td?'Сегодня':'Завтра')+' день выплат',s:'Тебе к выплате '+money(due),at:pd+'T08:00',go:{hash:'#myan'}})}}
+  /* задачи */
+  liveTasks().forEach(t=>{const ttl='«'+String(t.title||'Задача').slice(0,60)+'»';
+    if(me&&t.assigneeId===me){
+      if(t.status==='sent'&&!t.declined)add({id:'tk:'+t.id,kind:'ev',ic:'doc',tone:'info',t:'Новая задача '+ttl,s:'От '+(t.createdBy==='__trainer'?'тренера':empName(t.createdBy)||'тренера')+(t.due?' · срок '+dshow(t.due):''),at:t.createdAt||'',go:{task:t.id}});
+      if(t.status!=='done'&&t.status!=='review'&&t.due&&t.due<td)add({id:'tko:'+t.id+':'+t.due,kind:'todo',ic:'clock',tone:'warn',t:'Просрочена задача '+ttl,s:'Срок был '+dshow(t.due),at:t.due+'T09:00',go:{task:t.id}})}
+    if(me&&t.createdBy===me){
+      if(t.status==='review')add({id:'tkr:'+t.id+':'+(t.statusAt||''),kind:'todo',ic:'check',tone:'info',t:'Задача ждёт проверки '+ttl,s:empName(t.assigneeId)+' отметил выполнение',at:t.statusAt||t.updatedAt||'',go:{task:t.id}});
+      if(t.declined&&t.status!=='done')add({id:'tkd:'+t.id+':'+(t.statusAt||t.updatedAt||''),kind:'ev',ic:'frown',tone:'warn',t:'Задачу отклонили '+ttl,s:empName(t.assigneeId),at:t.statusAt||t.updatedAt||'',go:{task:t.id}})}
+    if(own&&me!==t.assigneeId&&t.status!=='done'&&t.status!=='review'&&t.due&&t.due<td)add({id:'tko:'+t.id+':'+t.due,kind:'todo',ic:'clock',tone:'warn',t:'Просрочена задача '+ttl,s:empName(t.assigneeId)+' · срок был '+dshow(t.due),at:t.due+'T09:00',go:{task:t.id}})});
+  /* лиды */
+  Object.values(S.leads||{}).filter(l=>!l.deleted).forEach(l=>{const st=l.status||'new';
+    if(own&&st==='new'&&l.createdAt&&nDays(l.createdAt)<=3)add({id:'ld:'+l.id,kind:'ev',ic:'funnel',tone:'info',t:'Новый лид · '+(l.name||l.phone||'без имени'),s:[l.exam,l.source,CITY_NAME[l.city]].filter(Boolean).join(' · '),at:l.createdAt,go:{lead:l.id}});
+    if(me&&l.sellerId===me&&(st==='new'||st==='pending')&&l.nextAt&&String(l.nextAt).slice(0,10)<=td)add({id:'ldn:'+l.id+':'+String(l.nextAt).slice(0,10),kind:'todo',ic:'clock',tone:'info',t:'Пора связаться · '+(l.name||l.phone||'лид'),s:'Договорились на '+dshow(String(l.nextAt).slice(0,10)),at:String(l.nextAt),go:{lead:l.id}})});
+  return [...out.values()].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function nReadKey(){return 'vg-nread:'+(S.uid||'')}
+function nRead(){try{return new Set(JSON.parse(localStorage.getItem(nReadKey())||'[]'))}catch(e){return new Set()}}
+function nSaveRead(set,cur){try{const keep=[...set].filter(id=>cur.has(id));localStorage.setItem(nReadKey(),JSON.stringify(keep.slice(-500)))}catch(e){}}
+function nCompute(){if(!S.got||!S.got.clients||!S.got.emps)return [];const k=today()+'|'+Math.floor(Date.now()/60000);if(!S._nDirty&&S._nK===k&&S._nL)return S._nL;let L=[];try{L=notifList()}catch(e){console.warn('notif',e)}S._nL=L;S._nK=k;S._nDirty=false;return L}
+function bellUpdate(){const b=document.getElementById('bell');if(!b)return;if(!S.db||!S.got||!S.got.clients){b.classList.add('hide');return}b.classList.remove('hide');
+  const L=nCompute();const R=nRead();const n=L.filter(x=>!R.has(x.id)).length;const bd=b.querySelector('.nbadge');bd.textContent=n>99?'99+':n;bd.classList.toggle('hide',!n);
+  if(S._nPrev!==undefined&&n>S._nPrev){b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}S._nPrev=n;
+  const P=document.getElementById('npanel');if(P&&!S._nRender)nPanelFill(P)}
+function nItemHtml(x,unread){return `<button class="nitem ${unread?'unread':''} t-${x.tone}" data-nid="${esc(x.id)}"><span class="nic">${icon(x.ic)}</span><span class="nb"><b>${esc(x.t)}</b>${x.s?'<span>'+esc(x.s)+'</span>':''}</span>${unread?'<i class="ndot"></i>':''}</button>`}
+function nPanelFill(P){const L=nCompute();const U=S._nUnread||new Set();const R=nRead();
+  const todo=L.filter(x=>x.kind==='todo'),ev=L.filter(x=>x.kind!=='todo');
+  const sec=(ttl,arr)=>arr.length?`<div class="nsec">${ttl}<span>${arr.length}</span></div>`+arr.map(x=>nItemHtml(x,U.has(x.id)||!R.has(x.id))).join(''):'';
+  P.innerHTML=`<div class="nhead"><b>Уведомления</b><div class="grow"></div>${L.some(x=>U.has(x.id))?'<button class="btn sm ghost" data-nall>Прочитать все</button>':''}<button class="iconbtn sm" data-nclose aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="nlist">${sec('Нужно сделать',todo)}${sec('События',ev)}${L.length?'':'<div class="nempty">'+icon('check')+'<b>Всё спокойно</b><span>Новых уведомлений нет</span></div>'}</div>`;
+  P.querySelector('[data-nclose]').onclick=nClose;const all=P.querySelector('[data-nall]');if(all)all.onclick=()=>{S._nUnread=new Set();nPanelFill(P)};
+  P.querySelectorAll('[data-nid]').forEach(el=>el.onclick=()=>{const x=L.find(y=>y.id===el.dataset.nid);if(!x)return;nClose();const g=x.go||{};
+    if(g.cid&&S.clients[g.cid])openClient(g.cid);else if(g.task&&typeof openTask==='function'){location.hash='#tasks';setTimeout(()=>openTask(g.task),200)}else if(g.lead&&typeof openLead==='function'){location.hash='#leads';setTimeout(()=>openLead(g.lead),200)}else if(g.hash)location.hash=g.hash})}
+function nOpen(){if(document.getElementById('npanel'))return nClose();const L=nCompute();const R=nRead();S._nUnread=new Set(L.filter(x=>!R.has(x.id)).map(x=>x.id));
+  L.forEach(x=>R.add(x.id));nSaveRead(R,new Set(L.map(x=>x.id)));
+  const P=document.createElement('div');P.id='npanel';P.className='npanel';document.body.appendChild(P);nPanelFill(P);
+  const bd=document.querySelector('#bell .nbadge');if(bd)bd.classList.add('hide');S._nPrev=0;
+  setTimeout(()=>{document.addEventListener('mousedown',nOutside,true);document.addEventListener('keydown',nEsc,true)},0)}
+function nOutside(e){const P=document.getElementById('npanel');if(!P)return;if(P.contains(e.target)||e.target.closest('#bell'))return;nClose()}
+function nEsc(e){if(e.key==='Escape')nClose()}
+function nClose(){const P=document.getElementById('npanel');if(P){P.classList.add('out');setTimeout(()=>P.remove(),160)}S._nUnread=null;document.removeEventListener('mousedown',nOutside,true);document.removeEventListener('keydown',nEsc,true)}
+(function(){const b=document.getElementById('bell');if(b)b.onclick=nOpen;setInterval(()=>{try{bellUpdate()}catch(e){}},60000)})();
+
 /* ===== запуск ===== */
 async function init(){
   try{const m=localStorage.getItem('vg-mode');if(m)S.mode=m}catch(e){}
@@ -4667,6 +4772,7 @@ async function init(){
 }
 let viewerDone=false;
 function afterData(){
+  S._nDirty=true;
   try{splashCheck();paidCheck();bonusCheck();assignClientNos()}catch(e){}
   if(!viewerDone&&S.uid&&S.fresh.viewers&&S.canWrite){viewerDone=true;const v=S.viewers[S.uid];const d=today();
     const login=emailToLogin(S.email);
