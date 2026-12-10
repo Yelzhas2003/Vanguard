@@ -945,8 +945,8 @@ details.more[open]{padding-bottom:4px}
 .ma-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 18px}
 .ma-head h2{margin:0;font-size:30px;letter-spacing:-.02em}.ma-head .psub{margin-top:4px}
 .ma-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ma-ctl .select{width:auto;min-width:200px}
-.ma-att{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:rgba(232,116,59,.12);border:1px solid rgba(232,116,59,.45);font-size:14px;line-height:1.45}
-.ma-att>i{flex:none;width:10px;height:10px;border-radius:50%;background:#E8743B;box-shadow:0 0 0 4px rgba(232,116,59,.2)}
+.ma-att{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:rgba(232,163,59,.12);border:1px solid rgba(232,163,59,.45);font-size:14px;line-height:1.45}
+.ma-att>i{flex:none;width:10px;height:10px;border-radius:50%;background:#E8A33B;box-shadow:0 0 0 4px rgba(232,163,59,.2)}
 .ma-row{display:grid;gap:16px;margin-bottom:16px}.ma-row>*{min-width:0}.ma-ch{flex-wrap:wrap}.ma-r3{grid-template-columns:2fr 1fr}.ma-r2{grid-template-columns:1fr 1fr}
 .ma-main{display:flex!important;align-items:center;gap:26px;padding:22px 26px!important;position:relative;min-height:0}
 .ma-main .ma-center{position:absolute;left:26px;width:168px;top:50%;transform:translateY(-50%)}
@@ -1099,7 +1099,7 @@ h3{letter-spacing:-.012em}
 .tk-smart b{justify-self:end;font-size:26px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tk-sl{grid-column:1/-1;font-size:13.5px;font-weight:650;color:var(--text2)}
 :root[data-theme="glass"] .tk-smart{background:rgba(255,255,255,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 8px 22px rgba(60,15,25,.07)}
-.tk-sech{font-size:20px!important;font-weight:760!important;color:var(--gc,var(--text))!important;letter-spacing:-.015em;margin:0 4px 8px!important}
+.tk-sech{font-size:20px!important;font-weight:760!important;color:var(--text)!important;letter-spacing:-.015em;margin:0 4px 8px!important}
 .tk-sech span{background:transparent!important;color:var(--text2)!important;font-size:15px!important;font-weight:600!important;padding:0!important}
 .tk-grp{border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 :root[data-theme="glass"] .tk-grp{background:rgba(255,255,255,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 8px 22px rgba(60,15,25,.06)}
@@ -1111,26 +1111,26 @@ h3{letter-spacing:-.012em}
 .tk-grp .tk-row.done .tk-dot{background:var(--ok);border-color:var(--ok);color:#fff}
 .tk-grp .tk-title{font-weight:500;font-size:16px}
 .tk-grp .tk-row.done .tk-title{color:var(--text2)}
-.tk-add{border-radius:14px!important}.tk-plus{background:#007AFF!important;color:#fff!important}
+.tk-add{border-radius:14px!important}.tk-plus{background:var(--accent)!important;color:var(--on-accent,#fff)!important}
 @media (max-width:640px){.tk-smarts{grid-template-columns:1fr 1fr;gap:10px}.tk-grp .tk-row .btn{margin-left:38px}}
 /* ===== Моя аналитика — Apple Watch и «Здоровье» ===== */
 :root .kpi.ma-main,:root[data-theme] .kpi.hero.ma-main{background:radial-gradient(120% 140% at 0% 0%,#2a0d18 0%,#0b0709 55%,#050304 100%)!important;backdrop-filter:none!important;color:#fff!important;border:1px solid rgba(255,255,255,.06)!important;box-shadow:0 20px 50px rgba(20,4,10,.35)!important}
 .ma-main *{color:#fff}.ma-main .ma-minis span{color:rgba(255,255,255,.62)!important}.ma-main .ma-center span{color:rgba(255,255,255,.65)!important}
-:root .ma-main .kh>span{color:#FF5C8D!important;font-weight:650}.ma-main .ma-big{color:#fff;text-shadow:0 0 28px rgba(255,45,111,.25)}
-.ma-main .ma-minis b{color:#fff}.ma-main .ma-minis>div:nth-child(1) b{color:#FF7AA8!important}.ma-main .ma-minis>div:nth-child(3) b{color:#B6FF3B!important}
+:root .ma-main .kh>span{color:rgba(255,255,255,.72)!important;font-weight:650}.ma-main .ma-big{color:#fff;text-shadow:0 0 28px rgba(255,45,111,.25)}
+.ma-main .ma-minis b{color:#fff}
 .kpi.ma-main::before,.kpi.ma-main::after,.kpi.ma-sat::before,.kpi.ma-sat::after{display:none!important}
-.ma-ring .bg{opacity:.2!important}.ma-ring .fg{filter:drop-shadow(0 0 6px rgba(255,45,111,.45))}.ma-ring.ok .fg{filter:drop-shadow(0 0 6px rgba(59,227,107,.4))}
-:root .kpi.ma-sat,:root[data-theme] .kpi.ma-sat{backdrop-filter:none!important;background:radial-gradient(120% 140% at 100% 0%,#0f2214 0%,#070a08 60%,#040504 100%)!important;color:#fff!important;border:1px solid rgba(255,255,255,.06)!important}
-.ma-sat *{color:#fff}:root .ma-sat .kh>span{color:#3BE36B!important;font-weight:650}.ma-sat .ma-satl span{color:rgba(255,255,255,.62)!important}.ma-sat .ma-satl b{color:#B6FF3B!important}
+.ma-ring .bg{opacity:.2!important}.ma-ring .fg{filter:drop-shadow(0 0 5px rgba(194,51,95,.35))}.ma-ring.ok .fg{filter:drop-shadow(0 0 5px rgba(30,158,134,.3))}
+:root .kpi.ma-sat,:root[data-theme] .kpi.ma-sat{backdrop-filter:none!important;background:radial-gradient(120% 140% at 100% 0%,#2a0d18 0%,#0b0709 55%,#050304 100%)!important;color:#fff!important;border:1px solid rgba(255,255,255,.06)!important}
+.ma-sat *{color:#fff}:root .ma-sat .kh>span{color:rgba(255,255,255,.72)!important;font-weight:650}.ma-sat .ma-satl span{color:rgba(255,255,255,.62)!important}.ma-sat .ma-satl b{color:#7FD6BF!important}
 .ma-main .kinfo,.ma-sat .kinfo{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important}
 .hk .hk-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;color:var(--hc)}.hk .hk-h .i{width:16px;height:16px;stroke:var(--hc)}.hk .hk-h .kinfo{margin-left:auto}
 .hk .v{font-size:30px;font-weight:760;letter-spacing:-.025em;margin-top:8px}
-.ma-card .ma-ch h3{color:var(--hc,var(--text));font-size:15px;display:flex;align-items:center;gap:8px}
-.ma-card .ma-ch h3::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--hc,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--hc,var(--accent)) 20%,transparent)}
+.ma-card .ma-ch h3{color:var(--text);font-size:15px;display:flex;align-items:center;gap:8px}
+.ma-card .ma-ch h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .ma-bar{height:20px!important}.ma-bar button{border-radius:10px!important}
 .ma-day{border-radius:50%!important;aspect-ratio:1;justify-content:center;padding:0!important}.ma-day b{font-size:13px}.ma-day span{font-size:10.5px}
-.ma-day.l1{background:color-mix(in srgb,#5AC8FA 30%,transparent)!important}.ma-day.l2{background:#5AC8FA!important;color:#fff}.ma-day.l3{background:#007AFF!important;color:#fff}
-.ma-up-r.now .ma-ud{color:#34C759!important}
+.ma-day.l1{background:color-mix(in srgb,var(--accent) 20%,transparent)!important}.ma-day.l2{background:color-mix(in srgb,var(--accent) 58%,#fff)!important;color:#fff}.ma-day.l3{background:var(--accent)!important;color:var(--on-accent,#fff)}
+.ma-up-r.now .ma-ud{color:var(--accent)!important}
 .ma-t{border-collapse:separate}.ma-cap{border-radius:8px!important}
 @media (max-width:560px){.hk .v{font-size:24px}}
 </style>
@@ -1140,7 +1140,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 05:10</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 05:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -4047,7 +4047,7 @@ function viewTasks(){
   const pct=doneWk+openN?Math.round(doneWk/(doneWk+openN)*100):0;
   const ring=`<svg viewBox="0 0 44 44" class="tk-ring"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line2)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pct/100*113).toFixed(1)} 113" transform="rotate(-90 22 22)"/></svg>`;
   const sm=(ic,c,n,l,k)=>`<button class="tk-smart" style="--c:${c}" ${k?'data-tksm="'+k+'"':''}><span class="tk-si">${icon(ic)}</span><b>${n}</b><span class="tk-sl">${l}</span></button>`;
-  const smart=`<div class="tk-smarts">${sm('bell','#FF9500',needMe.length,'Ждут вас','need')}${sm('cal','#007AFF',dueToday,'Сегодня','')}${sm('clock','#FF3B30',overdue,'Просрочено','')}${sm('check','#34C759',doneWk,'Готово за неделю','done')}</div>`;
+  const smart=`<div class="tk-smarts">${sm('bell','#E8A33B',needMe.length,'Ждут вас','need')}${sm('cal','var(--accent)',dueToday,'Сегодня','')}${sm('clock','#C2410C',overdue,'Просрочено','')}${sm('check','#0F766E',doneWk,'Готово за неделю','done')}</div>`;
   const head=smart+`<div class="tk-head"><div class="tk-prog">${ring}<div><div class="tk-big">${needMe.length?needMe.length+' '+plural(needMe.length,'задача ждёт','задачи ждут','задач ждут')+' вас':openN?'Всё под контролем':'Задач нет'}</div>
       <div class="small muted">${openN} в работе · ${doneWk} готово за неделю${overdue?` · <b style="color:var(--danger)">${overdue} просрочено</b>`:''}${dueToday?` · <b style="color:var(--warn)">${dueToday} на сегодня</b>`:''}</div></div></div>
     ${seg('tkf',opts,f)}</div>`;
@@ -4067,9 +4067,9 @@ function viewTasks(){
         ${t.declined?`<div class="tk-note err">Отказ: ${esc(t.declineReason||'—')}</div>`:''}${t.returnNote&&t.status!=='done'?`<div class="tk-note warn">Вернули: ${esc(t.returnNote)}</div>`:''}
         ${t.desc?`<div class="tk-desc">${esc(t.desc.length>160?t.desc.slice(0,160)+'…':t.desc)}</div>`:''}</div>
       ${main?`<button class="btn sm ${main[2]==='pri'?'pri':''} tk-mainbtn" data-tact="${main[0]}" data-tid="${t.id}" ${S.canWrite?'':'disabled'}>${main[1]}</button>`:''}${other.map(x=>`<button class="btn sm ghost" data-tact="${x[0]}" data-tid="${t.id}" ${S.canWrite?'':'disabled'}>${x[1]}</button>`).join('')}</div>`};
-  const GC={need:'#FF9500',work:'#007AFF',rev:'#AF52DE'};
+  const GC={need:'#E8A33B',work:'var(--accent)',rev:'color-mix(in srgb,var(--accent) 45%,#fff)'};
   const sec=([n,L,k])=>L.length?`<div class="tk-sec" id="tks-${k}" style="--gc:${GC[k]}"><div class="tk-sech">${n}<span>${L.length}</span></div><div class="tk-grp">${L.map(row).join('')}</div></div>`:'';
-  const body=groups.map(sec).join('')+(done.length?`<div class="tk-sec" id="tks-done" style="--gc:#34C759"><button class="tk-sech tk-toggle" data-act="tkDone">Готово<span>${done.length}</span><i>${S.tk.done?'скрыть':'показать'}</i></button>${S.tk.done?'<div class="tk-grp">'+done.slice(0,30).map(row).join('')+'</div>':''}</div>`:'');
+  const body=groups.map(sec).join('')+(done.length?`<div class="tk-sec" id="tks-done" style="--gc:#0F766E"><button class="tk-sech tk-toggle" data-act="tkDone">Готово<span>${done.length}</span><i>${S.tk.done?'скрыть':'показать'}</i></button>${S.tk.done?'<div class="tk-grp">'+done.slice(0,30).map(row).join('')+'</div>':''}</div>`:'');
   return head+add+(list.length?body:`<div class="card empty"><b>${f==='mine'?'Вам пока ничего не поручили':'Задач пока нет'}</b>Напишите задачу в строке сверху и нажмите Enter — она сразу уйдёт исполнителю.</div>`);
 }
 async function quickTask(){
@@ -4458,7 +4458,7 @@ function myAnData(me){
   return {ms,earn,paid,byRole,byCity,cm,days,good,bad,closedN:closed.length,openN:mineC.length-closed.length,due,earned,paidAll,potential,jrGive,period,cur,lost:lostCl.reduce((a,c)=>a+lostOf(c),0),lostN:lostCl.length,bonus:bs.reduce((a,b)=>a+num(b.amount),0),bonusN:bs.length,freeH,
     mineC:mineC.filter(c=>!c.archived).sort((a,b)=>String(b.examDate||'').localeCompare(String(a.examDate||''))),lostOf}}
 /* ===== «Моя аналитика»: круг потенциала, довольные, KPI за период, воронка, календарь нагрузки, заработок, города, клиенты ===== */
-const MA_ST=[{id:'good',name:'Довольные',color:'#0F766E'},{id:'bad',name:'Возврат',color:'#C2410C'},{id:'process',name:'Дата утверждена',color:'#2F6FE4'},{id:'retake',name:'Пересдача',color:'#A08CD8'},{id:'decide',name:'Нужно решить',color:'#E8743B'},{id:'nodate',name:'Без даты',color:'#B9ADB2'}];
+const MA_ST=[{id:'good',name:'Довольные',color:'#0F766E'},{id:'bad',name:'Возврат',color:'#C2410C'},{id:'process',name:'Дата утверждена',color:'var(--accent)'},{id:'retake',name:'Пересдача',color:'color-mix(in srgb,var(--accent) 45%,#fff)'},{id:'decide',name:'Нужно решить',color:'#E8A33B'},{id:'nodate',name:'Без даты',color:'#B9ADB2'}];
 function maGroup(c){if(isClosed(c))return closedOutcome(c)==='bad'?'bad':'good';const s=statusById(c.status).id;if(s==='retake')return 'retake';if(s==='decide')return 'decide';if(s==='process'&&c.examDate)return 'process';return 'nodate'}
 function maRange(per){const t=today();if(per==='week'){const s=mondayOf(t);return {s,e:t,ps:addDays(s,-7),pe:addDays(t,-7),cmp:'к прошлой неделе'}}
   if(per==='month'){const s=t.slice(0,8)+'01';let [y,m]=t.slice(0,7).split('-').map(Number);m--;if(m<1){m=12;y--}const pm=y+'-'+pad(m);const dim=new Date(y,m,0).getDate();const d=Math.min(Number(t.slice(8)),dim);
@@ -4489,7 +4489,7 @@ function maExamDays(D){const out={};D.C.forEach(c=>{if(isClosed(c))return;const 
   if(s==='process'&&c.examDate)(out[c.examDate]=out[c.examDate]||[]).push({c,t:c.examTime||'',k:'экзамен'});
   if(s==='retake'&&c.retake&&c.retake.date)(out[c.retake.date]=out[c.retake.date]||[]).push({c,t:c.retake.time||'',k:'пересдача'})});return out}
 function maRing(pct,size,stroke,cls){const r=(size-stroke)/2,L=2*Math.PI*r;const p=Math.max(0,Math.min(100,pct||0));const gid='mg'+(cls||'x').replace(/\W/g,'');
-  const G=cls==='ok'?['#3BE36B','#B6FF3B']:['#FF2D6F','#FF7AA8'];
+  const G=cls==='ok'?['#1E9E86','#5FC7AE']:['#C2335F','#F08AAE'];
   return `<svg class="ma-ring ${cls||''}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset="1" stop-color="${G[1]}"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" class="bg" stroke-width="${stroke}" fill="none" style="stroke:${G[0]}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" class="fg" stroke-width="${stroke}" fill="none" style="stroke:url(#${gid})" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L*(1-p/100)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
 function ii(t){return `<span class="kinfo" tabindex="0" aria-label="Как считается">i<span class="kpop">${t}</span></span>`}
 function viewMyAn(){
@@ -4522,7 +4522,7 @@ function viewMyAn(){
   const avg=D.closed.length?Math.round(D.earned/D.closed.length):0;
   const bIn=D.bns.filter(b=>inR(b.date,R.s,R.e));const bSum=bIn.reduce((a,b)=>a+num(b.amount),0);
   const lostC=D.closed.filter(c=>closedOutcome(c)==='bad'&&inR(closedDate(c),R.s,R.e));const lost=lostC.reduce((a,c)=>a+D.lostOf(c),0);
-  const HK=[['coins','#FF2D55'],['user','#AF52DE'],['gift','#FF9500'],['undo','#FF3B30']];let hki=0;
+  const HK=[['coins','var(--accent)'],['user','var(--accent)'],['gift','#E8A33B'],['undo','#C2410C']];let hki=0;
   const k4=(l,v,sub,tip,cls)=>{const [ic,c]=HK[hki++%4];return `<div class="kpi ma-k hk" style="--hc:${c}"><div class="hk-h">${icon(ic)}<span>${l}</span>${ii(tip)}</div><div class="v ${cls||''}">${v}</div><div class="ma-ks">${sub}</div></div>`};
   const kp=`<div class="ma-kpis">${k4('Заработано за '+perW,money(eNow),dl,MA.per==='all'?'Твоя доля по сделкам, закрытым за всё время.':'Твоя доля по сделкам, закрытым с '+dshow(R.s)+' по сегодня. Сравнение — с тем же отрезком прошлого '+(MA.per==='month'?'месяца ('+dshow(R.ps).slice(0,5)+'–'+dshow(R.pe).slice(0,5)+')':'недели')+'.')}
     ${k4('В среднем с клиента',money(avg),D.closed.length+' '+plural(D.closed.length,'закрытая сделка','закрытые сделки','закрытых сделок'),'Заработано за всё время ÷ количество закрытых сделок.')}
@@ -4531,7 +4531,7 @@ function viewMyAn(){
   /* 5 — воронка */
   const FC=D.C.filter(c=>!isClosed(c)||inR(closedDate(c),R.s,R.e));const cnt={};MA_ST.forEach(s=>cnt[s.id]=0);FC.forEach(c=>cnt[maGroup(c)]++);
   const fs=MA_ST.filter(s=>cnt[s.id]);
-  const fun=`<div class="card ma-card" style="--hc:#FF2D55"><div class="ma-ch"><h3>Воронка клиентов · ${FC.length}</h3>${ii('Все клиенты в работе + закрытые за выбранный период. Нажмите на цвет — таблица ниже покажет только этих клиентов.')}</div>
+  const fun=`<div class="card ma-card"><div class="ma-ch"><h3>Воронка клиентов · ${FC.length}</h3>${ii('Все клиенты в работе + закрытые за выбранный период. Нажмите на цвет — таблица ниже покажет только этих клиентов.')}</div>
     ${fs.length?`<div class="ma-bar">${fs.map(s=>`<button style="flex:${cnt[s.id]};background:${s.color}" data-ma-f="${s.id}" title="${s.name}: ${cnt[s.id]}"></button>`).join('')}</div>
     <div class="ma-leg">${fs.map(s=>`<button data-ma-f="${s.id}" class="${MA.f===s.id?'on':''}"><i style="background:${s.color}"></i>${s.name} <b>${cnt[s.id]}</b></button>`).join('')}</div>`:'<div class="small muted">Клиентов пока нет</div>'}</div>`;
   /* 6 — календарь + ближайшие */
@@ -4539,12 +4539,12 @@ function viewMyAn(){
   const n14=days.reduce((a,d)=>a+(ED[d]||[]).length,0);const wd0=(new Date(today()+'T00:00:00').getDay()+6)%7;
   const lvl=n=>n>=3?3:n;const pk=days.reduce((b,d)=>(ED[d]||[]).length>((ED[b]||[]).length)?d:b,days[0]);const pkL=ED[pk]||[];
   const WDF=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
-  const cal=`<div class="card ma-card" style="--hc:#5AC8FA"><div class="ma-ch"><h3>Календарь нагрузки</h3><span class="small muted">${n14} ${plural(n14,'экзамен','экзамена','экзаменов')} за 2 недели</span></div>
+  const cal=`<div class="card ma-card"><div class="ma-ch"><h3>Календарь нагрузки</h3><span class="small muted">${n14} ${plural(n14,'экзамен','экзамена','экзаменов')} за 2 недели</span></div>
     <div class="ma-cal">${[0,1,2,3,4,5,6].map(i=>`<div class="ma-wd">${WD[(wd0+i)%7]}</div>`).join('')}${days.map(d=>{const L=ED[d]||[];return `<div class="ma-day l${lvl(L.length)} ${d===today()?'today':''}" ${L.length?`title="${esc(L.map(x=>(x.t?x.t+' ':'')+(x.c.no?'#'+x.c.no+' ':'')+x.c.name+' · '+x.k).join('\n'))}"`:''}><b>${Number(d.slice(8))}</b><span>${L.length||'—'}</span></div>`}).join('')}</div>
     <div class="small muted" style="margin-top:10px">${pkL.length?`Пик — ${WDF[(new Date(pk+'T00:00:00').getDay()+6)%7]} ${dshow(pk).slice(0,5)}: ${pkL.length} ${plural(pkL.length,'экзамен','экзамена','экзаменов')} (${pkL.map(x=>esc(x.c.name)).join(', ')})`:'Ближайшие 2 недели экзаменов нет'}</div></div>`;
   const fut=Object.keys(ED).filter(d=>d>=today()).sort().slice(0,5);
   const dl2=d=>d===today()?'Сегодня':d===addDays(today(),1)?'Завтра':WD[(new Date(d+'T00:00:00').getDay()+6)%7]+' '+Number(d.slice(8));
-  const up=`<div class="card ma-card" style="--hc:#34C759"><div class="ma-ch"><h3>Ближайшие экзамены</h3>${ii('Ближайшие 5 дней с экзаменами и пересдачами. Справа — твоя примерная доля за день.')}</div>
+  const up=`<div class="card ma-card"><div class="ma-ch"><h3>Ближайшие экзамены</h3>${ii('Ближайшие 5 дней с экзаменами и пересдачами. Справа — твоя примерная доля за день.')}</div>
     ${fut.length?fut.map(d=>{const L=ED[d];return `<div class="ma-up-r ${d===today()?'now':''}"><span class="ma-ud">${dl2(d)}</span><span class="grow">${L.map(x=>`<span class="click" data-cid="${x.c.id}">${x.c.no?'#'+x.c.no+' ':''}<b>${esc(x.c.name)}</b></span>`).join(', ')} · ${esc([...new Set(L.map(x=>CITY_NAME[x.c.city]||''))].join(', '))}</span><span class="ma-us">≈ ${money(L.reduce((a,x)=>a+D.full(x.c),0))}</span></div>`}).join(''):'<div class="small muted">Впереди экзаменов нет</div>'}</div>`;
   /* 7 — графики */
   const ms=myMonths(12);const eM={},pM={};ms.forEach(m=>{eM[m]=0;pM[m]=0});D.ev.forEach(x=>{const m=String(x.d).slice(0,7);if(m in eM)eM[m]+=x.a});D.pays.forEach(x=>{const m=x.d.slice(0,7);if(m in pM)pM[m]+=x.a});
@@ -4552,8 +4552,8 @@ function viewMyAn(){
   const byC={};D.ev.forEach(x=>{const c=x.c.city||'—';byC[c]=(byC[c]||0)+x.a});
   const cs=Object.entries(byC).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);let csL=cs.slice(0,4);if(cs.length>4)csL.push(['__rest',cs.slice(4).reduce((a,x)=>a+x[1],0)]);
   const zero=CITIES.filter(c=>!byC[c.id]).map(c=>c.name);const cTot=cs.reduce((a,x)=>a+x[1],0);S._maC=csL;
-  const ch=`<div class="ma-row ma-r2"><div class="card ma-card" style="--hc:#FF9500"><div class="ma-ch"><h3>Заработано и выплачено</h3><span class="small muted">только месяцы с работой</span></div>${MS.length?'<div class="cv" style="height:250px"><canvas id="ch-ma-earn"></canvas></div>':'<div class="small muted">Пока нет данных</div>'}</div>
-    <div class="card ma-card" style="--hc:#AF52DE"><div class="ma-ch"><h3>По городам</h3>${ii('Твой заработок за всё время по городам клиентов.')}</div>${cs.length?`<div class="ma-cities"><div class="ma-donut"><canvas id="ch-ma-city" width="160" height="160"></canvas><div class="ma-center"><b>${cs.length}</b><span>${plural(cs.length,'город','города','городов')}</span></div></div>
+  const ch=`<div class="ma-row ma-r2"><div class="card ma-card"><div class="ma-ch"><h3>Заработано и выплачено</h3><span class="small muted">только месяцы с работой</span></div>${MS.length?'<div class="cv" style="height:250px"><canvas id="ch-ma-earn"></canvas></div>':'<div class="small muted">Пока нет данных</div>'}</div>
+    <div class="card ma-card"><div class="ma-ch"><h3>По городам</h3>${ii('Твой заработок за всё время по городам клиентов.')}</div>${cs.length?`<div class="ma-cities"><div class="ma-donut"><canvas id="ch-ma-city" width="160" height="160"></canvas><div class="ma-center"><b>${cs.length}</b><span>${plural(cs.length,'город','города','городов')}</span></div></div>
       <div class="ma-cl">${csL.map(([k,v],i)=>`<div><i data-ci="${i}"></i><span class="grow">${k==='__rest'?'Остальные':esc(CITY_NAME[k]||k)}</span><b>${Math.round(v/cTot*100)}%</b><span class="muted">≈ ${money(v)}</span></div>`).join('')}${zero.length?`<div class="muted small" style="margin-top:4px">${zero.join(', ')} — 0</div>`:''}</div></div>`:'<div class="small muted">Пока нет закрытых сделок</div>'}</div></div>`;
   /* 8 — таблица */
   const grpF={wait:c=>['process','nodate'].includes(maGroup(c)),retake:c=>maGroup(c)==='retake',closed:c=>isClosed(c),decide:c=>maGroup(c)==='decide',att:c=>att.includes(c)};
