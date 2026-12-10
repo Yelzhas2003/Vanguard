@@ -1070,6 +1070,26 @@ h3{letter-spacing:-.012em}
 @media (max-width:1200px){.an-tiles{grid-template-columns:repeat(3,1fr)}.an-row3{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.an-top,.an-row2,.an-row3{grid-template-columns:1fr}.an-tiles{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.an-hero{font-size:32px}.an-fh .an-spark{display:none}.an-bub{grid-template-columns:repeat(3,1fr);row-gap:14px}.an-rings{width:124px;height:124px}.an-t .v{font-size:20px}.an-er{grid-template-columns:22px 1fr 70px 26px 34px}}
+
+/* мобильная подгонка аналитики: ничего не вылезает за край */
+.an-tiles>*,.an-top>*,.kpis>*,.charts>*{min-width:0}
+.an-hero{min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .an-tiles{grid-template-columns:1fr;gap:10px}
+  .an-t{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:12px;padding:14px 16px!important}
+  .an-t .kh{grid-column:1/-1}.an-t .v{grid-column:1;margin:4px 0 2px;font-size:22px}
+  .an-t .an-tb{display:contents}.an-t .an-ts{grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .an-t .an-spark{grid-column:2;grid-row:2/4;align-self:center;width:96px;height:40px}
+  .an-flow{padding:18px!important}.an-hero{font-size:30px}.an-fl{grid-template-columns:1fr 1fr}
+  .an-ringc{padding:18px!important}.an-rw{gap:14px}.an-rl b{font-size:18px}
+  .an-tm{min-height:0}.an-tc{min-width:calc(50% - 3px)}
+}
+
+@media (max-width:640px){
+  .charts{grid-template-columns:minmax(0,1fr)!important}
+  .tp-ch{flex-wrap:wrap;row-gap:10px}.tp-ch>.grow{flex:1 1 calc(100% - 56px);min-width:0}
+  .tp-ch .tp-due{flex:1;margin-left:52px}.tp-ch .btn{flex:none}
+}
 </style>
 </head>
 <body>
@@ -1077,7 +1097,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 04:10</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 04:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -3053,8 +3073,9 @@ function viewAnalytics(){
   /* 1. Поток денег закрытых сделок */
   const gross=f.closedSum+f.refund;const parts=[{k:'refund',n:'Возвраты',v:f.refund,c:'var(--an-ref)'},{k:'team',n:'Команде',v:f.team,c:'var(--an-team)'},{k:'bonus',n:'Бонусы',v:f.bonus,c:'var(--an-bon)'},{k:'net',n:'Чистые Vanguard',v:Math.max(0,f.net),c:'var(--accent)'}].filter(x=>x.v>0);
   const pct=v=>gross?Math.round(v/gross*100):0;
-  const flow=`<div class="card an-flow"><div class="an-fh"><div><div class="an-lbl">Чистые Vanguard ${perW} ${ii('Закрытые сделки периода после возвратов − доля команды − бонусы игрокам. Расходы — во вкладке «Расходы».')}</div>
-      <div class="an-hero"><span class="vn">${money(f.net)}</span>${anDelta(E('net'))}</div><div class="small muted">из ${money(gross)} по ${f.closedN} ${plural(f.closedN,'закрытой сделке','закрытым сделкам','закрытым сделкам')}</div></div>${sp('net')}</div>
+  const gD=q?pctDelta(gross,q.closedSum+q.refund):undefined;
+  const flow=`<div class="card an-flow"><div class="an-fh"><div><div class="an-lbl">Закрытые сделки ${perW} ${ii('Сумма всех сделок, закрытых в этом периоде, до возвратов. Полоса ниже показывает, куда ушли эти деньги: возвраты, команда, бонусы и чистые Vanguard.')}</div>
+      <div class="an-hero"><span class="vn">${money(gross)}</span>${anDelta(gD)}</div><div class="small muted">${f.closedN} ${plural(f.closedN,'закрытая сделка','закрытые сделки','закрытых сделок')} · чистые Vanguard <b style="color:var(--text)">${money(f.net)}</b>${gross?' · '+pct(Math.max(0,f.net))+'%':''}</div></div>${spark(SR.ts.map(x=>x.closedSum+x.refund))}</div>
     ${gross?`<div class="an-split">${parts.map(x=>`<div style="flex:${x.v};--c:${x.c}" title="${x.n}: ${money(x.v)} · ${pct(x.v)}%"><span>${pct(x.v)>=8?pct(x.v)+'%':''}</span></div>`).join('')}</div>
     <div class="an-fl">${parts.map(x=>`<div><i style="background:${x.c}"></i><span>${x.n}</span><b>${money(x.v)}</b><em>${pct(x.v)}%</em></div>`).join('')}</div>`:'<div class="small muted" style="margin-top:14px">За этот период закрытых сделок нет</div>'}
     ${f.curator?`<div class="tiny muted" style="margin-top:8px">В «Команде» — куратор IELTS: ${money(f.curator)}</div>`:''}</div>`;
@@ -3069,7 +3090,7 @@ function viewAnalytics(){
     ${T('wallet','Банк Vanguard',money(f.bank),'bank',f.bankN+' '+plural(f.bankN,'клиент','клиента','клиентов'),'Деньги получены (за вычетом возвратов): экзамен прошёл, сделка открыта или закрыта в этом периоде.',true)}
     ${T('stack','Оборот',money(f.turnover),'turnover','без вычета возвратов','Все деньги клиентов в банке, без вычета возвратов (без «Ожидается»).')}
     ${T('layers','Выручка '+perW,'<span class="vn">'+money(f.revenue)+'</span>'+(f.revList.length?' <button class="kbtn" data-act="revList">клиенты ▸</button>':''),'revenue','экзаменов: '+f.revN,'Экзамен в этом периоде и уже прошёл. Оплата частями (50/50, 60/40, 40/30/30): в день экзамена — всё, кроме последнего платежа; последний платёж — когда сделка закрыта.')}
-    ${T('check','Закрытые сделки',money(f.closedSum),'closedSum',f.closedN+' '+plural(f.closedN,'сделка','сделки','сделок'),'Закрыто в этом периоде, уже за вычетом возвратов.')}
+    ${T('coins','Чистые Vanguard',money(f.net),'net',(f.bonus?'с вычетом бонусов':'после команды'),'Закрытые сделки периода после возвратов − доля команды − бонусы игрокам. Расходы — во вкладке «Расходы».')}
     ${T('users','Клиентов',nfmt(f.clients),'clients','в банке '+f.bankN+' · ждут '+f.waitN,'Клиенты в банке периода + все, у кого экзамен ещё впереди.')}
   </div>
   <div class="tiny muted" style="margin:-6px 2px 18px">Мини-графики — последние 12 ${a.series==='decade'?'десятидневок':'месяцев'}.${q?` Стрелки — к прошлому периоду (${dshow(pr.start)} – ${dshow(pr.end)}).`:''} Экзамен считается прошедшим, когда наступили его дата и время.</div>`;
