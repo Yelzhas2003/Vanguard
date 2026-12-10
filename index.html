@@ -2,7 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Vanguard CRM</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
@@ -857,7 +859,7 @@ details.more[open]{padding-bottom:4px}
 .tk-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:8px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:inset 3px 0 0 var(--sc)}
 .tk-row:hover{transform:translateY(-1px);box-shadow:inset 3px 0 0 var(--sc),0 8px 20px rgba(0,0,0,.08)}
 .tk-row.done{opacity:.6}.tk-row.done .tk-title{text-decoration:line-through}
-.tk-go{width:30px;height:30px;border-radius:50%;border:2px solid var(--sc);background:transparent;color:var(--sc);display:grid;place-items:center;flex:none;cursor:pointer;font-weight:800;transition:all .2s;margin-top:1px}
+.tk-go{width:30px;height:30px;border-radius:50%;border:2px solid var(--sc);background:transparent;color:var(--sc);display:grid;place-items:center;flex:none;cursor:pointer;font-weight:800;transition:transform .2s var(--ease-out),background-color .2s,color .2s,border-color .2s;margin-top:1px}
 .tk-go:hover{background:var(--sc);color:#fff;transform:scale(1.08)}
 .tk-dot{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line2);display:grid;place-items:center;flex:none;color:var(--ok);font-weight:800}
 .tk-row.done .tk-dot{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
@@ -981,6 +983,59 @@ details.more[open]{padding-bottom:4px}
 .ma-th{cursor:pointer;user-select:none}.ma-cap{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
 @media (max-width:900px){.ma-r3,.ma-r2{grid-template-columns:1fr}.ma-kpis{grid-template-columns:1fr 1fr}.ma-head{align-items:flex-start}}
 @media (max-width:560px){.ma-main{flex-direction:column;align-items:flex-start!important}.ma-main .ma-center{left:26px;top:22px;transform:none;height:168px}.ma-minis{grid-template-columns:1fr 1fr}.ma-big{font-size:30px}.ma-cities{flex-direction:column;align-items:flex-start}.ma-head h2{font-size:26px}}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+/* ===== iOS-слой: ощущение нативного приложения (цвета и логика не меняются) ===== */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+button,a,[role="button"],.btn,.iconbtn,.chip,.seg button,label,select,summary,tr.click,.click{touch-action:manipulation}
+button,[role="button"],.btn,.iconbtn,.seg button,.tp-tabs button,.ma-chips button,.side a,.side button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* мгновенный отклик на нажатие — как в iOS */
+.btn,.iconbtn,.seg button,.tp-tabs button,.ma-chips button,.ma-leg button,.side a,.nitem,.kpi,.tp-card .tp-row{transition-property:transform,background-color,border-color,color,box-shadow,opacity;transition-duration:.16s;transition-timing-function:var(--ease-out)}
+.btn:active,.iconbtn:active,.seg button:active,.tp-tabs button:active,.ma-chips button:active,.side a:active{transform:scale(.96)}
+.nitem:active{transform:scale(.985)}
+tr.click:active td,.tp-row:active{background-color:color-mix(in srgb,var(--accent) 6%,transparent)}
+/* поля ввода: на телефоне 16px, чтобы iOS не приближал страницу */
+@media (pointer:coarse){input,select,textarea,.input,.select{font-size:16px!important}}
+/* типографика Apple: крупные заголовки плотнее, мелкий текст свободнее */
+h1,h2,.phead h2,.ma-head h2{letter-spacing:-.022em;line-height:1.12}
+h3{letter-spacing:-.012em}
+.kpi .v,.tp-due,.ma-big,.tb-big,.tp-hero .v{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.t td,.t th,.tp-am{font-variant-numeric:tabular-nums}
+.small,.tiny{letter-spacing:.005em}
+/* окна: на компьютере — мягкое появление, на телефоне — шторка снизу */
+.ov{opacity:0;transition:opacity .22s var(--ease-out)}
+.ov.in{opacity:1}
+.ov .modal{opacity:0;transform:translateY(8px) scale(.965);transition:transform .26s var(--ease-out),opacity .2s var(--ease-out)}
+.ov.in .modal{opacity:1;transform:none}
+.ov.out{opacity:0;transition:opacity .16s var(--ease-out)}
+.ov.out .modal{transform:scale(.97);transition:transform .16s var(--ease-out)}
+.sheet-grab{display:none}
+.ov .modal .mb,.npanel .nlist{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){
+  .ov{align-items:flex-end!important;padding:0!important;overflow:hidden!important}
+  .ov .modal{max-width:none!important;width:100%;max-height:calc(100dvh - 44px)!important;min-height:0!important;border-radius:22px 22px 0 0!important;padding-bottom:env(safe-area-inset-bottom);margin:0!important;opacity:1;transform:translateY(100%);transition:transform .44s var(--ease-drawer)}
+  .ov.in .modal{transform:translateY(0)}
+  .ov.out{opacity:0;transition:opacity .18s linear .12s}
+  .ov.out .modal{transform:translateY(100%)!important;opacity:1;transition:transform .3s var(--ease-drawer)}
+  .sheet-grab{display:block;width:38px;height:5px;border-radius:3px;background:currentColor;opacity:.22;margin:8px auto -2px;flex:none;cursor:grab;touch-action:none}
+  .ov .modal .mh{touch-action:none;cursor:grab}
+  .ov .modal .mb{overflow-y:auto}
+}
+/* боковое меню на телефоне выезжает по кривой iOS */
+@media (max-width:900px){.side{transition:transform .42s var(--ease-drawer)!important;padding-top:env(safe-area-inset-top)}}
+/* вырез экрана и «домашняя полоска» */
+.top{padding-top:env(safe-area-inset-top)}
+.toasts{bottom:calc(24px + env(safe-area-inset-bottom))}
+.toast{animation:toastIn .32s var(--ease-out)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.npanel{transform-origin:top right}
+/* меньше движения — если так настроено в iPhone */
+@media (prefers-reduced-motion:reduce){
+  .ov .modal,.ov.in .modal,.ov.out .modal{transform:none!important;transition:opacity .15s!important}
+  .ov .modal{opacity:0}.ov.in .modal{opacity:1}
+  .btn:active,.iconbtn:active,.seg button:active{transform:none}
+  .toast{animation:none}.ma-ring .fg{transition:none}
+}
+@media (prefers-reduced-transparency:reduce){.ov .modal,.top,.npanel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 </style>
 </head>
 <body>
@@ -988,7 +1043,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 21:20</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 02:40</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1328,16 +1383,36 @@ function toast(msg,undo){
 let modalStack=[];
 function openModal(html,{cls='',onClose}={}){
   const ov=document.createElement('div');ov.className='ov';
-  ov.innerHTML='<div class="modal '+cls+'">'+html+'</div>';
+  ov.innerHTML='<div class="modal '+cls+'"><div class="sheet-grab" aria-hidden="true"></div>'+html+'</div>';
   ov.addEventListener('mousedown',e=>{if(e.target===ov)closeModal()});
   $('#modals').appendChild(ov);modalStack.push({ov,onClose});
   document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>ov.classList.add('in'));
+  try{sheetDrag(ov,ov.firstChild)}catch(e){}
   return ov.firstChild;
 }
 function closeModal(){
   const m=modalStack.pop();if(!m)return;
-  m.ov.remove();if(m.onClose)m.onClose();
+  const ov=m.ov;ov.classList.remove('in');ov.classList.add('out');ov.style.pointerEvents='none';
+  const md=ov.firstChild;if(md&&md.style.transform){md.style.transition='';md.style.transform=''}
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>ov.remove(),reduce?120:isSheet()?320:180);
+  if(m.onClose)m.onClose();
   if(!modalStack.length)document.body.style.overflow='';
+}
+/* iOS: на телефоне окна — это «шторки» снизу; их можно смахнуть вниз за ручку или заголовок */
+function isSheet(){return matchMedia('(max-width:640px)').matches}
+function sheetDrag(ov,md){
+  let y0=0,dy=0,t0=0,hist=[],on=false,id=null;
+  const start=e=>{if(!isSheet()||e.button>0)return;const h=e.target.closest('.sheet-grab,.mh');if(!h||e.target.closest('button,input,select,textarea,a'))return;
+    on=true;id=e.pointerId;y0=e.clientY;dy=0;hist=[{y:e.clientY,t:performance.now()}];md.style.transition='none';try{md.setPointerCapture(id)}catch(x){}};
+  const move=e=>{if(!on||e.pointerId!==id)return;let d=e.clientY-y0;if(d<0)d=-(Math.abs(d)*0.55*60)/(60+0.55*Math.abs(d));dy=d;md.style.transform='translateY('+d+'px)';
+    hist.push({y:e.clientY,t:performance.now()});if(hist.length>6)hist.shift()};
+  const end=e=>{if(!on||e.pointerId!==id)return;on=false;const a=hist[0],b=hist[hist.length-1];const v=b&&a&&b.t>a.t?(b.y-a.y)/(b.t-a.t):0;
+    md.style.transition='';
+    if(dy>Math.min(160,(md.offsetHeight||600)*0.3)||v>0.6){md.style.transform='translateY('+dy+'px)';requestAnimationFrame(()=>{const i=modalStack.findIndex(x=>x.ov===ov);if(i===modalStack.length-1)closeModal();else{md.style.transform=''}})}
+    else md.style.transform=''};
+  md.addEventListener('pointerdown',start);md.addEventListener('pointermove',move);md.addEventListener('pointerup',end);md.addEventListener('pointercancel',end);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalStack.length)closeModal()});
 function ask(title,text,okText='Удалить',danger=true){
