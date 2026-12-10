@@ -934,6 +934,12 @@ details.more[open]{padding-bottom:4px}
 :root[data-theme="glass"] .npanel{background:rgba(255,248,246,.82);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-color:rgba(255,255,255,.7)}
 :root[data-theme="dark"] .npanel{box-shadow:0 18px 50px rgba(0,0,0,.5)}
 @media (max-width:640px){.npanel{top:58px;right:8px;left:8px;width:auto;max-height:78vh}}
+.mp-late{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:650;background:rgba(220,60,60,.12);color:var(--danger,#c0392b);vertical-align:2px}
+.mp-late.soft{background:rgba(233,150,40,.14);color:#b86e0e}
+.mp-card{max-width:860px}
+.mp-mon{display:flex;justify-content:space-between;font-size:12.5px;font-weight:650;color:var(--text2);padding:14px 2px 6px;border-bottom:1px solid var(--line)}
+.mp-pay{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.mp-pay:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -941,7 +947,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 09.12 · 06:25</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 17:50</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1480,7 +1486,8 @@ function render(){
   if(r==='tasks')bindTasks(v);
   if(r==='payouts'){const g=$('[data-seg="paymode"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay.mode=b.dataset.v;S.pay.open={};render()}}
   if(r==='payouts'){[['tpview','tv'],['tpcf','cf']].forEach(([n,k])=>{const g=$('[data-seg="'+n+'"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay[k]=b.dataset.v;render()}});
-    $$('[data-tptab]',v).forEach(b=>b.onclick=()=>{S.pay.tab=S.pay.tab||{};S.pay.tab[b.dataset.tptab]=b.dataset.v;render()})}
+    $$('[data-tptab]',v).forEach(b=>b.onclick=()=>{S.pay.tab=S.pay.tab||{};S.pay.tab[b.dataset.tptab]=b.dataset.v;render()});
+    const msk=$('#my-sk',v);if(msk)msk.onchange=()=>{S.pay.sk=msk.value;render()}}
   if(r==='settings')$$('[data-wag]',v).forEach(x=>x.onchange=()=>waToggleGroup(x.dataset.wag,x.checked));
   if(r==='journal')bindJournal(v);
   if(r==='upcoming')bindUpcoming(v);
@@ -2378,6 +2385,7 @@ function viewPayouts(){
   if(!own&&S.pay.mode==='team')S.pay.mode='p10';
   const {keys,months,md,sk}=payScope();
   if(md==='team')return viewPayTeam(L,keys);
+  if(!own&&me)return viewMyPay(me);
   const allTime=keys;
   let empIds=own?liveEmps().map(e=>e.id):(me?[me.id]:[]);
   const rows=empIds.map(id=>aggRow(sk,id,L)).filter(r=>r.total||r.paid||r.corr.length||(own&&md!=='all'&&emp(r.empId).active!==false));
@@ -2425,16 +2433,24 @@ function viewPayouts(){
 const PERIOD_CUT='2026-12-08T16:46:21Z';
 function oldPeriodLabel(k){const y=+k.slice(0,4),m=+k.slice(5,7),q=+k.slice(8);return (q===1?'1–10':q===2?'11–20':'21–'+new Date(y,m,0).getDate())+' '+MONTHS_GEN[m-1]+' '+y}
 function oldKeyOf(d){if(!d||typeof d!=='string')return null;const p=d.slice(0,10).split('-').map(Number);if(!p[2])return null;return p[0]+'-'+pad(p[1])+'-'+(p[2]<=10?1:p[2]<=20?2:3)}
+/* всё до 1 декабря 2026 включительно (период 21.11–1.12 и раньше) уже рассчитано: эти начисления и выплаты в долг не входят */
+const SETTLE_DATE='2026-12-01',SETTLE_KEY='2026-11-3';
+function settledKey(k){return String(k)<=SETTLE_KEY}
 function empAlloc(empId,L,keys){
   L=L||ledger();keys=keys||allPeriodKeys();const acc=[];
-  keys.forEach(k=>{const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
+  keys.forEach(k=>{if(settledKey(k))return;const cur=L[k]&&L[k][empId];if(!cur)return;Object.entries(cur.clients||{}).forEach(([cid,x])=>{const a=num(x.amount);if(!a)return;const c=S.clients[cid]||{};
     acc.push({cid,name:x.name||c.name||'',amount:a,left:a,roles:x.roles||[],via:x.via,jr:num(x.jr),date:(x.part&&!isClosed(c)?x.pdate:closedDate(c))||'',part:!!x.part,key:k,pay:payDayOf(k),ready:true})})});
   acc.sort((x,y)=>(x.ready===y.ready?0:x.ready?-1:1)||String(x.date).localeCompare(String(y.date)));
   /* 1) выплата «за клиента» — только этому клиенту; 2) общая выплата периода — только клиентам этого периода (от старых к новым);
      3) остаток — клиентам предыдущего периода (сделки 1-го числа); 4) что осталось — переплата, на других клиентов НЕ переносится */
   let paid=0,pool=0;acc.forEach(x=>{x.src=[];x.ok=oldKeyOf(x.date)});const gens=[];
-  keys.forEach(k=>paymentsOf(k,empId).forEach((p,i)=>{const a=num(p.amount);paid+=a;
-    if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0)||acc.find(x=>x.cid===p.cid);if(t){const u=Math.max(0,Math.min(t.left,a));t.left-=u;t.src.push({t:'cid',a,date:p.date,key:k,i});if(a-u>0)gens.push({key:t.key,a:a-u,date:p.date,at:p.at,extra:true});return}}
+  keys.forEach(k=>paymentsOf(k,empId).forEach((p,i)=>{const a=num(p.amount);const pd=String(p.date||p.at||'').slice(0,10);
+    if(settledKey(k))return;
+    if(p.cid){const t=acc.find(x=>x.cid===p.cid&&x.left>0)||acc.find(x=>x.cid===p.cid);
+      if(!t){const cd=closedDate(S.clients[p.cid]||{})||'';if((cd&&cd<=SETTLE_DATE)||pd<=SETTLE_DATE)return}
+      paid+=a;
+      if(t){const u=Math.max(0,Math.min(t.left,a));t.left-=u;t.src.push({t:'cid',a,date:p.date,key:k,i});if(a-u>0)gens.push({key:t.key,a:a-u,date:p.date,at:p.at,extra:true});return}}
+    if(!p.cid){if(pd&&pd<=SETTLE_DATE)return;paid+=a}
     gens.push({key:k,a,date:p.date,at:p.at,i,rest:!!p.rest})}));
   gens.forEach(g=>{let amt=g.a;const old=String(g.at||g.date||'')<PERIOD_CUT;
     const f=L_=>{for(const x of L_){if(amt<=0)break;if(x.left<=0||x.src.some(z=>z.t==='cid'))continue;const u=Math.min(x.left,amt);x.left-=u;amt-=u;x.src.push({t:'gen',a:u,date:g.date,key:g.key,i:g.i})}};
@@ -3494,27 +3510,79 @@ function viewWaiting(){
   </tbody></table></div><p class="small muted">Клиенты остаются в списке, пока их не переведут из «Дата утверждена» в другой этап.</p>`}
 
 /* Выписка игрока: клиенты, суммы, выплаты и сколько получаешь */
-function exportStatement(empId,fmt){
+
+/* ===== Выплата игрока: что жду, за каких клиентов, прошлые выплаты, бонусы ===== */
+function myRoleTxt(cid,eid){const cc=S.clients[cid];if(!cc)return '';let r_;try{r_=calcClient(cc)}catch(e){return ''}return r_.shares.filter(z=>z.empId===eid).map(z=>roleWord(z.role)+' '+(z.retake?z.pct+'% от пересдачи '+money(z.rfee):z.pct+'% от '+money(r_.revenue))).join(' + ')}
+function stmtKeys(){const ck=currentKey();return allPeriodKeys().filter(k=>!settledKey(k)&&k<=ck).sort().reverse()}
+function viewMyPay(me){
+  const L=ledger(),K=allPeriodKeys();const A=empAlloc(me.id,L,K);const ck=currentKey();const pd=payDayOf(ck);
+  const cur=A.acc.filter(x=>x.key===ck);const late=A.open.filter(x=>x.key<ck);const curLeft=cur.reduce((a,x)=>a+Math.max(0,x.left),0);const curAmt=cur.reduce((a,x)=>a+x.amount,0);
+  const lateSum=late.reduce((a,x)=>a+x.left,0);const bns=bonusesOf(me.id,null);const bSum=bns.reduce((a,b)=>a+num(b.amount),0);
+  const SK=stmtKeys();if(!S.pay.sk||!SK.includes(S.pay.sk))S.pay.sk=SK[0]||ck;
+  const tb=`<div class="toolbar"><button class="btn" data-act="myPays" data-emp="${me.id}">${icon('check')} Прошлые выплаты</button><button class="btn" data-act="myBonus" data-emp="${me.id}">${icon('gift')} История бонусов</button><div class="grow"></div>
+    <select class="select" id="my-sk" title="Период для выписки">${SK.map(k=>`<option value="${k}" ${k===S.pay.sk?'selected':''}>${periodLabel(k).split(' · ')[0]}</option>`).join('')}</select>
+    <button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="pdf" data-key="${S.pay.sk}">PDF</button><button class="btn sm" data-act="payStmt" data-emp="${me.id}" data-fmt="xlsx" data-key="${S.pay.sk}">Excel</button></div>`;
+  const kp=`<div class="kpis">${kpi('wallet','Жду выплату',money(A.due),{hero:true,sub:A.open.length?'за '+A.open.length+' '+plural(A.open.length,'клиента','клиентов','клиентов')+(lateSum?' · из них задержка '+money(lateSum):''):'Всё выплачено — долгов нет'})}
+    ${kpi('clock','К выплате '+dshow(pd).slice(0,5),money(curLeft),{sub:'за '+periodLabel(ck).split(' · ')[0]+' · начислено '+money(curAmt)+(curAmt-curLeft>0?' · уже выплачено '+money(curAmt-curLeft):'')})}
+    ${kpi('gift','Бонусы за всё время',money(bSum),{sub:bns.length?bns.length+' '+plural(bns.length,'бонус','бонуса','бонусов'):'бонусов пока не было'})}</div>`;
+  const tab=(S.pay.tab||{})[me.id]||'due';const M=cidPays();
+  const paidL=A.acc.filter(x=>x.amount-x.left>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const dueL=A.open.slice().sort((a,b)=>String(a.key).localeCompare(String(b.key))||String(a.date).localeCompare(String(b.date)));
+  const exL=expectedOf(me.id);const exSum=exL.reduce((a,x)=>a+x.a,0);
+  const cno=c=>c&&c.no?'<span class="cno">#'+c.no+'</span> ':'';
+  const tabs=`<div class="tp-tabs"><button class="${tab==='due'?'on':''}" data-tptab="${me.id}" data-v="due">Не получено · ${dueL.length}</button><button class="${tab==='paid'?'on':''}" data-tptab="${me.id}" data-v="paid">Получено · ${paidL.length}</button><button class="${tab==='exp'?'on':''}" data-tptab="${me.id}" data-v="exp">Ожидаемая · ${exL.length}</button></div>`;
+  let list='';
+  if(tab==='due')list=dueL.length?dueL.map(x=>{const c=S.clients[x.cid]||{};const lt=x.key<ck;const part=x.amount-x.left;
+      return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}${lt?'<span class="mp-late">задержка</span>':''}</div>
+      <div class="tiny muted">${myRoleTxt(x.cid,me.id)} · закрыта ${x.date?dshow(x.date):'—'} · ${lt?'должны были выплатить '+dshow(x.pay).slice(0,5):'выплата '+dshow(x.pay).slice(0,5)}</div>${part>0?'<div class="tiny" style="color:var(--warn);font-weight:650">уже получено '+money(part)+' из '+money(x.amount)+'</div>':''}</div>
+      <div class="tp-am">${money(x.left)}</div></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">Всё получено — ждать нечего ✓</div>';
+  else if(tab==='paid')list=paidL.length?paidL.slice(0,80).map(x=>{const c=S.clients[x.cid]||{};const ds=x.src.map(z=>z.date).filter(Boolean).sort();const last=ds.slice(-1)[0];const lt=last&&last>x.pay;
+      return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(c)}${esc(x.name)}${lt?'<span class="mp-late soft">с задержкой</span>':''}</div>
+      <div class="tiny muted">${myRoleTxt(x.cid,me.id)} · закрыта ${x.date?dshow(x.date):'—'} · получено ${last?dshow(last):'—'}${x.left>0?' · <span style="color:var(--warn)">осталось '+money(x.left)+'</span>':''}</div></div>
+      <div class="tp-am" style="color:var(--ok)">${money(x.amount-x.left)}</div></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">С 1 декабря выплат пока не было</div>';
+  else list=exL.length?`<div class="tiny muted" style="padding:10px 16px 0">Сделки в работе — перейдут в «Не получено», когда сделку закроют. Всего ≈ <b style="color:var(--text)">${money(exSum)}</b></div>`+exL.map(x=>{const st=statusById(x.c.status);return `<div class="tp-row"><div class="grow"><div class="tp-cn">${cno(x.c)}${esc(x.c.name)}</div>
+      <div class="tiny muted"><span style="color:${st.color};font-weight:650">${esc(st.name)}</span> · экзамен ${x.c.examDate?dshow(x.c.examDate):'—'}</div></div><div class="tp-am" style="color:var(--muted)">≈ ${money(x.a)}</div></div>`}).join(''):'<div class="small muted" style="padding:14px 16px">Сделок в работе нет</div>';
+  const card=`<div class="tp-card mp-card"><div class="tp-ch">${avatar(me,40)}<div class="grow"><div class="tp-nm">${esc(me.name)}</div><div class="tiny muted">считается с 1 декабря 2026 · всё, что раньше, уже рассчитано</div></div><div class="tp-due">${money(A.due)}</div></div>${tabs}<div class="tp-list">${list}</div></div>`;
+  return tb+kp+card;
+}
+function myPaysDialog(empId){
+  const pays=[];Object.entries(S.payments||{}).forEach(([k,p])=>(((p&&p.byEmp)||{})[empId]||[]).forEach((x,i)=>{if(num(x.amount))pays.push({...x,key:k,i})}));
+  pays.sort((a,b)=>String(b.date||b.at).localeCompare(String(a.date||a.at)));
+  const what=p=>{const c=p.cid&&S.clients[p.cid];return p.cid?'за клиента '+(c&&c.no?'#'+c.no+' ':'')+esc((c&&c.name)||''):p.rest?'остаток старой выплаты':'общая выплата · '+esc(String(p.at||p.date||'')<PERIOD_CUT?oldPeriodLabel(p.key):periodLabel(p.key))};
+  const groups={};pays.forEach(p=>{const m=String(p.date||'').slice(0,7);(groups[m]=groups[m]||[]).push(p)});
+  const m=openModal(`<div class="mh"><h2>Прошлые выплаты</h2></div><div class="mb">
+    <div class="small muted" style="margin:0 0 10px">Все выплаты, которые тебе отметили. Всего ${pays.length} на <b style="color:var(--text)">${money(pays.reduce((a,p)=>a+num(p.amount),0))}</b>.</div>
+    ${pays.length?Object.keys(groups).sort().reverse().map(mk=>`<div class="mp-mon"><span>${mk?monthLabel(mk):'без даты'}</span><b>${money(groups[mk].reduce((a,p)=>a+num(p.amount),0))}</b></div>`+groups[mk].map(p=>`<div class="mp-pay"><div class="grow"><b>${money(p.amount)}</b><div class="tiny muted">${what(p)}</div></div><span class="small muted">${p.date?dshow(p.date):''}</span></div>`).join('')).join(''):'<div class="small muted">Выплат пока не было.</div>'}
+  </div><div class="mf"><button class="btn" data-no>Закрыть</button></div>`,{cls:'narrow'});
+  m.querySelector('[data-no]').onclick=()=>closeModal()}
+function myBonusDialog(empId){
+  const bns=bonusesOf(empId,null).slice().reverse();const tot=bns.reduce((a,b)=>a+num(b.amount),0);
+  const m=openModal(`<div class="mh"><h2>История бонусов</h2></div><div class="mb">
+    <div class="kpis" style="margin-top:0">${kpi('gift','Бонусы за всё время',money(tot),{hero:true,sub:bns.length+' '+plural(bns.length,'бонус','бонуса','бонусов')})}</div>
+    ${bns.length?bns.map(b=>`<div class="mp-pay"><div class="grow"><b>+${money(b.amount)}</b><div class="tiny muted">${b.reason?esc(b.reason):'без комментария'}</div></div><span class="small muted">${dshow(b.date)}</span></div>`).join(''):'<div class="small muted">Бонусов пока не было.</div>'}
+  </div><div class="mf"><button class="btn" data-no>Закрыть</button></div>`,{cls:'narrow'});
+  m.querySelector('[data-no]').onclick=()=>closeModal()}
+/* Выписка: клиенты выбранного периода (оплачено / осталось) + задержки из прошлых периодов. Всё до 1 декабря не входит. */
+function exportStatement(empId,fmt,keysArg){
   if(!isOwner()){const m=myEmp();if(!m||m.id!==empId)return}
-  const e=emp(empId);if(!e)return;const {sk,md}=payScope();const L=ledger();
-  const order=sk.slice().sort((a,b)=>periodRange(a).start.localeCompare(periodRange(b).start));
-  const H=['Период','№','Клиент','Город','Экзамен','Закрыта','Сумма сделки','Роль','Мне, ₸'];
-  const rows=[];let total=0,corr=0,paid=0;const pays=[];
-  order.forEach(k=>{const r=payRow(k,empId,L);total+=r.total;corr+=r.corrSum;paid+=r.paid;
-    Object.entries(r.base.clients||{}).forEach(([cid,x])=>{const c=S.clients[cid]||{};
-      rows.push([shortPeriod(k),c.no?'#'+c.no:'',x.name||c.name||'',CITY_NAME[c.city]||'',c.exam==='Другое'?(c.examOther||'Другое'):(c.exam||''),c.closed&&c.closed.date?dshow(c.closed.date):'',Math.round(num(c.cost)),(x.roles||[]).map(roleWord).join(', '),Math.round(num(x.amount))])});
-    r.corr.forEach(x=>rows.push([shortPeriod(k),'',x.name+(x.removed?' (удалён/перенесён)':' (изменён после закрытия)'),'','','','','корректировка',Math.round(x.diff)]));
-    paymentsOf(k,empId).forEach(p=>pays.push({...p,k}))});
-  if(!rows.length)rows.push(['—','','Начислений нет','','','','','',0]);
-  const blank=['','','','','','','','',''];
-  const line=(t,v)=>[t,'','','','','','','',Math.round(v)];
-  rows.push(blank,line('Начислено по клиентам',total-corr));
-  if(corr)rows.push(line('Корректировки',corr));
-  rows.push(line('Итого заработано',total));
-  pays.sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(p=>rows.push(line('Выплачено '+dshow(p.date)+' (за '+shortPeriod(p.k)+')',-num(p.amount))));
-  const bns=bonusesOf(empId,scopeRange(sk));if(bns.length){rows.push(blank);bns.forEach(b=>rows.push(line('Бонус '+dshow(b.date)+(b.reason?' — '+b.reason:''),num(b.amount))));rows.push(line('Бонусы всего',bns.reduce((a,b)=>a+num(b.amount),0)),line('Получено всего (выплаты + бонусы)',paid+bns.reduce((a,b)=>a+num(b.amount),0)),blank)}
-  rows.push(line('Итого к выплате',total-paid));
-  const nm=md==='all'?'всё_время':md==='month'?monthLabel(S.pay.month).replace(/\s/g,'_'):periodLabel(S.pay.period).split(' · ')[0].replace(/\s/g,'_');
+  const e=emp(empId);if(!e)return;let sk,md='p10';
+  if(keysArg&&keysArg.length)sk=keysArg;else{const ps=payScope();sk=ps.sk;md=ps.md==='team'?'p10':ps.md;if(ps.md==='team')sk=[currentKey()]}
+  sk=sk.filter(k=>!settledKey(k));if(!sk.length)sk=[currentKey()];
+  const P=new Set(sk);const minP=sk.slice().sort()[0];const rg=scopeRange(sk);
+  const A=empAlloc(empId,ledger(),allPeriodKeys());
+  const inP=A.acc.filter(x=>P.has(x.key)).sort((a,b)=>String(a.key).localeCompare(String(b.key))||String(a.date).localeCompare(String(b.date)));
+  const late=A.acc.filter(x=>x.key<minP&&(x.left>0||x.src.some(z=>z.date&&z.date>=rg.start&&z.date<=rg.end)));
+  const H=['Период','№','Клиент','Город','Экзамен','Закрыта','Сумма сделки','Роль','Начислено, ₸','Выплачено, ₸','Осталось, ₸'];
+  const row=(x,tag)=>{const c=S.clients[x.cid]||{};return [shortPeriod(x.key)+(tag?' · '+tag:''),c.no?'#'+c.no:'',x.name||c.name||'',CITY_NAME[c.city]||'',c.exam==='Другое'?(c.examOther||'Другое'):(c.exam||''),x.date?dshow(x.date):'',Math.round(num(c.cost)),(x.roles||[]).map(roleWord).join(', '),Math.round(x.amount),Math.round(x.amount-x.left),Math.round(Math.max(0,x.left))]};
+  const rows=inP.map(x=>row(x,''));if(!rows.length)rows.push(['—','','За этот период закрытых сделок нет','','','','','','','','']);
+  const blank=H.map(()=>'');const line=(t,v)=>[t,'','','','','','','','','',Math.round(v)];
+  if(late.length){rows.push(blank,['Задержка — клиенты прошлых периодов','','','','','','','','','',''],...late.map(x=>row(x,'задержка')))}
+  const S1=f=>inP.reduce((a,x)=>a+f(x),0),S2=f=>late.reduce((a,x)=>a+f(x),0);
+  rows.push(blank,line('Начислено за период',S1(x=>x.amount)),line('Уже выплачено за этих клиентов',S1(x=>x.amount-x.left)),line('Осталось за период',S1(x=>Math.max(0,x.left))));
+  if(late.length){const lp=S2(x=>x.src.filter(z=>z.date&&z.date>=rg.start&&z.date<=rg.end).reduce((a,z)=>a+num(z.a),0));if(lp)rows.push(line('Выплачено за задержку в этом периоде',lp));rows.push(line('Задержка из прошлых периодов — осталось',S2(x=>Math.max(0,x.left))))}
+  const bns=bonusesOf(empId,rg);if(bns.length){rows.push(blank);bns.forEach(b=>rows.push(line('Бонус '+dshow(b.date)+(b.reason?' — '+b.reason:''),num(b.amount))))}
+  rows.push(blank,line('Итого к выплате',S1(x=>Math.max(0,x.left))+S2(x=>Math.max(0,x.left))));
+  const nm=sk.length===1?periodLabel(sk[0]).split(' · ')[0].replace(/\s/g,'_'):md==='month'?monthLabel(S.pay.month).replace(/\s/g,'_'):'с_1_декабря';
   exportTable('Выплата_'+e.name.replace(/\s/g,'_')+'_'+nm,H,rows,fmt);
 }
 
@@ -4617,7 +4685,9 @@ function bindView(r){
     if(d.act==='newLead')return openLead(null);
     if(d.act==='newTask')return openTask(null);
     if(d.act==='waLogout')return waLogout();
-    if(d.act==='payStmt'){e.stopPropagation();return exportStatement(d.emp,d.fmt)}
+    if(d.act==='payStmt'){e.stopPropagation();return exportStatement(d.emp,d.fmt,d.key?[d.key]:null)}
+    if(d.act==='myPays'){e.preventDefault();return myPaysDialog(d.emp)}
+    if(d.act==='myBonus'){e.preventDefault();return myBonusDialog(d.emp)}
     if(d.act==='bonus'){e.stopPropagation();return bonusDialog(d.emp)}
     if(d.act==='bonusAll'){e.stopPropagation();return bonusAllDialog()}
     if(d.act==='revList'){e.stopPropagation();return revListDialog()}
