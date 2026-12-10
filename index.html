@@ -940,6 +940,47 @@ details.more[open]{padding-bottom:4px}
 .mp-mon{display:flex;justify-content:space-between;font-size:12.5px;font-weight:650;color:var(--text2);padding:14px 2px 6px;border-bottom:1px solid var(--line)}
 .mp-pay{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .mp-pay:last-child{border-bottom:0}
+.ma-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.ma-head h2{margin:0;font-size:30px;letter-spacing:-.02em}.ma-head .psub{margin-top:4px}
+.ma-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ma-ctl .select{width:auto;min-width:200px}
+.ma-att{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:rgba(232,116,59,.12);border:1px solid rgba(232,116,59,.45);font-size:14px;line-height:1.45}
+.ma-att>i{flex:none;width:10px;height:10px;border-radius:50%;background:#E8743B;box-shadow:0 0 0 4px rgba(232,116,59,.2)}
+.ma-row{display:grid;gap:16px;margin-bottom:16px}.ma-row>*{min-width:0}.ma-ch{flex-wrap:wrap}.ma-r3{grid-template-columns:2fr 1fr}.ma-r2{grid-template-columns:1fr 1fr}
+.ma-main{display:flex!important;align-items:center;gap:26px;padding:22px 26px!important;position:relative;min-height:0}
+.ma-main .ma-center{position:absolute;left:26px;width:168px;top:50%;transform:translateY(-50%)}
+.ma-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ma-center b{font-size:34px;font-weight:750;letter-spacing:-.02em;line-height:1}.ma-center span{font-size:12px;opacity:.75;margin-top:4px}
+.ma-center.sm{position:absolute;left:0;width:92px;top:0;height:92px}.ma-center.sm b{font-size:20px}
+.ma-ring .bg{stroke:currentColor;opacity:.16}.ma-ring .fg{stroke:currentColor;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ma-ring.ok{color:#0F766E}
+.ma-mtx{flex:1;min-width:0}.ma-big{font-size:38px;font-weight:750;letter-spacing:-.02em;margin:4px 0 14px;line-height:1.1}
+.ma-minis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ma-minis>div{display:flex;flex-direction:column;gap:3px}.ma-minis>div>span{font-size:12px;opacity:.85;display:flex;align-items:center;gap:4px}
+:root .ma-main .kpop,:root[data-theme="glass"] .ma-main .kpop{color:var(--text2)!important;text-align:left}.ma-minis b{font-size:16px}
+.ma-sat{padding:20px 22px!important}.ma-satb{display:flex;align-items:center;gap:16px;margin-top:10px;position:relative}
+.ma-satl{display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+.ma-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.ma-k .v{margin-top:6px}.ma-ks{font-size:13px;color:var(--text2);margin-top:4px}
+.ma-up{color:#0F766E;font-weight:600}.ma-dn,.ma-neg{color:var(--danger,#B0303F)!important;font-weight:600}
+.ma-card{padding:18px 20px!important;margin-bottom:16px}.ma-row .ma-card{margin-bottom:0}
+.ma-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.ma-ch h3{margin:0;font-size:15px}
+.ma-bar{display:flex;gap:3px;height:16px}.ma-bar button{border:0;border-radius:8px;min-width:6px;cursor:pointer;padding:0;transition:filter .15s}.ma-bar button:hover{filter:brightness(1.1)}
+.ma-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}.ma-leg button{border:0;background:none;padding:2px 0;cursor:pointer;font:inherit;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.ma-leg button.on{color:var(--text);font-weight:650;text-decoration:underline}.ma-leg i{width:9px;height:9px;border-radius:50%}
+.ma-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.ma-wd{text-align:center;font-size:11.5px;color:var(--text2);padding-bottom:2px}
+.ma-day{border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;background:var(--soft);cursor:default}
+.ma-day b{font-size:14px}.ma-day span{font-size:12px;opacity:.8}
+.ma-day.l1{background:color-mix(in srgb,var(--accent) 22%,transparent)}.ma-day.l2{background:color-mix(in srgb,var(--accent) 60%,transparent);color:#fff}.ma-day.l3{background:var(--accent);color:var(--on-accent,#fff)}
+.ma-day.today{box-shadow:inset 0 0 0 2px var(--text)}
+.ma-up-r{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}.ma-up-r:last-child{border-bottom:0}
+.ma-ud{width:66px;flex:none;font-weight:650;color:var(--text2)}.ma-up-r.now .ma-ud{color:var(--accent)}.ma-us{white-space:nowrap;color:var(--text2)}
+.ma-cities{display:flex;gap:20px;align-items:center}.ma-donut{position:relative;width:160px;height:160px;flex:none}.ma-donut .ma-center{position:absolute;inset:0}.ma-donut .ma-center b{font-size:24px}
+.ma-cl{flex:1;display:flex;flex-direction:column;gap:8px;font-size:13.5px;min-width:0}.ma-cl>div{display:flex;gap:8px;align-items:center}.ma-cl i{width:9px;height:9px;border-radius:50%;flex:none}
+.ma-th-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px;scroll-margin-top:80px}.ma-th-row h3{margin:0;font-size:16px}
+.ma-chips{display:flex;gap:6px;flex-wrap:wrap}.ma-chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--text)}
+.ma-chips button.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+.ma-th{cursor:pointer;user-select:none}.ma-cap{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}
+@media (max-width:900px){.ma-r3,.ma-r2{grid-template-columns:1fr}.ma-kpis{grid-template-columns:1fr 1fr}.ma-head{align-items:flex-start}}
+@media (max-width:560px){.ma-main{flex-direction:column;align-items:flex-start!important}.ma-main .ma-center{left:26px;top:22px;transform:none;height:168px}.ma-minis{grid-template-columns:1fr 1fr}.ma-big{font-size:30px}.ma-cities{flex-direction:column;align-items:flex-start}.ma-head h2{font-size:26px}}
 </style>
 </head>
 <body>
@@ -947,7 +988,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 20:05</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 21:20</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1468,7 +1509,7 @@ function render(){
   else if(r==='staff')html=viewStaff();
   else if(r==='schedule')html=viewSchedule();
   else if(r==='me')html=(isOwner()?mePicker():'')+viewMe();
-  else if(r==='myan')html=(isOwner()?mePicker():'')+viewMyAn();
+  else if(r==='myan')html=viewMyAn();
   else if(r==='payouts')html=viewPayouts();
   else if(r==='analytics')html=viewAnalytics();
   else if(r==='expenses')html=viewExpenses();
@@ -1480,7 +1521,7 @@ function render(){
   else if(r==='sales')html=viewSales();
   if(!S.canWrite)html='<div class="note">Режим просмотра: у вашего доступа нет прав на изменение данных.</div>'+html;
   if(ownerSetupMode()&&(r==='staff'||r==='settings'))html='<div class="note"><b>Первая настройка.</b> Пока ни один тренер не привязан, любой вошедший видит всё. Добавьте себя в «Игроки» с галочкой «Тренер» и своим логином <b>'+esc(emailToLogin(S.email))+'</b> — после этого остальные будут видеть только своё.</div>'+html;
-  html=pageHead(r)+html;
+  html=(r==='myan'?'':pageHead(r))+html;
   const entering=S._lastR!==r;if(entering)S.animUntil=Date.now()+1600;
   if(S._lastR!==r){S._lastR=r;v.classList.add('enter');clearTimeout(S._enterT);S._enterT=setTimeout(()=>{v.classList.remove('enter');v.querySelectorAll('.jv').forEach(x=>x.classList.remove('jv'))},2400)}
   v.innerHTML=html;
@@ -1489,7 +1530,7 @@ function render(){
   bindView(r);
   if(r==='analytics')drawAnalytics();
   if(r==='me')drawMe();
-  if(r==='myan')drawMyAn();
+  if(r==='myan'){bindMyAn(v);drawMyAn()}
   if(r==='me'||r==='myan')bindJr(v);
   if(r==='me'){const g=$('[data-seg="curpick"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;try{localStorage.setItem('vg-cur',b.dataset.v)}catch(x){}const me=myEmp();if(me&&S.canWrite!==false)updDoc(BASE+'/employees/'+me.id,{cur:b.dataset.v}).catch(()=>{});fxLoad();render();toast('Суммы теперь в: '+(CURS.find(x=>x.id===b.dataset.v)||{}).name)}}
   if(r==='me'){const mp=$('#me-photo',v);const me=myEmp();if(mp&&me)mp.onchange=()=>photoFromFile(mp.files[0],async d=>{try{await updDoc(BASE+'/employees/'+me.id,{photo:d,updatedAt:nowIso()});toast('Фото обновлено')}catch(e){}});
@@ -3368,7 +3409,7 @@ function vgRegister(){if(vgReg||!window.Chart)return;vgReg=true;
     afterDatasetDraw(ch){if(ch.config.type!=='bar'||document.documentElement.dataset.theme!=='dark')return;ch.ctx.restore()}});
 }
 const WAVE='<svg viewBox="0 0 240 20" preserveAspectRatio="none"><path d="M0 10 Q30 0 60 10 T120 10 T180 10 T240 10 V20 H0Z"/></svg>';
-function parseVal(t){t=String(t||'');const m=t.match(/-?\d[\d\s  ]*(?:[.,]\d+)?/);if(!m)return null;return {n:Number(m[0].replace(/[\s  ]/g,'').replace(',','.')),pre:t.slice(0,m.index),post:t.slice(m.index+m[0].length),dec:/[.,]\d+/.test(m[0])}}
+function parseVal(t){t=String(t||'');const m=t.match(/-?\d(?:[\d\s  ]*\d)?(?:[.,]\d+)?/);if(!m)return null;return {n:Number(m[0].replace(/[\s  ]/g,'').replace(',','.')),pre:t.slice(0,m.index),post:t.slice(m.index+m[0].length),dec:/[.,]\d+/.test(m[0])}}
 function fxView(v,enter,calm){
   const tiles=[...v.querySelectorAll('.kpi')];
   const groups={};tiles.forEach(k=>{const el=k.querySelector('.v');const p=el&&parseVal(el.textContent);if(!p)return;const u=/₸/.test(p.post)?'m':/%/.test(p.post)?'p':'c';(groups[u]=groups[u]||[]).push([k,p])});
@@ -4224,35 +4265,139 @@ function myAnData(me){
   const bs=bonusesOf(me.id,null);const freeH=Math.round(liveSched().filter(w=>w.type==='slot'&&w.playerId===me.id&&!slotOwner(w)&&w.date>=today()&&w.date<=addDays(today(),6)).reduce((a,w)=>a+num(w.dur),0)/60);
   return {ms,earn,paid,byRole,byCity,cm,days,good,bad,closedN:closed.length,openN:mineC.length-closed.length,due,earned,paidAll,potential,jrGive,period,cur,lost:lostCl.reduce((a,c)=>a+lostOf(c),0),lostN:lostCl.length,bonus:bs.reduce((a,b)=>a+num(b.amount),0),bonusN:bs.length,freeH,
     mineC:mineC.filter(c=>!c.archived).sort((a,b)=>String(b.examDate||'').localeCompare(String(a.examDate||''))),lostOf}}
+/* ===== «Моя аналитика»: круг потенциала, довольные, KPI за период, воронка, календарь нагрузки, заработок, города, клиенты ===== */
+const MA_ST=[{id:'good',name:'Довольные',color:'#0F766E'},{id:'bad',name:'Возврат',color:'#C2410C'},{id:'process',name:'Дата утверждена',color:'#2F6FE4'},{id:'retake',name:'Пересдача',color:'#A08CD8'},{id:'decide',name:'Нужно решить',color:'#E8743B'},{id:'nodate',name:'Без даты',color:'#B9ADB2'}];
+function maGroup(c){if(isClosed(c))return closedOutcome(c)==='bad'?'bad':'good';const s=statusById(c.status).id;if(s==='retake')return 'retake';if(s==='decide')return 'decide';if(s==='process'&&c.examDate)return 'process';return 'nodate'}
+function maRange(per){const t=today();if(per==='week'){const s=mondayOf(t);return {s,e:t,ps:addDays(s,-7),pe:addDays(t,-7),cmp:'к прошлой неделе'}}
+  if(per==='month'){const s=t.slice(0,8)+'01';let [y,m]=t.slice(0,7).split('-').map(Number);m--;if(m<1){m=12;y--}const pm=y+'-'+pad(m);const dim=new Date(y,m,0).getDate();const d=Math.min(Number(t.slice(8)),dim);
+    return {s,e:t,ps:pm+'-01',pe:pm+'-'+pad(d),cmp:'к '+MONTHS_GEN[m-1].replace(/я$/,'ю').replace(/а$/,'у').replace('ноябрю','ноябрю')}}
+  return {s:'0',e:'9',ps:null,pe:null,cmp:''}}
+function maMonthDat(m){return {1:'январю',2:'февралю',3:'марту',4:'апрелю',5:'маю',6:'июню',7:'июлю',8:'августу',9:'сентябрю',10:'октябрю',11:'ноябрю',12:'декабрю'}[m]}
+function maData(me){
+  const id=me.id;const mine=c=>c.teacherId===id||c.techId===id||(jrOf(c.techId)||{}).seniorId===id||c.ieltsOrgId===id||c.soldBy===id||((c.rates&&c.rates.extras)||[]).some(x=>x.empId===id);
+  const C=liveClients().filter(c=>!c.archived&&mine(c));
+  const sh=c=>{try{return calcClient(c).byEmp[id]||0}catch(e){return 0}};
+  const full=c=>{try{return calcClient({...c,paidPct:100,refund:0}).byEmp[id]||0}catch(e){return 0}};
+  const partOf=c=>{const p=partCalc(c);return p?(p.byEmp[id]||0):0};
+  const ev=[];C.forEach(c=>{const pi=partInfo(c);const pa=pi?partOf(c):0;const pd=pi&&c.partClose&&c.partClose.date;
+    if(isClosed(c)){const tot=sh(c);if(pa&&pd){ev.push({d:pd,a:pa,c});ev.push({d:closedDate(c)||'',a:tot-pa,c})}else ev.push({d:closedDate(c)||'',a:tot,c})}
+    else if(pa)ev.push({d:pd||today(),a:pa,c})});
+  const earned=ev.reduce((a,x)=>a+x.a,0);
+  const open=C.filter(c=>!isClosed(c));const waitOf=c=>Math.max(0,full(c)-partOf(c));const waiting=open.reduce((a,c)=>a+waitOf(c),0);
+  const potential=earned+waiting;
+  const closed=C.filter(isClosed);const good=closed.filter(c=>closedOutcome(c)!=='bad').length,bad=closed.length-good;
+  const lostOf=c=>Math.max(0,(()=>{try{return calcClient({...c,refund:0}).byEmp[id]||0}catch(e){return 0}})()-sh(c));
+  const pays=[];Object.entries(S.payments||{}).forEach(([k,p])=>(((p&&p.byEmp)||{})[id]||[]).forEach(x=>{if(num(x.amount))pays.push({d:String(x.date||x.at||'').slice(0,10),a:num(x.amount)})}));
+  let due=0;try{due=empAlloc(id).due}catch(e){}
+  const bns=bonusesOf(id,null);
+  return {me,C,ev,earned,potential,waiting,waitOf,closed,good,bad,lostOf,pays,due,bns,sh,full}}
+function maRel(d){if(!d)return '';const n=Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);if(n===0)return 'сегодня';if(n===1)return 'завтра';if(n===-1)return 'вчера';
+  const w=k=>plural(Math.abs(k),'день','дня','дней');return n>0?'через '+n+' '+w(n):(-n)+' '+w(n)+' назад'}
+function maExamDays(D){const out={};D.C.forEach(c=>{if(isClosed(c))return;const s=statusById(c.status).id;
+  if(s==='process'&&c.examDate)(out[c.examDate]=out[c.examDate]||[]).push({c,t:c.examTime||'',k:'экзамен'});
+  if(s==='retake'&&c.retake&&c.retake.date)(out[c.retake.date]=out[c.retake.date]||[]).push({c,t:c.retake.time||'',k:'пересдача'})});return out}
+function maRing(pct,size,stroke,cls){const r=(size-stroke)/2,L=2*Math.PI*r;const p=Math.max(0,Math.min(100,pct||0));
+  return `<svg class="ma-ring ${cls||''}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" class="bg" stroke-width="${stroke}" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" class="fg" stroke-width="${stroke}" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L*(1-p/100)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
+function ii(t){return `<span class="kinfo" tabindex="0" aria-label="Как считается">i<span class="kpop">${t}</span></span>`}
 function viewMyAn(){
-  const me=cabEmp();if(!me)return '<div class="card empty"><b>'+(isOwner()?'Выберите игрока':'Недоступно')+'</b>'+(isOwner()?'Выберите игрока сверху — откроется его аналитика.':'Ваш аккаунт не привязан к игроку.')+'</div>';
-  const D=myAnData(me);S._myan=D;const ym=today().slice(0,7);const sat=D.good+D.bad?Math.round(D.good/(D.good+D.bad)*100):null;
-  const avg=D.closedN?Math.round(D.earned/D.closedN):0;
-  return `<div class="kpis">${kpi('wallet','К выплате сейчас',money(D.due),{hero:true,sub:'Закрытые сделки, ещё не выплачено'})}${kpi('cal','Заработано за '+MONTHS[Number(ym.slice(5))-1].toLowerCase(),money(D.earn[ym]||0))}${kpi('coins','Заработано за всё время',money(D.earned),{sub:'выплачено '+money(D.paidAll)})}${kpi('trend','Потенциально',money(D.potential),{sub:'сделок в работе: '+D.openN})}</div>
-  <div class="kpis">${kpi('clock','Текущий период',money(D.period),{sub:periodLabel(D.cur)})}${kpi('undo','Потеряно на возвратах',D.lost?'<span style="color:var(--danger)">−'+money(D.lost)+'</span>':money(0),{sub:D.lostN?'возвратов: '+D.lostN:'возвратов нет'})}${D.bonusN?kpi('gift','Бонусы',money(D.bonus),{sub:'получено бонусов: '+D.bonusN}):''}${kpi('cal','Записей на 2 недели',nfmt(D.days.reduce((a,x)=>a+x.n,0)),{sub:'свободно на неделе '+D.freeH+' ч'})}</div>
-  <div class="kpis">${kpi('users','Закрыто клиентов',nfmt(D.closedN),{sub:'в работе '+D.openN})}${kpi('smile','Довольные',sat===null?'—':sat+'%',{sub:D.good+D.bad?D.good+' из '+(D.good+D.bad):'пока нет закрытых'})}${kpi('coins','В среднем с клиента',money(avg))}${D.jrGive?kpi('users','Отдать младшим',money(D.jrGive),{sub:'входит в заработок'}):''}</div>
-  <div class="charts" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))">
-    <div class="chartbox" style="grid-column:1/-1"><h3>Заработок по месяцам</h3><div class="small muted">Начислено (по закрытым сделкам) и выплачено — за 12 месяцев</div><div class="cv" style="height:240px"><canvas id="ch-my-earn"></canvas></div></div>
-    <div class="chartbox"><h3>Клиенты по месяцам</h3><div class="small muted">Довольные, недовольные и в работе</div><div class="cv" style="height:220px"><canvas id="ch-my-cl"></canvas></div></div>
-    <div class="chartbox"><h3>За что я получаю</h3><div class="small muted">Заработок по ролям за всё время</div><div class="cv" style="height:220px"><canvas id="ch-my-role"></canvas></div></div>
-    <div class="chartbox"><h3>По городам</h3><div class="small muted">Заработок за всё время</div><div class="cv" style="height:220px"><canvas id="ch-my-city"></canvas></div></div>
-    <div class="chartbox"><h3>Нагрузка на 2 недели</h3><div class="small muted">Экзамены и пересдачи по дням</div><div class="cv" style="height:220px"><canvas id="ch-my-load"></canvas></div></div>
-  </div>
-  ${jrBlock(me)}
-  <div class="sectiontitle">Мои клиенты — сколько я получаю (${D.mineC.length})</div>
-  ${D.mineC.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Клиент</th><th>Город</th><th>Дата экзамена</th><th>Статус</th><th class="r">Моя доля</th><th class="r">Потеряно</th></tr></thead><tbody>
-    ${D.mineC.map(c=>{const st=statusById(c.status);const r=calcClient(c);const pot=calcClient({...c,paidPct:100,refund:0}).byEmp[me.id]||0;const lo=isClosed(c)?D.lostOf(c):0;
-      return `<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td><td>${c.examDate?dshow(c.examDate):'—'}</td><td><span class="chip"><span class="dot" style="background:${st.color}"></span>${esc(st.name)}</span></td><td class="r">${isClosed(c)?'<b>'+nfmt(r.byEmp[me.id]||0)+'</b>':'<span class="muted" title="Потенциально — начислится после закрытия">≈ '+nfmt(pot)+'</span>'}</td><td class="r">${lo?'<span style="color:var(--danger)">−'+nfmt(lo)+'</span>':'—'}</td></tr>`}).join('')}</tbody></table></div>
-    <div class="tiny muted" style="margin-top:6px">≈ — потенциально, начислится после закрытия сделки.</div>`:'<div class="card empty"><b>Пока нет клиентов</b></div>'}`}
+  if(!S.ma)S.ma={per:'month',f:'all',sort:null};const MA=S.ma;
+  const me=cabEmp();const own=isOwner();
+  const pick=own?`<select class="select" id="me-as">${!myEmp()?'<option value="">— выберите игрока —</option>':''}${liveEmps().filter(e=>e.active!==false).map(e=>`<option value="${e.id}" ${me&&me.id===e.id?'selected':''}>Кабинет: ${esc(e.name)}</option>`).join('')}</select>`:'';
+  const h=new Date().getHours();const greet=h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+  const dn=new Date();const WDL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+  const head=`<div class="ma-head"><div><h2>Моя аналитика</h2><div class="psub">${greet}${me?', '+esc(me.name):''} · ${WDL[dn.getDay()]}, ${dn.getDate()} ${MONTHS_GEN[dn.getMonth()]}</div></div>
+    <div class="ma-ctl">${seg('maper',[{id:'week',name:'Неделя'},{id:'month',name:'Месяц'},{id:'all',name:'Всё время'}],MA.per)}${pick}</div></div>`;
+  if(!me)return head+'<div class="card empty"><b>'+(own?'Выберите игрока':'Недоступно')+'</b>'+(own?'Выберите игрока сверху — откроется его аналитика.':'Ваш аккаунт не привязан к игроку.')+'</div>';
+  const D=maData(me);S._ma=D;const R=maRange(MA.per);const inR=(d,s,e)=>d&&d>=s&&d<=e;
+  /* 2 — внимание */
+  const att=D.C.filter(c=>!isClosed(c)&&(statusById(c.status).id==='decide'||(statusById(c.status).id==='process'&&c.examDate&&examPassed(c))));
+  const attSum=att.reduce((a,c)=>a+D.waitOf(c),0);const a0=att[0];
+  const attH=att.length?`<div class="ma-att"><i></i><div class="grow">${att.length} ${plural(att.length,'клиент ждёт','клиента ждут','клиентов ждут')} решения: <b>${a0.no?'#'+a0.no+' ':''}${esc(a0.name)}</b>, ${esc(CITY_NAME[a0.city]||'')} — экзамен был ${a0.examDate?dshow(a0.examDate):'—'}, статус «${esc(statusById(a0.status).name)}»${att.length>1?' и ещё '+(att.length-1):''}. <b>≈ ${money(attSum)}</b> зависят от этого.</div><button class="btn sm ghost" data-ma-att>Открыть →</button></div>`:'';
+  /* 3 — круг */
+  const pct=D.potential?Math.round(D.earned/D.potential*100):0;
+  const sat=D.closed.length?Math.round(D.good/D.closed.length*100):0;
+  const main=`<div class="ma-row ma-r3"><div class="kpi hero ma-main">${maRing(pct,168,15,'big')}<div class="ma-center"><b>${pct}%</b><span>от потенциала</span></div>
+      <div class="ma-mtx"><div class="kh"><span>Заработано за всё время</span>${ii('Сумма твоей доли по всем закрытым сделкам (и частично закрытым — их закрытая часть). Процент в круге = заработано ÷ потенциально.')}</div><div class="ma-big">${money(D.earned)}</div>
+      <div class="ma-minis"><div><span>Ещё в ожидании ${ii('Потенциально − заработано: твоя доля по сделкам в работе (дата утверждена, пересдача, нужно решить, без даты).')}</span><b>≈ ${money(D.waiting)}</b></div><div><span>Потенциально ${ii('Заработано + твоя доля по всем незакрытым клиентам, если всё пройдёт хорошо.')}</span><b>≈ ${money(D.potential)}</b></div><div><span>К выплате сейчас ${ii('Закрытые сделки с 1 декабря, за которые тебе ещё не выплатили.')}</span><b>${money(D.due)}</b></div></div></div></div>
+    <div class="kpi ma-sat"><div class="kh"><span>Довольные</span>${ii('Довольные ÷ все закрытые сделки × 100. Недовольные — закрытые с возвратом.')}</div><div class="ma-satb">${maRing(sat,92,10,'ok')}<div class="ma-center sm"><b>${D.closed.length?sat+'%':'—'}</b></div>
+      <div class="ma-satl"><b>${D.good} ${plural(D.good,'доволен','довольны','довольны')}</b><span>${D.bad} ${plural(D.bad,'недоволен','недовольны','недовольны')}</span><span class="muted">из ${D.closed.length} ${plural(D.closed.length,'закрытой','закрытых','закрытых')}</span></div></div></div></div>`;
+  /* 4 — KPI */
+  const eIn=(s,e)=>D.ev.filter(x=>inR(x.d,s,e)).reduce((a,x)=>a+x.a,0);const eNow=eIn(R.s,R.e);
+  let dl='за всё время';if(R.ps){const prev=eIn(R.ps,R.pe);const lbl=MA.per==='month'?'к '+maMonthDat(Number(R.ps.slice(5,7))):'к прошлой неделе';
+    if(!prev)dl=eNow?'<span class="ma-up">↑ '+lbl+' (тогда было 0 ₸)</span>'.replace('0 ₸',money(0)):'как и '+lbl.replace('к ','в ')+' — 0';else{const ch=Math.round((eNow-prev)/prev*100);dl=`<span class="${ch>=0?'ma-up':'ma-dn'}">${ch>=0?'↑':'↓'} ${Math.abs(ch)}% ${lbl}</span>`}}
+  const perW=MA.per==='week'?'неделю':MA.per==='month'?MONTHS[Number(today().slice(5,7))-1].toLowerCase():'всё время';
+  const avg=D.closed.length?Math.round(D.earned/D.closed.length):0;
+  const bIn=D.bns.filter(b=>inR(b.date,R.s,R.e));const bSum=bIn.reduce((a,b)=>a+num(b.amount),0);
+  const lostC=D.closed.filter(c=>closedOutcome(c)==='bad'&&inR(closedDate(c),R.s,R.e));const lost=lostC.reduce((a,c)=>a+D.lostOf(c),0);
+  const k4=(l,v,sub,tip,cls)=>`<div class="kpi ma-k"><div class="kh"><span>${l}</span>${ii(tip)}</div><div class="v ${cls||''}">${v}</div><div class="ma-ks">${sub}</div></div>`;
+  const kp=`<div class="ma-kpis">${k4('Заработано за '+perW,money(eNow),dl,MA.per==='all'?'Твоя доля по сделкам, закрытым за всё время.':'Твоя доля по сделкам, закрытым с '+dshow(R.s)+' по сегодня. Сравнение — с тем же отрезком прошлого '+(MA.per==='month'?'месяца ('+dshow(R.ps).slice(0,5)+'–'+dshow(R.pe).slice(0,5)+')':'недели')+'.')}
+    ${k4('В среднем с клиента',money(avg),D.closed.length+' '+plural(D.closed.length,'закрытая сделка','закрытые сделки','закрытых сделок'),'Заработано за всё время ÷ количество закрытых сделок.')}
+    ${k4('Бонусы',(bSum?'+':'')+money(bSum),'<span class="ma-up">за довольных клиентов</span>','Бонусы, которые тебе начислили за выбранный период.')}
+    ${k4('Потеряно на возвратах',lost?'−'+money(lost):money(0),lostC.length+' '+plural(lostC.length,'недовольный клиент','недовольных клиента','недовольных клиентов'),'Сколько твоей доли не получено из-за возвратов клиентам за выбранный период.',lost?'ma-neg':'')}</div>`;
+  /* 5 — воронка */
+  const FC=D.C.filter(c=>!isClosed(c)||inR(closedDate(c),R.s,R.e));const cnt={};MA_ST.forEach(s=>cnt[s.id]=0);FC.forEach(c=>cnt[maGroup(c)]++);
+  const fs=MA_ST.filter(s=>cnt[s.id]);
+  const fun=`<div class="card ma-card"><div class="ma-ch"><h3>Воронка клиентов · ${FC.length}</h3>${ii('Все клиенты в работе + закрытые за выбранный период. Нажмите на цвет — таблица ниже покажет только этих клиентов.')}</div>
+    ${fs.length?`<div class="ma-bar">${fs.map(s=>`<button style="flex:${cnt[s.id]};background:${s.color}" data-ma-f="${s.id}" title="${s.name}: ${cnt[s.id]}"></button>`).join('')}</div>
+    <div class="ma-leg">${fs.map(s=>`<button data-ma-f="${s.id}" class="${MA.f===s.id?'on':''}"><i style="background:${s.color}"></i>${s.name} <b>${cnt[s.id]}</b></button>`).join('')}</div>`:'<div class="small muted">Клиентов пока нет</div>'}</div>`;
+  /* 6 — календарь + ближайшие */
+  const ED=maExamDays(D);const days=[];for(let i=0;i<14;i++)days.push(addDays(today(),i));
+  const n14=days.reduce((a,d)=>a+(ED[d]||[]).length,0);const wd0=(new Date(today()+'T00:00:00').getDay()+6)%7;
+  const lvl=n=>n>=3?3:n;const pk=days.reduce((b,d)=>(ED[d]||[]).length>((ED[b]||[]).length)?d:b,days[0]);const pkL=ED[pk]||[];
+  const WDF=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+  const cal=`<div class="card ma-card"><div class="ma-ch"><h3>Календарь нагрузки</h3><span class="small muted">${n14} ${plural(n14,'экзамен','экзамена','экзаменов')} за 2 недели</span></div>
+    <div class="ma-cal">${[0,1,2,3,4,5,6].map(i=>`<div class="ma-wd">${WD[(wd0+i)%7]}</div>`).join('')}${days.map(d=>{const L=ED[d]||[];return `<div class="ma-day l${lvl(L.length)} ${d===today()?'today':''}" ${L.length?`title="${esc(L.map(x=>(x.t?x.t+' ':'')+(x.c.no?'#'+x.c.no+' ':'')+x.c.name+' · '+x.k).join('\n'))}"`:''}><b>${Number(d.slice(8))}</b><span>${L.length||'—'}</span></div>`}).join('')}</div>
+    <div class="small muted" style="margin-top:10px">${pkL.length?`Пик — ${WDF[(new Date(pk+'T00:00:00').getDay()+6)%7]} ${dshow(pk).slice(0,5)}: ${pkL.length} ${plural(pkL.length,'экзамен','экзамена','экзаменов')} (${pkL.map(x=>esc(x.c.name)).join(', ')})`:'Ближайшие 2 недели экзаменов нет'}</div></div>`;
+  const fut=Object.keys(ED).filter(d=>d>=today()).sort().slice(0,5);
+  const dl2=d=>d===today()?'Сегодня':d===addDays(today(),1)?'Завтра':WD[(new Date(d+'T00:00:00').getDay()+6)%7]+' '+Number(d.slice(8));
+  const up=`<div class="card ma-card"><div class="ma-ch"><h3>Ближайшие экзамены</h3>${ii('Ближайшие 5 дней с экзаменами и пересдачами. Справа — твоя примерная доля за день.')}</div>
+    ${fut.length?fut.map(d=>{const L=ED[d];return `<div class="ma-up-r ${d===today()?'now':''}"><span class="ma-ud">${dl2(d)}</span><span class="grow">${L.map(x=>`<span class="click" data-cid="${x.c.id}">${x.c.no?'#'+x.c.no+' ':''}<b>${esc(x.c.name)}</b></span>`).join(', ')} · ${esc([...new Set(L.map(x=>CITY_NAME[x.c.city]||''))].join(', '))}</span><span class="ma-us">≈ ${money(L.reduce((a,x)=>a+D.full(x.c),0))}</span></div>`}).join(''):'<div class="small muted">Впереди экзаменов нет</div>'}</div>`;
+  /* 7 — графики */
+  const ms=myMonths(12);const eM={},pM={};ms.forEach(m=>{eM[m]=0;pM[m]=0});D.ev.forEach(x=>{const m=String(x.d).slice(0,7);if(m in eM)eM[m]+=x.a});D.pays.forEach(x=>{const m=x.d.slice(0,7);if(m in pM)pM[m]+=x.a});
+  const fi=ms.findIndex(m=>eM[m]||pM[m]);const MS=fi<0?[]:ms.slice(fi);S._maM={MS,eM,pM};
+  const byC={};D.ev.forEach(x=>{const c=x.c.city||'—';byC[c]=(byC[c]||0)+x.a});
+  const cs=Object.entries(byC).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);let csL=cs.slice(0,4);if(cs.length>4)csL.push(['__rest',cs.slice(4).reduce((a,x)=>a+x[1],0)]);
+  const zero=CITIES.filter(c=>!byC[c.id]).map(c=>c.name);const cTot=cs.reduce((a,x)=>a+x[1],0);S._maC=csL;
+  const ch=`<div class="ma-row ma-r2"><div class="card ma-card"><div class="ma-ch"><h3>Заработано и выплачено</h3><span class="small muted">только месяцы с работой</span></div>${MS.length?'<div class="cv" style="height:250px"><canvas id="ch-ma-earn"></canvas></div>':'<div class="small muted">Пока нет данных</div>'}</div>
+    <div class="card ma-card"><div class="ma-ch"><h3>По городам</h3>${ii('Твой заработок за всё время по городам клиентов.')}</div>${cs.length?`<div class="ma-cities"><div class="ma-donut"><canvas id="ch-ma-city" width="160" height="160"></canvas><div class="ma-center"><b>${cs.length}</b><span>${plural(cs.length,'город','города','городов')}</span></div></div>
+      <div class="ma-cl">${csL.map(([k,v],i)=>`<div><i data-ci="${i}"></i><span class="grow">${k==='__rest'?'Остальные':esc(CITY_NAME[k]||k)}</span><b>${Math.round(v/cTot*100)}%</b><span class="muted">≈ ${money(v)}</span></div>`).join('')}${zero.length?`<div class="muted small" style="margin-top:4px">${zero.join(', ')} — 0</div>`:''}</div></div>`:'<div class="small muted">Пока нет закрытых сделок</div>'}</div></div>`;
+  /* 8 — таблица */
+  const grpF={wait:c=>['process','nodate'].includes(maGroup(c)),retake:c=>maGroup(c)==='retake',closed:c=>isClosed(c),decide:c=>maGroup(c)==='decide',att:c=>att.includes(c)};
+  const cntF=k=>D.C.filter(grpF[k]).length;
+  const flt=MA.f==='all'?()=>true:grpF[MA.f]||(c=>maGroup(c)===MA.f);
+  let rows=D.C.filter(flt);const ord={decide:0,process:1,retake:1,nodate:2,good:3,bad:3};
+  const keyD=c=>{const s=statusById(c.status).id;return (s==='retake'&&c.retake&&c.retake.date)?c.retake.date:(isClosed(c)?closedDate(c):c.examDate)||''};
+  if(MA.sort){const {k,dir}=MA.sort;const v=c=>k==='name'?String(c.name||'').toLowerCase():k==='city'?CITY_NAME[c.city]||'':k==='exam'?keyD(c):k==='st'?ord[maGroup(c)]:isClosed(c)?D.sh(c):D.full(c);
+    rows.sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*dir})}
+  else rows.sort((a,b)=>ord[maGroup(a)]-ord[maGroup(b)]||(ord[maGroup(a)]<3?String(keyD(a)||'9').localeCompare(String(keyD(b)||'9')):String(keyD(b)).localeCompare(String(keyD(a)))));
+  const stCap=c=>{const g=maGroup(c);const s=MA_ST.find(x=>x.id===g);const nm=g==='good'?'Закрыта · доволен':g==='bad'?'Закрыта · возврат':s.name;return `<span class="ma-cap" style="--c:${s.color}">${nm}</span>`};
+  const chip=(k,l)=>`<button class="${MA.f===k?'on':''}" data-ma-f="${k}">${l}</button>`;
+  const th=(k,l,r)=>`<th class="${r?'r ':''}ma-th" data-ma-s="${k}">${l}${MA.sort&&MA.sort.k===k?(MA.sort.dir>0?' ↑':' ↓'):''}</th>`;
+  const fName=MA_ST.find(s=>s.id===MA.f);
+  const tbl=`<div class="ma-th-row" id="ma-tbl"><h3>Мои клиенты · ${D.C.length}</h3><div class="ma-chips">${chip('all','Все')}${chip('wait','Ждут экзамена '+cntF('wait'))}${chip('retake','Пересдача '+cntF('retake'))}${chip('closed','Закрытые '+cntF('closed'))}${chip('decide','Нужно решить '+cntF('decide'))}${fName&&!['retake','decide'].includes(MA.f)?chip(MA.f,fName.name+' '+rows.length):''}${MA.f==='att'?chip('att','Требуют внимания '+rows.length):''}</div></div>
+    ${rows.length?`<div class="tablewrap"><table class="t ma-t"><thead><tr>${th('name','Клиент')}${th('city','Город')}${th('exam','Экзамен')}${th('st','Статус')}${th('sum','Моя доля',1)}</tr></thead><tbody>
+    ${rows.map(c=>{const kd=keyD(c);const lo=isClosed(c)&&closedOutcome(c)==='bad'?D.lostOf(c):0;return `<tr class="click" data-cid="${c.id}"><td>${c.no?'<span class="cno">#'+c.no+'</span> ':''}<b>${esc(c.name)}</b></td><td>${esc(CITY_NAME[c.city]||'')}</td>
+      <td>${kd?dshow(kd):'—'}${kd&&!isClosed(c)?'<div class="tiny muted">'+maRel(kd)+'</div>':''}</td><td>${stCap(c)}</td>
+      <td class="r">${isClosed(c)?'<b>'+money(D.sh(c))+'</b>':'<span class="muted">≈ '+money(D.waitOf(c))+'</span>'}${lo?'<div class="tiny ma-neg">возврат −'+money(lo)+'</div>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="card empty"><b>Таких клиентов нет</b></div>'}
+    <div class="tiny muted" style="margin-top:6px">≈ — примерно: начислится после закрытия сделки.</div>`;
+  return head+attH+main+kp+fun+`<div class="ma-row ma-r2">${cal}${up}</div>`+ch+tbl+jrBlock(me);
+}
+function bindMyAn(v){const MA=S.ma;
+  const g=$('[data-seg="maper"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;MA.per=b.dataset.v;render()};
+  $$('[data-ma-f]',v).forEach(b=>b.onclick=e=>{e.stopPropagation();const f=b.dataset.maF;MA.f=MA.f===f&&f!=='all'?'all':f;render();if(b.closest('.ma-card'))setTimeout(()=>{const t=document.getElementById('ma-tbl');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+  const a=$('[data-ma-att]',v);if(a)a.onclick=()=>{MA.f='att';render();setTimeout(()=>{const t=document.getElementById('ma-tbl');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+  $$('[data-ma-s]',v).forEach(th=>th.onclick=()=>{const k=th.dataset.maS;MA.sort=MA.sort&&MA.sort.k===k?(MA.sort.dir>0?{k,dir:-1}:null):{k,dir:1};render()});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.ma-ring .fg',v).forEach(c=>c.style.strokeDashoffset=c.dataset.off)))}
 function drawMyAn(){
-  withChart(()=>{if(S.route!=='myan'||!S._myan)return;const D=S._myan;const cs=getComputedStyle(document.documentElement);const c=n=>cs.getPropertyValue('--s'+n).trim();const el=id=>document.getElementById(id);
-    const ml=D.ms.map(m=>MONTHS[Number(m.slice(5))-1].slice(0,3)+' '+m.slice(2,4));
-    if(el('ch-my-earn'))S.charts.push(new Chart(el('ch-my-earn'),{type:'bar',data:{labels:ml,datasets:[{label:'Заработано',data:D.ms.map(m=>D.earn[m]),backgroundColor:c(1),borderRadius:4,maxBarThickness:30},{label:'Выплачено',data:D.ms.map(m=>D.paid[m]),backgroundColor:c(3),borderRadius:4,maxBarThickness:30}]},options:chartOpts()}));
-    if(el('ch-my-cl')){const o=chartOpts();o.scales.x.stacked=true;o.scales.y.stacked=true;o.scales.y.ticks.callback=v=>v;S.charts.push(new Chart(el('ch-my-cl'),{type:'bar',data:{labels:ml,datasets:[{label:'Довольные',isCount:true,data:D.ms.map(m=>D.cm[m].good),backgroundColor:'#16a34a',borderRadius:3,maxBarThickness:26},{label:'Недовольные',isCount:true,data:D.ms.map(m=>D.cm[m].bad),backgroundColor:'#e34948',borderRadius:3,maxBarThickness:26},{label:'В работе',isCount:true,data:D.ms.map(m=>D.cm[m].open),backgroundColor:c(2),borderRadius:3,maxBarThickness:26}]},options:o}))}
-    const RN={teacher:'Учитель',tech:'Тех',sales:'Продажи',ielts:'IELTS',extra:'Доплаты'};const rk=Object.keys(RN).filter(k=>D.byRole[k]);
-    if(el('ch-my-role'))S.charts.push(new Chart(el('ch-my-role'),{type:'bar',data:{labels:rk.length?rk.map(k=>RN[k]):['Пока нет'],datasets:[{label:'Заработано',data:rk.length?rk.map(k=>D.byRole[k]):[0],backgroundColor:c(1),borderRadius:4,maxBarThickness:34}]},options:chartOpts(true,true)}));
-    if(el('ch-my-city'))S.charts.push(new Chart(el('ch-my-city'),{type:'bar',data:{labels:CITIES.map(x=>x.name),datasets:[{label:'Заработано',data:CITIES.map(x=>D.byCity[x.id]||0),backgroundColor:c(1),borderRadius:4,maxBarThickness:40}]},options:chartOpts(false,true)}));
-    if(el('ch-my-load')){const o=chartOpts(false,true);o.scales.y.ticks.callback=v=>Number.isInteger(v)?v:'';S.charts.push(new Chart(el('ch-my-load'),{type:'bar',data:{labels:D.days.map(x=>WD[(new Date(x.d+'T00:00:00').getDay()+6)%7]+' '+x.d.slice(8)),datasets:[{label:'Записей',isCount:true,data:D.days.map(x=>x.n),backgroundColor:D.days.map(x=>x.d===today()?c(1):c(3)),borderRadius:4,maxBarThickness:26}]},options:o}))}
+  withChart(()=>{if(S.route!=='myan'||!S._maM)return;const cs=getComputedStyle(document.documentElement);const acc=(cs.getPropertyValue('--accent')||'#8C2448').trim();
+    const al=(a)=>{const m=acc.match(/^#([0-9a-f]{6})$/i);if(!m)return acc;const n=parseInt(m[1],16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+    const el=id=>document.getElementById(id);const {MS,eM,pM}=S._maM;
+    const sh=v=>v>=1e6?(curConv(v)/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн':v>=1e3?Math.round(curConv(v)/1e3)+' тыс':nfmt(v);
+    if(el('ch-ma-earn')){const o=chartOpts();o.plugins=o.plugins||{};o.plugins.legend={display:true,position:'bottom'};
+      S.charts.push(new Chart(el('ch-ma-earn'),{type:'bar',data:{labels:MS.map(m=>[MONTHS[Number(m.slice(5))-1].slice(0,3)+' '+m.slice(2,4),sh(eM[m])+' / '+sh(pM[m])]),datasets:[{label:'Заработано',data:MS.map(m=>eM[m]),backgroundColor:al(1),borderRadius:{topLeft:8,topRight:8},borderSkipped:'bottom',maxBarThickness:28},{label:'Выплачено',data:MS.map(m=>pM[m]),backgroundColor:al(.35),borderRadius:{topLeft:8,topRight:8},borderSkipped:'bottom',maxBarThickness:28}]},options:o}))}
+    if(el('ch-ma-city')){const C=S._maC||[];const shades=[1,.65,.4,.24,.14];const cols=C.map((x,i)=>al(shades[i]||.12));
+      document.querySelectorAll('.ma-cl i[data-ci]').forEach(i=>i.style.background=cols[+i.dataset.ci]);
+      S.charts.push(new Chart(el('ch-ma-city'),{type:'doughnut',data:{labels:C.map(([k])=>k==='__rest'?'Остальные':CITY_NAME[k]||k),datasets:[{data:C.map(x=>x[1]),backgroundColor:cols,borderWidth:2,borderColor:'transparent',borderRadius:4}]},options:{responsive:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+x.label+': '+money(x.raw)}}}}}))}
   })}
 
 /* ===== РАСПИСАНИЕ ===== */
