@@ -947,7 +947,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 19:45</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 20:05</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -968,14 +968,14 @@ details.more[open]{padding-bottom:4px}
 
 <script id="logic">
 /* ===== Чистая логика расчёта (без интерфейса) ===== */
-const CITIES=[{id:'astana',name:'Астана'},{id:'almaty',name:'Алматы'},{id:'shymkent',name:'Шымкент'},{id:'bishkek',name:'Бишкек'}];
-const CITY_NAME={astana:'Астана',almaty:'Алматы',shymkent:'Шымкент',bishkek:'Бишкек',general:'Общий'};
+const CITIES=[{id:'astana',name:'Астана'},{id:'almaty',name:'Алматы'},{id:'shymkent',name:'Шымкент'},{id:'bishkek',name:'Бишкек'},{id:'regions',name:'Остальные регионы'}];
+const CITY_NAME={astana:'Астана',almaty:'Алматы',shymkent:'Шымкент',bishkek:'Бишкек',regions:'Остальные регионы',general:'Общий'};
 const ROLES=[{id:'ielts',name:'Организатор IELTS'},{id:'teacher',name:'Учитель'},{id:'tech',name:'Тех специалист'},{id:'sales',name:'Продажник'},{id:'owner',name:'Тренер'}];
 const ROLE_NAME={ielts:'Организатор IELTS',teacher:'Учитель',tech:'Тех специалист',sales:'Продажа',extra:'Доплата',owner:'Тренер'};
 const EXAMS=['TOEFL iBT','Duolingo','IELTS','CSCA','GMAT/GRE','Другое'];
 const ADDONS=[{id:'none',name:'Нет'},{id:'paid',name:'Пересдача платная'},{id:'free',name:'Пересдача бесплатная'}];
-const DEFAULT_RATES={astana:{teacher:10,tech:20,sales:10},almaty:{teacher:25,tech:25,sales:10},shymkent:{teacher:10,tech:25,sales:10},bishkek:{teacher:10,tech:20,sales:10}};
-const RATE_HINTS={astana:{teacher:'обычно 10%',tech:'20% (или 10% для второго тех специалиста)'},almaty:{teacher:'25% (или 10%)',tech:'обычно 25%'},shymkent:{teacher:'обычно 10%',tech:'обычно 25%'},bishkek:{teacher:'обычно 10%',tech:'обычно 20%'}};
+const DEFAULT_RATES={astana:{teacher:10,tech:20,sales:10},almaty:{teacher:25,tech:25,sales:10},shymkent:{teacher:10,tech:25,sales:10},bishkek:{teacher:10,tech:20,sales:10},regions:{teacher:10,tech:20,sales:10}};
+const RATE_HINTS={astana:{teacher:'обычно 10%',tech:'20% (или 10% для второго тех специалиста)'},almaty:{teacher:'25% (или 10%)',tech:'обычно 25%'},shymkent:{teacher:'обычно 10%',tech:'обычно 25%'},bishkek:{teacher:'обычно 10%',tech:'обычно 20%'},regions:{teacher:'обычно 10%',tech:'обычно 20%'}};
 const DEFAULT_STATUSES=[
   {id:'bron',name:'Бронь',color:'#7DCB8E'},
   {id:'offered',name:'Дата предложена',color:'#E9B949'},
@@ -1363,7 +1363,7 @@ const ROUTES=[
   {id:'me',name:'Мой кабинет',ic:'user',me:1},
   {id:'myan',name:'Моя аналитика',ic:'chart',me:1},
   {grp:'Клиенты'},
-  {id:'astana',name:'Астана',ic:'pin'},{id:'almaty',name:'Алматы',ic:'pin'},{id:'shymkent',name:'Шымкент',ic:'pin'},{id:'bishkek',name:'Бишкек',ic:'pin'},
+  {id:'astana',name:'Астана',ic:'pin'},{id:'almaty',name:'Алматы',ic:'pin'},{id:'shymkent',name:'Шымкент',ic:'pin'},{id:'bishkek',name:'Бишкек',ic:'pin'},{id:'regions',name:'Остальные регионы',ic:'pin'},
   {id:'all',name:'Все города',ic:'globe'},
   {grp:'Работа'},
   {id:'schedule',name:'Расписание',ic:'cal'},
@@ -1497,7 +1497,7 @@ function render(){
   if(r==='leads')bindLeads(v);
   if(r==='tasks')bindTasks(v);
   if(r==='payouts'){const g=$('[data-seg="paymode"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay.mode=b.dataset.v;S.pay.open={};render()}}
-  if(r==='payouts'){[['tpview','tv'],['tpcf','cf']].forEach(([n,k])=>{const g=$('[data-seg="'+n+'"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay[k]=b.dataset.v;render()}});
+  if(r==='payouts'){[['tpview','tv'],['tpcf','cf'],['ucity','uc']].forEach(([n,k])=>{const g=$('[data-seg="'+n+'"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pay[k]=b.dataset.v;render()}});
     $$('[data-tptab]',v).forEach(b=>b.onclick=()=>{S.pay.tab=S.pay.tab||{};S.pay.tab[b.dataset.tptab]=b.dataset.v;render()});
     const msk=$('#my-sk',v);if(msk)msk.onchange=()=>{S.pay.sk=msk.value;render()}}
   if(r==='settings')$$('[data-wag]',v).forEach(x=>x.onchange=()=>waToggleGroup(x.dataset.wag,x.checked));
@@ -2255,9 +2255,9 @@ function openEmp(id){
 function ensureRates(){
   ['teacher','tech','sales'].forEach(r=>{if(!E.rc[r].on)return;E.rc[r].cities.forEach(c=>{E.rates[c]=E.rates[c]||{};if(E.rates[c][r]===undefined||E.rates[c][r]===''||(!num(E.rates[c][r])&&!E._touched&&r!=='sales'))E.rates[c][r]=DEFAULT_RATES[c][r]})});
 }
-const ROLE_BOX=[{id:'teacher',name:'Учитель',hint:'Учитель автоматически работает во всех городах. Укажите процент для каждого города.',def:['astana','almaty','shymkent','bishkek'],allCities:true},
+const ROLE_BOX=[{id:'teacher',name:'Учитель',hint:'Учитель автоматически работает во всех городах. Укажите процент для каждого города.',def:['astana','almaty','shymkent','bishkek','regions'],allCities:true},
   {id:'tech',name:'Тех специалист',hint:'Привязан к своему городу — отметьте город (обычно один).',def:[]},
-  {id:'sales',name:'Продажник',hint:'Получает процент с клиентов, которых привёл.',def:['astana','almaty','shymkent','bishkek']},
+  {id:'sales',name:'Продажник',hint:'Получает процент с клиентов, которых привёл.',def:['astana','almaty','shymkent','bishkek','regions']},
   {id:'ielts',name:'Организатор IELTS',hint:'Только Шымкент, только клиенты IELTS. Процент от суммы после куратора (Асель).',def:['shymkent'],only:['shymkent']}];
 function techLevelHtml(){const srs=liveEmps().filter(x=>x.id!==E.id&&x.techLevel==='senior'&&x.active!==false);
   return `<div style="margin:12px 0 0 28px;padding-top:10px;border-top:1px dashed var(--line)"><div class="tiny muted" style="margin-bottom:6px">Уровень тех специалиста</div>${seg('tlevel',[{id:'',name:'Обычный'},{id:'senior',name:'Старший тех'},{id:'junior',name:'Младший тех'}],E.techLevel||'')}
@@ -2585,7 +2585,7 @@ function viewPayTeam(L,keys){
         <td style="text-align:right;white-space:nowrap">${o.left?`<button class="btn sm tp-pay" data-act="payClTeam" data-cid="${o.c.id}" ${S.canWrite?'':'disabled'}>Оплатить команду</button>`:''}</td></tr>`).join('')}</tbody></table></div>
       <div class="tiny muted" style="margin-top:6px">✓ оплачено · ✕ не оплачено · ⚠ сумма не сходится (доплатить или переплата — наведите на имя)</div>`:'<div class="card empty"><b>Таких клиентов нет</b></div>'}`;
   }
-  return tb+head+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml('all');
+  return tb+head+body+payHistory(allPeriodKeys(),liveEmps().map(e=>e.id),true)+untouchableHtml(S.pay.uc||'all',true);
 }
 async function payClTeam(cid){const c=S.clients[cid];if(!c)return;const L=ledger(),K=allPeriodKeys();const at=nowIso();
   const list=[];Object.keys(calcClient(c).byEmp).forEach(id=>{if(!S.emps[id])return;const x=empAlloc(id,L,K).acc.find(y=>y.cid===cid&&y.left>0);if(x&&x.left>0)list.push({key:x.key,empId:id,e:{amount:Math.round(x.left),date:today(),at,by:S.uid||'',cid}})});
@@ -3606,12 +3606,12 @@ function untouchableList(city){
 function untouchableClosed(city){const key=currentKey();const rg=payDayOf(key)<=today()?{start:'9',end:'0'}:periodRange(key);
   return {key,rg,list:liveClients().filter(c=>!c.archived&&isClosed(c)&&(!city||city==='all'||c.city===city)&&(()=>{const d=closedDate(c);return d&&d>=rg.start&&d<=rg.end})())
     .map(c=>{const r=calcClient(c);return {c,sum:r.revenue,team:r.sharesTotal,van:r.vanguard}}).filter(x=>x.sum>0).sort((a,b)=>String(closedDate(a.c)).localeCompare(String(closedDate(b.c))))}}
-function untouchableHtml(city){
+function untouchableHtml(city,pick){
   const L=untouchableList(city);const tot=L.reduce((a,x)=>a+x.paid,0);const teamO=L.reduce((a,x)=>a+x.team,0);
   const C=untouchableClosed(city);const totC=C.list.reduce((a,x)=>a+x.sum,0);const teamC=C.list.reduce((a,x)=>a+x.team,0);
   const pd=payDayOf(C.key);const nx=periodRange(nextPeriod(C.key)).start;
   const plan=c=>{const P=planArr(c);return !P||P.length<2?'100%':planLabel(c)+' · засчитано '+Math.round(stageShare(c)*100)+'%'};
-  return `<div class="sectiontitle" style="margin-top:28px">Неприкосновенные деньги</div>
+  return `<div class="sectiontitle" style="margin-top:28px">Неприкосновенные деньги</div>${pick?`<div class="toolbar" style="margin:0 0 12px">${seg('ucity',[{id:'all',name:'Все города'},...CITIES.map(c=>({id:c.id,name:c.name}))],city||'all')}</div>`:''}
   <div class="kpis">${kpi('wallet','Итого неприкосновенно',money(tot+totC),{hero:true,sub:'Сделки в работе + сделки, закрытые в текущем периоде. Эти деньги не трогаем.'})}
     ${kpi('clock','Сейчас — сделки не закрыты',money(tot)+' · '+L.length,{sub:'Экзамен прошёл, но сделка ещё не закрыта: ждём результат, пересдача, нужно решить. Из них команде '+money(teamO)+'.'})}
     ${kpi('check','Закрытые сделки периода',money(totC)+' · '+C.list.length,{sub:C.rg.start==='9'?'Сегодня день выплаты — сделки этого периода уже в долге команде.':'Закрыты '+dshow(C.rg.start).slice(0,5)+' – '+dshow(C.rg.end).slice(0,5)+' (включительно). Не трогаем до выплаты '+dshow(pd).slice(0,5)+', с '+dshow(nx).slice(0,5)+' считается заново. Из них команде '+money(teamC)+'.'})}</div>
