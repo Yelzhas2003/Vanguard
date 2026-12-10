@@ -947,7 +947,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 17:50</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 19:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1215,8 +1215,19 @@ const BASE='vg/main';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function money(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s ]/g,' ')+' ₸'}
-function nfmt(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s ]/g,' ')}
+/* Валюта показа: все суммы хранятся в тенге, на экране переводятся по курсу (настройка в «Мой кабинет») */
+const CURS=[{id:'KZT',sym:'₸',name:'Тенге'},{id:'USD',sym:'$',name:'Доллар'},{id:'EUR',sym:'€',name:'Евро'},{id:'CNY',sym:'¥',name:'Юань'},{id:'RUB',sym:'₽',name:'Рубль'}];
+var FX={rates:{KZT:1,USD:1/515,EUR:1/600,CNY:1/71,RUB:1/6.5},at:'',live:false};
+try{const c=JSON.parse(localStorage.getItem('vg-fx')||'null');if(c&&c.rates&&c.rates.USD)FX={rates:{...FX.rates,...c.rates},at:c.at||'',live:true}}catch(e){}
+function curId(){let c='KZT';try{c=localStorage.getItem('vg-cur')||'KZT'}catch(e){}return CURS.some(x=>x.id===c)?c:'KZT'}
+function curConv(n){const c=curId();return c==='KZT'?(n||0):(n||0)*(FX.rates[c]||0)}
+function nfmtT(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s\u00a0\u202f]/g,' ')}
+function nfmt(n){const c=curId();if(c==='KZT')return nfmtT(n);const v=curConv(n);return Math.abs(v)<10&&Math.round(v*100)%100?v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\s\u00a0\u202f]/g,' '):nfmtT(v)}
+function money(n){const c=CURS.find(x=>x.id===curId())||CURS[0];return nfmt(n)+' '+c.sym}
+async function fxLoad(force){try{if(!force&&FX.live&&FX.at&&Date.now()-new Date(FX.at).getTime()<6*3600e3)return;
+  const r=await fetch('https://open.er-api.com/v6/latest/KZT');const j=await r.json();if(!j||!j.rates||!j.rates.USD)return;
+  const R={KZT:1};CURS.forEach(x=>{if(j.rates[x.id])R[x.id]=j.rates[x.id]});FX={rates:{...FX.rates,...R},at:new Date().toISOString(),live:true};
+  try{localStorage.setItem('vg-fx',JSON.stringify({rates:FX.rates,at:FX.at}))}catch(e){}if(curId()!=='KZT'&&typeof render==='function')render()}catch(e){}}
 function today(){const d=kzNow();return isoDate(d.getFullYear(),d.getMonth()+1,d.getDate())}
 function dshow(d){if(!d)return '—';const p=d.slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0]}
 function nowIso(){return new Date().toISOString()}
@@ -1480,6 +1491,7 @@ function render(){
   if(r==='me')drawMe();
   if(r==='myan')drawMyAn();
   if(r==='me'||r==='myan')bindJr(v);
+  if(r==='me'){const g=$('[data-seg="curpick"]',v);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;try{localStorage.setItem('vg-cur',b.dataset.v)}catch(x){}const me=myEmp();if(me&&S.canWrite!==false)updDoc(BASE+'/employees/'+me.id,{cur:b.dataset.v}).catch(()=>{});fxLoad();render();toast('Суммы теперь в: '+(CURS.find(x=>x.id===b.dataset.v)||{}).name)}}
   if(r==='me'){const mp=$('#me-photo',v);const me=myEmp();if(mp&&me)mp.onchange=()=>photoFromFile(mp.files[0],async d=>{try{await updDoc(BASE+'/employees/'+me.id,{photo:d,updatedAt:nowIso()});toast('Фото обновлено')}catch(e){}});
     const rm=$('[data-act="rmPhoto"]',v);if(rm&&me)rm.onclick=async e=>{e.preventDefault();try{await updDoc(BASE+'/employees/'+me.id,{photo:'',updatedAt:nowIso()});toast('Фото убрано')}catch(x){}}}
   if(r==='leads')bindLeads(v);
@@ -1839,7 +1851,7 @@ function drawClientForm(){
       ${c.exam==='Другое'?`<input class="input" id="c-examOther" style="margin-top:8px" placeholder="Какой экзамен?" value="${esc(c.examOther||'')}">`:''}</div>
     <div class="field"><label class="lbl">Город</label>${seg('city',CITIES,c.city)}</div>
     <div class="grid2">
-      <div class="field"><label class="lbl">Стоимость, ₸</label><input class="input num" id="c-cost" inputmode="numeric" value="${c.cost===''?'':nfmt(num(c.cost))}" placeholder="210 000" style="font-size:20px"></div>
+      <div class="field"><label class="lbl">Стоимость, ₸</label><input class="input num" id="c-cost" inputmode="numeric" value="${c.cost===''?'':nfmtT(num(c.cost))}" placeholder="210 000" style="font-size:20px"></div>
       <div class="field"><label class="lbl">Условия оплаты</label>${seg('payplan',[{id:'100',name:'100%'},{id:'other',name:'Другое'}],c.payPlan==='100'?'100':'other')}
         ${c.payPlan!=='100'?`<div style="margin-top:8px">${seg('payplan2',[...(c.payPlan==='50/50'?[{id:'50/50',name:'50 / 50'}]:[]),{id:'60/40',name:'60 / 40'},{id:'40/30/30',name:'40 / 30 / 30'},{id:'manual',name:'Вручную'}],c.payPlan)}</div>`:''}
         ${c.payPlan==='manual'?(()=>{const sh=c.payShares||[50,50];const tot=sh.reduce((a,x)=>a+num(x),0);return `<div style="margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
@@ -1852,9 +1864,9 @@ function drawClientForm(){
     <div class="field"><label class="lbl">Кто продал <span style="color:var(--danger)">*</span></label><select class="select" id="c-soldBy" style="max-width:420px"><option value="" ${!c.soldBy?'selected':''}>— выберите —</option>${c.soldBy==='self'?'<option value="self" selected>Сами пришли (старая запись)</option>':''}${opt(sellerList(c.city,c.soldBy),c.soldBy)}</select></div>
     ${c.exam==='IELTS'?`<div class="grid2">
       <div class="field"><label class="lbl">Организатор IELTS</label><select class="select" id="c-ieltsOrgId">${opt(ieltsOrgList(c.ieltsOrgId),c.ieltsOrgId,'— не выбран —')}</select></div>
-      <div class="field"><label class="lbl">Куратор (Асель), ₸</label><input class="input num" id="c-curator" inputmode="numeric" value="${c.curator?nfmt(num(c.curator)):''}" placeholder="0"></div>
+      <div class="field"><label class="lbl">Куратор (Асель), ₸</label><input class="input num" id="c-curator" inputmode="numeric" value="${c.curator?nfmtT(num(c.curator)):''}" placeholder="0"></div>
     </div>
-    <div class="field"><label class="lbl">Комиссия Vanguard</label><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap;max-width:300px"><input class="input num" id="c-vcom" inputmode="numeric" value="${c.vcomMode==='sum'?(c.vcomSum?nfmt(num(c.vcomSum)):''):(c.vcomPct||'')}" placeholder="0">${unitBtn('v.com',c.vcomMode==='sum')}</div></div>
+    <div class="field"><label class="lbl">Комиссия Vanguard</label><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap;max-width:300px"><input class="input num" id="c-vcom" inputmode="numeric" value="${c.vcomMode==='sum'?(c.vcomSum?nfmtT(num(c.vcomSum)):''):(c.vcomPct||'')}" placeholder="0">${unitBtn('v.com',c.vcomMode==='sum')}</div></div>
     <div class="tiny muted" style="margin:-6px 0 12px">IELTS: учителя и тех специалиста нет. Сумма клиента − возврат − Асель − комиссия Vanguard = остаток; организатору % от остатка, остальное тоже Vanguard.</div>`:''}
     ${c.status!=='bron'&&c.exam!=='IELTS'?`<div class="grid2">
       <div class="field"><label class="lbl">Учитель</label><select class="select" id="c-teacherId">${opt(teacherList(c.city,c.teacherId),c.teacherId,'— любой —')}</select></div>
@@ -1885,18 +1897,18 @@ function drawClientForm(){
       ${c.status==='retake'?(()=>{const pc=c.partClose||{};const base=calcClient({...c,retake:null,retakes:[],refund:0});const pi=partInfo(c);const sc=pi?scaleCalc(pi.base,pi.k):null;
         return `<div class="pc-box ${pc.on?'on':''}"><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="pc-on" ${pc.on?'checked':''} ${S.canWrite?'':'disabled'}><b>Частично закрытая сделка</b><span class="tiny muted">сумма уже не возвращается — команде начисляется сразу</span></label>
         ${pc.on?`<div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">${seg('pcmode',[{id:'full',name:'Вся сумма · '+money(base.revenue)},{id:'part',name:'Часть суммы'}],pc.mode||'full')}
-          ${(pc.mode||'full')==='part'?`<div class="pct" style="display:inline-flex"><input class="input num" id="pc-amt" inputmode="numeric" value="${pc.amount?nfmt(pc.amount):''}" placeholder="Сумма" style="width:130px">₸</div>`:''}
+          ${(pc.mode||'full')==='part'?`<div class="pct" style="display:inline-flex"><input class="input num" id="pc-amt" inputmode="numeric" value="${pc.amount?nfmtT(pc.amount):''}" placeholder="Сумма" style="width:130px">₸</div>`:''}
           <label class="small muted">Дата <input type="date" class="input" id="pc-date" value="${esc(pc.date||today())}" style="width:auto;display:inline-block"></label></div>
           <div class="tiny muted" style="margin-top:8px" id="pc-sum">${sc?'Закрывается невозвратно: <b style="color:var(--text)">'+money(pi.amount)+'</b> · команде '+money(sc.sharesTotal+(sc.curator||0))+' ('+sc.shares.filter(z=>z.amount).map(z=>esc(empName(z.empId))+' '+nfmt(z.amount)).join(', ')+') · Vanguard '+money(sc.vanguard)+' · попадёт в период '+esc(periodLabel(periodKeyOf(pi.date)))+'. Клиент остаётся в «Пересдаче».':'Укажите сумму'}</div>`:''}</div>`})():''}
       <div class="field" style="margin-top:10px">${seg('rkind',[{id:'free',name:'Бесплатная'},{id:'paid',name:'Платная'},{id:'expense',name:'Расходная (платим мы)'}],rt?(rt.kind==='other'?'':rt.kind):'free')}</div>
-      ${rt&&rt.kind==='paid'?`<div class="field"><label class="lbl">Клиент доплачивает, ₸ <span class="muted">(добавится к выручке)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmt(num(rt.fee))}" style="max-width:240px"></div>
+      ${rt&&rt.kind==='paid'?`<div class="field"><label class="lbl">Клиент доплачивает, ₸ <span class="muted">(добавится к выручке)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmtT(num(rt.fee))}" style="max-width:240px"></div>
         ${(()=>{if(!('tPct' in rt)){rt.tPct='';rt.hPct='';rt.vPct=''}
           const fld=(k,label)=>{const sm=rtMode(rt,k)==='sum';const v=sm?(rt[k+'Sum']===''||rt[k+'Sum']===undefined?'':nfmt(num(rt[k+'Sum']))):rt[k+'Pct'];
             return `<label class="small" style="display:flex;align-items:center;gap:6px">${label} <input class="input num" id="rt-${k}" inputmode="numeric" value="${v}" placeholder="0" style="width:${sm?110:70}px;min-height:34px;padding:5px 8px">${unitBtn('rt.'+k,sm)}<span class="muted" id="rt-${k}a"></span></label>`};
           return `<div class="field"><label class="lbl">Как делим платную пересдачу <span style="color:var(--danger)">*</span> <span class="muted" style="font-weight:400">— у каждого можно выбрать % или ₸</span></label><div class="row" style="gap:14px;align-items:center">
             ${fld('t','Учителю')}${fld('h','Тех специалисту')}${fld('v','<b>Vanguard (чистыми)</b>')}</div>
             <div class="tiny" id="rt-sum" style="margin-top:4px"></div></div>`})()}`:''}
-      ${rt&&rt.kind==='expense'?`<div class="field"><label class="lbl">Стоимость экзамена за наш счёт, ₸ <span class="muted">(уйдёт в расходы по клиенту)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmt(num(rt.fee))}" style="max-width:240px"></div>`:''}
+      ${rt&&rt.kind==='expense'?`<div class="field"><label class="lbl">Стоимость экзамена за наш счёт, ₸ <span class="muted">(уйдёт в расходы по клиенту)</span></label><input class="input num" id="rt-fee" inputmode="numeric" value="${rt.fee===''?'':nfmtT(num(rt.fee))}" style="max-width:240px"></div>`:''}
       <div class="grid2"><div class="field"><label class="lbl">Учитель на пересдаче</label><select class="select" id="rt-teacherId"><option value="">${c.teacherId?"Тот же — "+esc(empName(c.teacherId)):"— не выбран —"}</option>${teacherList(c.city,rt&&rt.teacherId).filter(e=>e.id!==c.teacherId).map(e=>`<option value="${e.id}" ${rt&&rt.teacherId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>
         <div class="field"><label class="lbl">Тех специалист на пересдаче</label><select class="select" id="rt-techId"><option value="">${c.techId?"Тот же — "+esc(empName(c.techId)):"— не выбран —"}</option>${techList(c.city,rt&&rt.techId).filter(e=>e.id!==c.techId).map(e=>`<option value="${e.id}" ${rt&&rt.techId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div></div>
       <div class="field"><label class="lbl">Дата пересдачи</label>${dateBlock('retake')}</div>
@@ -1917,7 +1929,7 @@ function drawClientForm(){
         ${c.closed.refundType==='full'?`<div class="small" style="margin-top:8px">Возвращаем всю оплату: <b>${money(gross(c))}</b></div>`:''}
         ${c.closed.refundType==='partial'?`<div class="row" style="margin-top:10px">${seg('refmode',[{id:'pct',name:'Процентом'},{id:'sum',name:'Суммой'}],c.refundMode)}
           ${c.refundMode==='pct'?`<div class="pct"><input class="input" id="c-refundPct" inputmode="decimal" value="${esc(c.refundPct)}">%</div><span class="small muted">от ${money(gross(c))} = <b id="refAmt">${money(c.refund)}</b></span>`
-            :`<input class="input num" id="c-refund" inputmode="numeric" value="${nfmt(num(c.refund))}" style="max-width:200px"><span class="small muted">₸</span>`}</div>`:''}</div>`:''}
+            :`<input class="input num" id="c-refund" inputmode="numeric" value="${nfmtT(num(c.refund))}" style="max-width:200px"><span class="small muted">₸</span>`}</div>`:''}</div>`:''}
       ${c.closed.outcome?`<div class="field" style="margin-bottom:0"><label class="lbl">${c.closed.outcome==='bad'?'Причина / комментарий':'Комментарий'}</label><textarea class="input" id="cl-comment" rows="2" placeholder="${c.closed.outcome==='bad'?'Что произошло':''}">${esc(c.closed.comment||c.refundComment||'')}</textarea></div>`:''}
     </div>`:''}
     </div>
@@ -2035,14 +2047,14 @@ function bindClientForm(box){
   $$('[data-reason]',box).forEach(el=>el.onchange=()=>{const r=new Set(F.closed.reasons||[]);el.checked?r.add(el.dataset.reason):r.delete(el.dataset.reason);F.closed.reasons=[...r]});
   const moneyIn=(id,get,set)=>{const el=$('#'+id,box);if(!el)return;
     el.oninput=()=>{set(el.value.replace(/[^\d]/g,''));if(id!=='c-refund')recalcRefund();drawCalc()};
-    el.onblur=()=>{if(el.value!=='')el.value=nfmt(num(get()))};el.onfocus=()=>el.select()};
+    el.onblur=()=>{if(el.value!=='')el.value=nfmtT(num(get()))};el.onfocus=()=>el.select()};
   moneyIn('c-cost',()=>F.cost,v=>F.cost=v);moneyIn('c-refund',()=>F.refund,v=>F.refund=v);moneyIn('c-expense',()=>F.expense,v=>F.expense=v);moneyIn('c-curator',()=>F.curator,v=>F.curator=v);
-  {const el=$('#c-vcom',box);if(el){if(F.vcomMode==='sum'){el.oninput=()=>{F.vcomSum=num(el.value.replace(/[^\d]/g,''));drawCalc()};el.onblur=()=>{if(el.value!=='')el.value=nfmt(num(F.vcomSum))}}else el.oninput=()=>{F.vcomPct=el.value===''?'':Math.min(100,Math.max(0,num(el.value.replace(',','.'))));drawCalc()}}}
+  {const el=$('#c-vcom',box);if(el){if(F.vcomMode==='sum'){el.oninput=()=>{F.vcomSum=num(el.value.replace(/[^\d]/g,''));drawCalc()};el.onblur=()=>{if(el.value!=='')el.value=nfmtT(num(F.vcomSum))}}else el.oninput=()=>{F.vcomPct=el.value===''?'':Math.min(100,Math.max(0,num(el.value.replace(',','.'))));drawCalc()}}}
   moneyIn('rt-fee',()=>F.retake.fee,v=>F.retake.fee=v);
   {const f=$('#rt-fee',box);if(f&&F.retake&&F.retake.kind==='paid')f.addEventListener('input',()=>rtSplitInfo())}
   if(F.retake&&F.retake.kind==='paid'){
     ['t','h','v'].forEach(k=>{const el=$('#rt-'+k,box);if(!el)return;const sm=rtMode(F.retake,k)==='sum';
-      if(sm){el.oninput=()=>{const t=el.value.replace(/[^\d]/g,'');F.retake[k+'Sum']=t===''?'':num(t);drawCalc();rtSplitInfo()};el.onblur=()=>{if(el.value!=='')el.value=nfmt(num(F.retake[k+'Sum']))};el.onfocus=()=>el.select()}
+      if(sm){el.oninput=()=>{const t=el.value.replace(/[^\d]/g,'');F.retake[k+'Sum']=t===''?'':num(t);drawCalc();rtSplitInfo()};el.onblur=()=>{if(el.value!=='')el.value=nfmtT(num(F.retake[k+'Sum']))};el.onfocus=()=>el.select()}
       else el.oninput=()=>{const t=el.value.replace(/[^\d.]/g,'');F.retake[k+'Pct']=t===''?'':Math.min(100,Math.max(0,num(t)));drawCalc();rtSplitInfo()}});
     rtSplitInfo()}
   $$('[data-unit]',box).forEach(b=>b.onclick=()=>{const [grp,k]=b.dataset.unit.split('.');
@@ -2060,11 +2072,11 @@ function bindClientForm(box){
     if(role!=='sales'){const bad=o=>o&&((F.techId&&o.techId!==F.techId)||(F.teacherId&&o.teacherId!==F.teacherId));
       if(bad(F.sess)){F.sess=null;F.examDate='';F.examTime=''}if(F.retake&&bad(F.retake.sess)){F.retake.sess=null;F.retake.date='';F.retake.time=''}}
     drawClientForm()}});
-  ['teacher','tech','sales','ielts'].forEach(k=>{const el=$('#r-'+k,box);if(!el)return;if(rateSum(F,k)){el.oninput=()=>{F.rates[k+'Sum']=num(el.value.replace(/[^\d]/g,''));drawCalc()};el.onblur=()=>{el.value=nfmt(num(F.rates[k+'Sum']))};el.onfocus=()=>el.select()}else el.oninput=()=>{F.rates[k]=num(el.value);drawCalc()}});
+  ['teacher','tech','sales','ielts'].forEach(k=>{const el=$('#r-'+k,box);if(!el)return;if(rateSum(F,k)){el.oninput=()=>{F.rates[k+'Sum']=num(el.value.replace(/[^\d]/g,''));drawCalc()};el.onblur=()=>{el.value=nfmtT(num(F.rates[k+'Sum']))};el.onfocus=()=>el.select()}else el.oninput=()=>{F.rates[k]=num(el.value);drawCalc()}});
   const act=a=>$(`[data-act="${a}"]`,box);
   {const cb=$('#pc-on',box);if(cb)cb.onchange=()=>{if(cb.checked){F.partClose={on:true,mode:'full',amount:'',date:today(),...(F.partClose||{}),on:true}}else{F.partClose={...(F.partClose||{}),on:false};F._pcOff=true}drawClientForm()};
    const g=$('[data-seg="pcmode"]',box);if(g)g.onclick=e=>{const b=e.target.closest('button');if(!b)return;F.partClose.mode=b.dataset.v;drawClientForm()};
-   const am=$('#pc-amt',box);if(am){am.oninput=()=>{const v=num(am.value.replace(/\D/g,''));F.partClose.amount=v;am.value=v?nfmt(v):''};am.onchange=()=>drawClientForm()}
+   const am=$('#pc-amt',box);if(am){am.oninput=()=>{const v=num(am.value.replace(/\D/g,''));F.partClose.amount=v;am.value=v?nfmtT(v):''};am.onchange=()=>drawClientForm()}
    const dt=$('#pc-date',box);if(dt)dt.onchange=()=>{F.partClose.date=dt.value||today();drawClientForm()}}
   if(act('dropRetake'))act('dropRetake').onclick=()=>{F.retake=null;recalcRefund();drawClientForm()};
   if(act('addRetake'))act('addRetake').onclick=()=>{const L=F._rtList;if(!L)return;const bad=L.findIndex(r=>rtCheck(r));if(bad>=0){F._rtI=bad;drawClientForm();toast('Пересдача '+(bad+1)+': '+rtCheck(L[bad]));return}
@@ -2634,7 +2646,7 @@ function payDialog(empIds,keys){
   const one=rows.length===1;
   const m=openModal(`<div class="mh"><h2>${one?'Выплатить: '+esc(emp(rows[0].empId).name):'Выплатить всем'}</h2></div><div class="mb">
     <p class="muted small" style="margin-top:0">${keys.length===1?periodLabel(keys[0]):'Долг за '+(S.pay.mode==='all'?'всё время':monthLabel(S.pay.month).toLowerCase())}</p>
-    ${one?`<div class="field"><label class="lbl">Сумма, ₸</label><input class="input num" id="p-amt" inputmode="numeric" value="${nfmt(rows[0].due)}"></div>
+    ${one?`<div class="field"><label class="lbl">Сумма, ₸</label><input class="input num" id="p-amt" inputmode="numeric" value="${nfmtT(rows[0].due)}"></div>
       <div class="grid2"><div class="field"><label class="lbl">Бонус сверху, ₸ <span class="muted" style="font-weight:400">— по желанию</span></label><input class="input num" id="p-bonus" inputmode="numeric" placeholder="0"></div>
       <div class="field"><label class="lbl">За что бонус</label><input class="input" id="p-breason" placeholder="по желанию"></div></div>`:`<div class="small">${rows.map(r=>esc(emp(r.empId).name)+': <b>'+money(r.due)+'</b>').join('<br>')}<div style="margin-top:8px">Всего: <b>${money(rows.reduce((a,r)=>a+r.due,0))}</b></div></div>`}
     <div class="field" style="margin-top:12px"><label class="lbl">Дата выплаты</label><input type="date" class="input" id="p-date" value="${today()}"></div>
@@ -2673,7 +2685,7 @@ function clientPayDialog(cid){
   const m=openModal(`<div class="mh"><h2>Выплата за клиента</h2></div><div class="mb">
     <div class="small muted" style="margin-bottom:10px">${c.no?'#'+c.no+' ':''}<b style="color:var(--text)">${esc(c.name)}</b> · сделка закрыта ${dshow(closedDate(c))} · период ${esc(periodLabel(P.key))}</div>
     <table class="t" style="box-shadow:none"><thead><tr><th></th><th>Игрок</th><th class="r">Доля</th><th class="r">Уже выплачено</th><th class="r">Выплатить</th></tr></thead><tbody>
-    ${P.rows.map((x,i)=>`<tr><td><input type="checkbox" data-cp="${i}" ${x.left>0?'checked':'disabled'}></td><td><b>${esc(empName(x.empId))}</b><div class="tiny muted">${esc(x.roles)}</div></td><td class="r">${nfmt(x.share)}</td><td class="r">${x.paid?'<span style="color:var(--ok)">'+nfmt(x.paid)+'</span>':'—'}</td><td class="r">${x.left>0?`<input class="input num" data-cpa="${i}" value="${nfmt(x.left)}" style="width:110px;text-align:right;min-height:34px;padding:5px 8px">`:'<span style="color:var(--ok)">✓</span>'}</td></tr>`).join('')}</tbody></table>
+    ${P.rows.map((x,i)=>`<tr><td><input type="checkbox" data-cp="${i}" ${x.left>0?'checked':'disabled'}></td><td><b>${esc(empName(x.empId))}</b><div class="tiny muted">${esc(x.roles)}</div></td><td class="r">${nfmt(x.share)}</td><td class="r">${x.paid?'<span style="color:var(--ok)">'+nfmt(x.paid)+'</span>':'—'}</td><td class="r">${x.left>0?`<input class="input num" data-cpa="${i}" value="${nfmtT(x.left)}" style="width:110px;text-align:right;min-height:34px;padding:5px 8px">`:'<span style="color:var(--ok)">✓</span>'}</td></tr>`).join('')}</tbody></table>
     <div class="field" style="margin-top:12px"><label class="lbl">Дата выплаты</label><input type="date" class="input" id="cp-date" value="${today()}" style="max-width:200px"></div>
     <div class="tiny muted">Выплата попадёт в «Выплату» и «Историю выплат» и уменьшит долг игрока.</div>
   </div><div class="mf"><button class="btn pri big" data-ok ${P.left>0&&S.canWrite?'':'disabled'}>Выплатить</button><button class="btn" data-no>Закрыть</button></div>`);
@@ -3003,7 +3015,7 @@ function openExp(id){
   const x=id?{...S.expenses[id]}:{date:today(),what:'',amount:'',city:CITY_NAME[S.route]?S.route:'astana',payerId:'',payer:''};
   const m=openModal(`<div class="mh"><h2>${id?'Расход':'Новый расход'}</h2><button class="iconbtn" data-x>✕</button></div><div class="mb">
     <div class="grid2"><div class="field"><label class="lbl">Дата</label><input type="date" class="input" id="x-date" value="${esc(x.date)}"></div>
-    <div class="field"><label class="lbl">Сумма, ₸</label><input class="input num" id="x-amount" inputmode="numeric" value="${x.amount===''?'':nfmt(x.amount)}" style="font-size:20px"></div></div>
+    <div class="field"><label class="lbl">Сумма, ₸</label><input class="input num" id="x-amount" inputmode="numeric" value="${x.amount===''?'':nfmtT(x.amount)}" style="font-size:20px"></div></div>
     <div class="field"><label class="lbl">На что</label><input class="input" id="x-what" value="${esc(x.what)}" placeholder="Аренда, реклама…"></div>
     <div class="field"><label class="lbl">Город</label>${seg('xcity',[...CITIES,{id:'general',name:'Общий'}],x.city)}</div>
     <div class="field"><label class="lbl">Кто заплатил</label><select class="select" id="x-payerId"><option value="">— другое —</option>${liveEmps().map(e=>`<option value="${e.id}" ${x.payerId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
@@ -3011,7 +3023,7 @@ function openExp(id){
   </div><div class="mf"><button class="btn pri big" data-save ${S.canWrite?'':'disabled'}>Сохранить</button><button class="btn" data-x>Отмена</button><div class="grow"></div>${id?'<button class="btn ib danger" data-del title="Удалить" aria-label="Удалить"><svg class="i" viewBox="0 0 24 24">${KIC.trash}</svg></button>':''}</div>`);
   $$('[data-x]',m).forEach(b=>b.onclick=()=>closeModal());
   $('[data-seg="xcity"]',m).onclick=e=>{const b=e.target.closest('button');if(!b)return;x.city=b.dataset.v;$$('[data-seg="xcity"] button',m).forEach(z=>z.classList.toggle('on',z===b))};
-  $('#x-amount',m).onblur=e=>{e.target.value=nfmt(num(e.target.value.replace(/\D/g,'')))};
+  $('#x-amount',m).onblur=e=>{e.target.value=nfmtT(num(e.target.value.replace(/\D/g,'')))};
   $('[data-save]',m).onclick=async()=>{
     const amount=num($('#x-amount').value.replace(/\D/g,''));const what=$('#x-what').value.trim();
     if(!amount){toast('Введите сумму');return}if(!what){toast('Напишите, на что расход');return}
@@ -3665,7 +3677,7 @@ function bonusAllDialog(){
   $$('[data-x]',m).forEach(b=>b.onclick=()=>closeModal());
   const read=()=>$$('[data-ba]',m).map(i=>({id:i.dataset.ba,a:num(i.value.replace(/\D/g,'')),r:($(`[data-bar="${i.dataset.ba}"]`,m).value||'').trim()})).filter(x=>x.a>0);
   const upd=()=>{const x=read();$('#ba-tot',m).textContent=money(x.reduce((a,y)=>a+y.a,0));$('#ba-n',m).textContent=x.length?'· игроков: '+x.length:''};
-  $$('[data-ba]',m).forEach(i=>i.oninput=()=>{const d=i.value.replace(/\D/g,'');i.value=d?nfmt(Number(d)):'';upd()});
+  $$('[data-ba]',m).forEach(i=>i.oninput=()=>{const d=i.value.replace(/\D/g,'');i.value=d?nfmtT(Number(d)):'';upd()});
   m.querySelector('[data-ok]').onclick=async()=>{const x=read();if(!x.length){toast('Впишите хотя бы один бонус');return}
     const date=$('#ba-date',m).value||today(),all=$('#ba-reason',m).value.trim();closeModal();
     S.payFlash={ids:x.map(y=>y.id),until:Date.now()+2600};
@@ -4089,7 +4101,13 @@ function openRule(id){
 }
 
 /* ===== МОЙ КАБИНЕТ ===== */
-function viewMe(){
+function curCardHtml(){const c=curId();const r=k=>{const v=1/(FX.rates[k]||1);return v>=10?nfmtT(v):v.toLocaleString('ru-RU',{maximumFractionDigits:2})};
+  return `<div class="card cur-card" style="margin-top:18px"><div class="sectiontitle" style="margin-top:0">Валюта</div>
+    <div class="small muted" style="margin:-4px 0 12px">Все суммы на сайте покажутся в выбранной валюте — пересчёт автоматически по курсу. Вводите суммы как раньше, в тенге; выписки PDF и Excel тоже в тенге.</div>
+    ${seg('curpick',CURS.map(x=>({id:x.id,name:x.sym+' '+x.name})),c)}
+    <div class="small muted" style="margin-top:12px">Курс: 1 $ = ${r('USD')} ₸ · 1 € = ${r('EUR')} ₸ · 1 ¥ = ${r('CNY')} ₸ · 1 ₽ = ${r('RUB')} ₸ · ${FX.live&&FX.at?'обновлён '+dshow(FX.at.slice(0,10))+' в '+FX.at.slice(11,16)+' UTC':'примерный, не удалось загрузить'} <button class="btn sm ghost" data-act="fxRefresh" style="margin-left:6px">Обновить курс</button></div></div>`}
+function viewMe(){return viewMeBase()+curCardHtml()}
+function viewMeBase(){
   const me=cabEmp();const pick='';
   if(!me)return pick+'<div class="card empty"><b>'+(isOwner()?'Выберите игрока':'Кабинет недоступен')+'</b>'+(isOwner()?'Здесь можно открыть кабинет любого игрока: его клиентов, записи и сколько выплаты он ждёт.':'Ваш аккаунт не привязан к игроку.')+'</div>';
   const L=ledger();const keys=allPeriodKeys();const cur=currentKey();const ym=today().slice(0,7);
@@ -4406,7 +4424,7 @@ function openQuickBook(date){
       ${Q.src==='bron'?`<div class="field"><select class="select" id="q-client"><option value="">— выберите клиента из броней —</option>${brons.map(c=>`<option value="${c.id}" ${Q.clientId===c.id?'selected':''}>${esc(c.name)} · ${esc(CITY_NAME[c.city]||'')} · ${esc(c.exam==='Другое'&&c.examOther?c.examOther:c.exam||'')}${c.examDate?' · '+dshow(c.examDate):' · без даты'}</option>`).join('')}</select>
         ${!brons.length?'<div class="small muted" style="margin-top:6px">В брони пока никого нет — выберите «Новый клиент».</div>':''}</div>`
       :`<div class="grid2"><div class="field"><label class="lbl">Имя клиента</label><input class="input" id="q-name" value="${esc(Q.name)}" placeholder="Фамилия Имя"></div>
-        <div class="field"><label class="lbl">Стоимость, ₸</label><input class="input num" id="q-cost" inputmode="numeric" value="${Q.cost===''?'':nfmt(num(Q.cost))}" placeholder="210 000"></div></div>
+        <div class="field"><label class="lbl">Стоимость, ₸</label><input class="input num" id="q-cost" inputmode="numeric" value="${Q.cost===''?'':nfmtT(num(Q.cost))}" placeholder="210 000"></div></div>
         <div class="field"><label class="lbl">Кто продал</label><select class="select" id="q-seller"><option value="">— выберите —</option>${sellerList(Q.city).map(e=>`<option value="${e.id}" ${Q.soldBy===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>`}
       <div class="field"><label class="lbl">Город</label>${seg('qcity',CITIES,Q.city)}</div>
       <div class="field"><label class="lbl">Экзамен</label>${seg('qexam',EXAMS.filter(x=>x!=='IELTS'||(canAddIelts()&&Q.city==='shymkent')).map(x=>({id:x,name:x})),Q.exam)}
@@ -4686,6 +4704,7 @@ function bindView(r){
     if(d.act==='newTask')return openTask(null);
     if(d.act==='waLogout')return waLogout();
     if(d.act==='payStmt'){e.stopPropagation();return exportStatement(d.emp,d.fmt,d.key?[d.key]:null)}
+    if(d.act==='fxRefresh'){e.preventDefault();return fxLoad(true).then(()=>{render();toast(FX.live?'Курс обновлён':'Не удалось загрузить курс')})}
     if(d.act==='myPays'){e.preventDefault();return myPaysDialog(d.emp)}
     if(d.act==='myBonus'){e.preventDefault();return myBonusDialog(d.emp)}
     if(d.act==='bonus'){e.stopPropagation();return bonusDialog(d.emp)}
@@ -4822,7 +4841,7 @@ function nOpen(){if(document.getElementById('npanel'))return nClose();const L=nC
 function nOutside(e){const P=document.getElementById('npanel');if(!P)return;if(P.contains(e.target)||e.target.closest('#bell'))return;nClose()}
 function nEsc(e){if(e.key==='Escape')nClose()}
 function nClose(){const P=document.getElementById('npanel');if(P){P.classList.add('out');setTimeout(()=>P.remove(),160)}S._nUnread=null;document.removeEventListener('mousedown',nOutside,true);document.removeEventListener('keydown',nEsc,true)}
-(function(){const b=document.getElementById('bell');if(b)b.onclick=nOpen;setInterval(()=>{try{bellUpdate()}catch(e){}},60000)})();
+(function(){fxLoad();const b=document.getElementById('bell');if(b)b.onclick=nOpen;setInterval(()=>{try{bellUpdate()}catch(e){}},60000)})();
 
 /* ===== запуск ===== */
 async function init(){
@@ -4845,6 +4864,7 @@ async function init(){
 let viewerDone=false;
 function afterData(){
   S._nDirty=true;
+  try{if(!localStorage.getItem('vg-cur')){const me=myEmp();if(me&&me.cur&&me.cur!=='KZT'){localStorage.setItem('vg-cur',me.cur);fxLoad()}}}catch(e){}
   try{splashCheck();paidCheck();bonusCheck();assignClientNos()}catch(e){}
   if(!viewerDone&&S.uid&&S.fresh.viewers&&S.canWrite){viewerDone=true;const v=S.viewers[S.uid];const d=today();
     const login=emailToLogin(S.email);
