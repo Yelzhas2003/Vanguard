@@ -947,7 +947,7 @@ details.more[open]{padding-bottom:4px}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 19:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 10.12 · 19:45</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -1221,8 +1221,8 @@ var FX={rates:{KZT:1,USD:1/515,EUR:1/600,CNY:1/71,RUB:1/6.5},at:'',live:false};
 try{const c=JSON.parse(localStorage.getItem('vg-fx')||'null');if(c&&c.rates&&c.rates.USD)FX={rates:{...FX.rates,...c.rates},at:c.at||'',live:true}}catch(e){}
 function curId(){let c='KZT';try{c=localStorage.getItem('vg-cur')||'KZT'}catch(e){}return CURS.some(x=>x.id===c)?c:'KZT'}
 function curConv(n){const c=curId();return c==='KZT'?(n||0):(n||0)*(FX.rates[c]||0)}
-function nfmtT(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s\u00a0\u202f]/g,' ')}
-function nfmt(n){const c=curId();if(c==='KZT')return nfmtT(n);const v=curConv(n);return Math.abs(v)<10&&Math.round(v*100)%100?v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\s\u00a0\u202f]/g,' '):nfmtT(v)}
+function nfmtT(n){return Math.round(n||0).toLocaleString('ru-RU').replace(/[\s\u00a0\u202f]/g,'\u00a0')}
+function nfmt(n){const c=curId();if(c==='KZT')return nfmtT(n);const v=curConv(n);return Math.abs(v)<10&&Math.round(v*100)%100?v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\s\u00a0\u202f]/g,'\u00a0'):nfmtT(v)}
 function money(n){const c=CURS.find(x=>x.id===curId())||CURS[0];return nfmt(n)+' '+c.sym}
 async function fxLoad(force){try{if(!force&&FX.live&&FX.at&&Date.now()-new Date(FX.at).getTime()<6*3600e3)return;
   const r=await fetch('https://open.er-api.com/v6/latest/KZT');const j=await r.json();if(!j||!j.rates||!j.rates.USD)return;
@@ -3382,7 +3382,7 @@ function fxView(v,enter,calm){
   const items=nums.map(el=>{const p=parseVal(el.textContent);return p&&p.n?{el,p}:null}).filter(Boolean);
   items.forEach(x=>x.el.textContent=x.p.pre+'0'+x.p.post);
   (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);
-    items.forEach(({el,p})=>{if(!document.body.contains(el))return;const val=p.n*e;el.textContent=p.pre+(p.dec?val.toLocaleString('ru-RU',{maximumFractionDigits:1}):nfmt(Math.round(val)))+p.post});
+    items.forEach(({el,p})=>{if(!document.body.contains(el))return;const val=p.n*e;el.textContent=p.pre+(p.dec?val.toLocaleString('ru-RU',{maximumFractionDigits:1}):nfmtT(Math.round(val)))+p.post});
     if(k<1)requestAnimationFrame(f)})(t0);
 }
 
