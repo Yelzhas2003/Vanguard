@@ -69,6 +69,22 @@ const MARKET_SYS = `Ты маркетолог-исследователь ком�
 "publics":[{"name":"название паблика/канала/сообщества","platform":"Instagram|Telegram|TikTok|YouTube|сайт","audience":"кто там","idea":"что предложить: реклама, коллаборация, полезный пост","url":"ссылка"}] — 4–10,
 "ads":[{"where":"площадка","how":"формат и подача","url":"ссылка"}] — 3–6}`;
 
+// Запрос к ИИ: меньше «размышлений» (effort: low) — дешевле и не съедает место под ответ.
+// Если модель не принимает эту настройку — повторяем без неё.
+async function askAI(KEY: string, body: Record<string, unknown>): Promise<Response> {
+  const send = (b: Record<string, unknown>) => fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify(b),
+  });
+  const r = await send({ ...body, output_config: { effort: "low" } });
+  if (r.status === 400) {
+    const t = await r.clone().text();
+    if (/output_config|effort/i.test(t)) { console.log("askAI: без effort"); return await send(body); }
+  }
+  return r;
+}
+
 const SEARCH_TOOLS = ["web_search_20260318", "web_search_20250305"];
 
 async function marketResearch(KEY: string): Promise<Response> {
@@ -80,14 +96,10 @@ async function marketResearch(KEY: string): Promise<Response> {
     text = ""; sources.clear(); searches = 0;
     let ok = true;
     for (let turn = 0; turn < 4; turn++) {
-      const ai = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({
-          model: MODEL, max_tokens: 8000, system: MARKET_SYS, messages,
-          tools: [{ type: SEARCH_TOOLS[ti], name: "web_search", max_uses: 6,
-            user_location: { type: "approximate", country: "KZ", city: "Almaty", timezone: "Asia/Almaty" } }],
-        }),
+      const ai = await askAI(KEY, {
+        model: MODEL, max_tokens: 20000, system: MARKET_SYS, messages,
+        tools: [{ type: SEARCH_TOOLS[ti], name: "web_search", max_uses: 6,
+          user_location: { type: "approximate", country: "KZ", city: "Almaty", timezone: "Asia/Almaty" } }],
       });
       if (!ai.ok) {
         const t = await ai.text();
@@ -169,15 +181,11 @@ async function handle(req: Request): Promise<Response> {
   const data = JSON.stringify(payload);
   if (data.length > 90000) return json({ error: "слишком много данных" }, 413);
 
-  const ai = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 12000,
-      system: SYSTEM,
-      messages: [{ role: "user", content: MARKET + "\n\nДАННЫЕ CRM (JSON):\n" + data }],
-    }),
+  const ai = await askAI(KEY, {
+    model: MODEL,
+    max_tokens: 24000,
+    system: SYSTEM,
+    messages: [{ role: "user", content: MARKET + "\n\nДАННЫЕ CRM (JSON):\n" + data }],
   });
   if (!ai.ok) {
     const t = await ai.text();
