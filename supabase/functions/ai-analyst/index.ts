@@ -43,7 +43,7 @@ const SYSTEM = `Ты бизнес- и финансовый аналитик ко
 6) Где рекламироваться и как именно, с учётом источников лидов, которые реально дают брони.
 7) Как поднять продажи: конверсия лидов, причины отказов, цены с учётом доходов людей, допродажи.
 Пиши по-русски, коротко, конкретно, простыми словами, без жаргона и эмодзи. Суммы — целые тенге, в тексте так: 210 000 ₸. Опирайся на данные и справку; не выдумывай цифры; если данных мало — так и скажи.
-Ответь ТОЛЬКО одним JSON без пояснений вокруг, строго по схеме:
+Ответь ТОЛЬКО одним JSON без пояснений вокруг и без markdown-обёрток, строго по схеме (каждый текст — коротко, 1–2 предложения):
 {"summary":"2–3 предложения главного",
 "risk":{"score":0-100,"level":"низкий|средний|высокий","text":"1–2 предложения почему"},
 "forecast":[{"month":"YYYY-MM","label":"Янв 27","revenue":число,"net":число,"clients":число}] — ровно 3 следующих месяца, net = чистые после расходов,
@@ -101,7 +101,7 @@ async function handle(req: Request): Promise<Response> {
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 4000,
+      max_tokens: 12000,
       system: SYSTEM,
       messages: [{ role: "user", content: MARKET + "\n\nДАННЫЕ CRM (JSON):\n" + data }],
     }),
@@ -112,8 +112,27 @@ async function handle(req: Request): Promise<Response> {
   }
   const out = await ai.json();
   const text: string = (out.content || []).map((c: { text?: string }) => c.text || "").join("");
-  const a = text.indexOf("{"), b = text.lastIndexOf("}");
-  let report;
-  try { report = JSON.parse(text.slice(a, b + 1)); } catch { return json({ error: "ИИ ответил не по формату, попробуйте ещё раз" }, 502); }
+  console.log("ai-analyst: stop", out.stop_reason, "usage", JSON.stringify(out.usage), "len", text.length);
+  if (out.stop_reason === "max_tokens") {
+    console.error("ai-analyst: обрезано, хвост:", text.slice(-300));
+    return json({ error: "Отчёт ИИ получился слишком длинным и оборвался, нажмите ещё раз" }, 502);
+  }
+  const report = parseReport(text);
+  if (!report) {
+    console.error("ai-analyst: не JSON, начало:", text.slice(0, 300), "хвост:", text.slice(-300));
+    return json({ error: "ИИ ответил не по формату, попробуйте ещё раз" }, 502);
+  }
   return json({ report, model: MODEL, usage: out.usage });
+}
+
+// Достаём JSON из ответа ИИ: убираем ```json, лишние запятые перед } и ]
+function parseReport(text: string): unknown {
+  let t = text.replace(/```(?:json)?/gi, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  t = t.slice(a, b + 1);
+  for (const v of [t, t.replace(/,\s*([}\]])/g, "$1")]) {
+    try { return JSON.parse(v); } catch { /* пробуем дальше */ }
+  }
+  return null;
 }
