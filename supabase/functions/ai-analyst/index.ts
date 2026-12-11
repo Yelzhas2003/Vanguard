@@ -4,10 +4,16 @@
 // Пускает только вошедшего тренера или капитана.
 
 const MODEL = Deno.env.get("AI_MODEL") || "claude-haiku-5-5"; // самая дешёвая модель
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Заголовки для браузера: пропускаем любые заголовки, которые просит сайт (новые версии supabase-js добавляют свои)
+let CORS: Record<string, string> = {};
+const setCors = (req: Request) => {
+  CORS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": req.headers.get("Access-Control-Request-Headers") ||
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+  };
 };
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -51,7 +57,17 @@ const SYSTEM = `Ты бизнес- и финансовый аналитик ко
 "actions":["до 5 главных действий на ближайший месяц"]}`;
 
 Deno.serve(async (req) => {
+  setCors(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("ai-analyst error", e);
+    return json({ error: "Сбой функции: " + String((e as Error)?.message || e).slice(0, 300) }, 500);
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== "POST") return json({ error: "только POST" }, 405);
 
   const KEY = Deno.env.get("ANTHROPIC_API_KEY");
@@ -100,4 +116,4 @@ Deno.serve(async (req) => {
   let report;
   try { report = JSON.parse(text.slice(a, b + 1)); } catch { return json({ error: "ИИ ответил не по формату, попробуйте ещё раз" }, 502); }
   return json({ report, model: MODEL, usage: out.usage });
-});
+}
