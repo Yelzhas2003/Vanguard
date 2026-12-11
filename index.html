@@ -1082,6 +1082,15 @@ h3{letter-spacing:-.012em}
 .ai-tr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.ai-tr:first-of-type{border-top:0}
 .ai-tr>i{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}
 .ai-list{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+.ai-notes{padding:0!important;margin-bottom:16px}.ai-notes>summary{padding:16px 20px;cursor:pointer}.ai-notes[open]>summary{padding-bottom:6px}
+.ai-nf{padding:6px 20px}.ai-notes .row{padding:6px 20px 18px}.ai-notes textarea{width:100%;resize:vertical;min-height:90px}
+.ai-seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ai-seg>.card{min-width:0}
+.ai-sh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ai-chip{font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);white-space:nowrap}
+.ai-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.ai-cal>div{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--accent);min-width:0}
+.ai-cal span{font-size:13px;line-height:1.45}.ai-cal em{font-style:normal;font-size:12px;color:var(--accent);font-weight:600}
+.ai-ch{display:flex;flex-direction:column;margin-top:8px}.ai-ch>div{padding:9px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.ai-ch>div:first-child{border-top:0}.ai-ch span{font-size:13px;color:var(--text2);line-height:1.45}
 @media(max-width:600px){.ai-fcl{gap:6px}.ai-fcl>div{padding:8px 9px}.ai-fcl b{font-size:13px}.ai-fcl em{font-size:11px}.ai-head .btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.ai-gauge .fg{transition:none}}
 
@@ -1156,7 +1165,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:43</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -3005,10 +3014,17 @@ function aiData(){
   let debt=0;try{debt=teamDebt(ledger()).reduce((a,r)=>a+Math.max(0,r.due),0)}catch(e){}
   const avg={};const last6=C.filter(c=>kzDay(c.createdAt||'')>=M[6].rng.start);last6.forEach(c=>{const e=aiExamOf(c);(avg[e]=avg[e]||[]).push(calcClient(c).cost)});
   Object.keys(avg).forEach(k=>{const L=avg[k];avg[k]=Math.round(L.reduce((a,b)=>a+b,0)/L.length)});
+  const L12=Ld.filter(l=>String(leadDate(l))>=M[0].rng.start);const src={},lex={},lost={};
+  L12.forEach(l=>{const k=l.source||'Не указан';const o=(src[k]=src[k]||{leads:0,booked:0,lost:0});o.leads++;if(l.status==='booked')o.booked++;if(l.status==='lost'){o.lost++;const r=l.lostReason||'Не указана';lost[r]=(lost[r]||0)+1}
+    const e=aiExamOf(l);const q=(lex[e]=lex[e]||{leads:0,booked:0});q.leads++;if(l.status==='booked')q.booked++});
+  const N=aiNotes();
   return {today:today(),currency:'KZT',cities:CITIES.map(c=>c.name),exams:EXAMS,months,
+    leads12m:{total:L12.length,bySource:src,byExam:lex,lostReasons:lost,openNow:L12.filter(l=>l.status==='new'||l.status==='pending').length},
+    owner:{cashNow:N.cash===''||N.cash===undefined?null:num(N.cash),notes:String(N.text||'').slice(0,2000)},
     now:{dealsInWork:cur.potList.length,inWorkVanguardIfAllPaid:Math.round(cur.potVan),waitingClients:cur.waitN,waitingContracts:Math.round(cur.waitSum),teamOwedNow:Math.round(debt)},
     avgContractByExam6m:avg,note:'Остатка денег на счёте в данных нет. Текущий месяц неполный.'}}
 function aiRep(){const d=S.ai&&S.ai.report;return d&&d.report&&typeof d.report==='object'?d.report:null}
+function aiNotes(){const d=S.ai&&S.ai.notes;return d||{}}
 function aiWhen(at){try{return new Date(at).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' ·')}catch(e){return ''}}
 function aiRisk(r){r=r||{};const sc=Math.max(0,Math.min(100,Math.round(num(r.score))));const lv=String(r.level||'').toLowerCase();
   const col=sc>=67?'#C2410C':sc>=34?'#E8A33B':'#0F766E';const R=70,L=Math.PI*R;const off=L*(1-sc/100);
@@ -3032,10 +3048,23 @@ function viewAI(){
   const charts=`<div class="card an-main"><div class="an-ch"><div><div class="an-lbl">Спрос по месяцам</div><div class="small muted">Новые клиенты по видам экзаменов</div></div></div><div class="cv" style="height:260px"><canvas id="ai-dem"></canvas></div></div>
     <div class="card an-main"><div class="an-ch"><div><div class="an-lbl">Деньги и прогноз ${ii('Столбики — выручка по месяцам. Линия — чистые Vanguard после бонусов и расходов. Пунктир — прогноз ИИ на 3 месяца вперёд.')}</div><div class="small muted">12 месяцев и прогноз на 3 вперёд</div></div></div><div class="cv" style="height:280px"><canvas id="ai-fc"></canvas></div></div>`;
   const where=`<div class="card"><div class="an-lbl">Куда уходят деньги · 3 месяца ${ii('Закрытые сделки за последние 3 месяца: возвраты, команда, бонусы, расходы и что остаётся Vanguard.')}</div><div class="cv" style="height:220px;margin-top:10px"><canvas id="ai-where"></canvas></div></div>`;
-  if(!R)return head+`<div class="card empty"><b>Нажмите «Составить отчёт»</b>ИИ изучит спрос на экзамены, динамику денег, даст прогноз на 3 месяца и оценит риск банкротства.</div>`+charts+`<div class="an-row2">${trends}${where}</div>`;
+  const N=aiNotes();
+  const notes=`<details class="card ai-notes" ${S.aiNotesOpen?'open':''} ontoggle="S.aiNotesOpen=this.open"><summary><b>Заметки для ИИ</b> <span class="muted small">— деньги на счёте, цены, где уже рекламируетесь, планы</span></summary>
+    <div class="ai-nf"><label class="lbl">Деньги на счёте сейчас, ₸ ${ii('Без этого ИИ оценивает риск банкротства только по прибыли. С остатком он посчитает, на сколько месяцев хватит денег.')}</label><input class="input" id="ai-cash" inputmode="numeric" value="${N.cash===undefined||N.cash===''?'':esc(nfmtT(num(N.cash)))}" placeholder="например, 3 000 000"></div>
+    <div class="ai-nf"><label class="lbl">Что ещё учесть</label><textarea class="input" id="ai-text" rows="4" placeholder="Наши цены, где уже даём рекламу, сколько тратим на неё, что планируем, с какими вузами и компаниями работаем">${esc(N.text||'')}</textarea></div>
+    <div class="row" style="gap:10px;align-items:center"><button class="btn" data-act="aiNotes">Сохранить</button><span class="tiny muted">${N.at?'Сохранено '+aiWhen(N.at):'Учтётся при следующем «Обновить»'}</span></div></details>`;
+  const leadsBox=`<div class="card an-main"><div class="an-ch"><div><div class="an-lbl">Лиды по источникам · 12 месяцев ${ii('Сколько заявок пришло из каждого источника и сколько из них дошли до брони. Видно, какой канал реально приносит клиентов.')}</div><div class="small muted">Заявки и брони</div></div></div><div class="cv" style="height:240px"><canvas id="ai-src"></canvas></div></div>`;
+  if(!R)return head+`<div class="card empty"><b>Нажмите «Составить отчёт»</b>ИИ разберёт спрос на экзамены и рынок Казахстана: кому нужны TOEFL, Duolingo, IELTS, CSCA, GMAT/GRE, когда сезоны, где рекламироваться и как поднять продажи. Даст прогноз на 3 месяца и оценит риск банкротства.</div>`+notes+charts+leadsBox+`<div class="an-row2">${trends}${where}</div>`;
   const li=(t,L)=>L&&L.length?`<div class="card"><div class="an-lbl">${t}</div><ol class="ai-list">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:'';
   return head+`<div class="an-top"><div class="card ai-sum"><div class="an-lbl">Главное</div><p>${esc(R.summary||'')}</p>${(R.forecast||[]).length?`<div class="ai-fcl">${R.forecast.map(x=>`<div><span>${esc(x.label||x.month||'')}</span><b>${money(num(x.revenue))}</b><em>чистыми ${money(num(x.net))}</em></div>`).join('')}</div>`:''}</div>${aiRisk(R.risk)}</div>`
-    +charts+`<div class="an-row2">${trends}${where}</div><div class="an-row2">${li('Что заметил ИИ',R.insights)}${li('Что сделать',R.actions)}</div>`
+    +notes+charts
+    +((R.segments||[]).length?`<div class="sectiontitle" style="margin-top:28px">Кому нужен экзамен</div><div class="ai-seg">${R.segments.map(x=>`<div class="card"><div class="ai-sh"><b>${esc(x.who||'')}</b>${x.exam?`<span class="ai-chip">${esc(x.exam)}</span>`:''}</div>${x.when?`<div class="tiny muted" style="margin-top:4px">Когда: ${esc(x.when)}</div>`:''}<p class="small" style="margin:8px 0 0">${esc(x.why||'')}</p>${x.pitch?`<p class="small" style="margin:6px 0 0"><b>Как продавать:</b> ${esc(x.pitch)}</p>`:''}</div>`).join('')}</div>`:'')
+    +((R.calendar||[]).length?`<div class="card an-main" style="margin-top:16px"><div class="an-lbl">Календарь спроса ${ii('Когда у разных групп клиентов дедлайны и экзамены — значит, когда запускать рекламу. Даты сверяйте с официальными сайтами.')}</div><div class="ai-cal">${R.calendar.map(x=>`<div><b>${esc(x.month||'')}</b><span>${esc(x.events||'')}</span>${x.focus?`<em>${esc(x.focus)}</em>`:''}</div>`).join('')}</div></div>`:'')
+    +leadsBox
+    +`<div class="an-row2">${trends}${where}</div>`
+    +`<div class="an-row2">${(R.channels||[]).length?`<div class="card"><div class="an-lbl">Где рекламироваться</div><div class="ai-ch">${R.channels.map(x=>`<div><b>${esc(x.name||'')}</b><span>${esc(x.how||'')}</span></div>`).join('')}</div></div>`:''}${li('Как поднять продажи',R.sales)}</div>`
+    +(R.pricing?`<div class="card" style="margin-bottom:16px"><div class="an-lbl">Цены и доходы людей</div><p class="small" style="margin:8px 0 0;line-height:1.55">${esc(R.pricing)}</p></div>`:'')
+    +`<div class="an-row2">${li('Что заметил ИИ',R.insights)}${li('Что сделать',R.actions)}</div>`
     +`<div class="tiny muted" style="margin:4px 2px 0">Прогноз — оценка ИИ по прошлым месяцам, не гарантия. Проверяйте важные решения по цифрам в «Аналитике».</div>`}
 function drawAI(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.ai-gauge .fg').forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
@@ -3053,12 +3082,20 @@ function drawAI(){
       if(fc.length){ds.push({type:'bar',label:'Прогноз выручки',data:fRev,backgroundColor:'rgba(212,138,156,.35)',borderColor:'#D48A9C',borderWidth:1.5,borderDash:[4,3],borderRadius:{topLeft:8,topRight:8},borderSkipped:'bottom',maxBarThickness:30,order:3});
         ds.push({type:'line',label:'Прогноз чистых',data:fNet,borderColor:acc,borderDash:[6,5],borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#fff',pointBorderColor:acc,tension:.35,order:1,spanGaps:true})}
       S.charts.push(new Chart(el('ai-fc'),{data:{labels:M.map(m=>m.label).concat(N.map(n=>n.label)),datasets:ds},options:chartOpts()}))}
+    if(el('ai-src')){const Ld=Object.values(S.leads||{}).filter(x=>!x.deleted&&String(leadDate(x))>=M[0].rng.start);const g={};Ld.forEach(l=>{const k=l.source||'Не указан';const o=(g[k]=g[k]||[0,0]);o[0]++;if(l.status==='booked')o[1]++});
+      const E=Object.entries(g).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8);
+      if(!E.length)el('ai-src').parentNode.innerHTML='<div class="small muted">Лидов за год нет</div>';
+      else{const o=chartOpts(true);o.scales.x.ticks.callback=v=>v;o.scales.x.ticks.precision=0;
+        S.charts.push(new Chart(el('ai-src'),{type:'bar',data:{labels:E.map(x=>x[0]),datasets:[{label:'Заявки',isCount:true,data:E.map(x=>x[1][0]),backgroundColor:'#D48A9C',borderRadius:6,maxBarThickness:16},{label:'Брони',isCount:true,data:E.map(x=>x[1][1]),backgroundColor:acc,borderRadius:6,maxBarThickness:16}]},options:o}))}}
     if(el('ai-where')){const L3=F.slice(-3);const s=k=>L3.reduce((a,f)=>a+Math.max(0,f[k]||0),0);
       const parts=[['Возвраты',s('refund'),'#C2410C'],['Команде',s('team'),'#D48A9C'],['Бонусы',s('bonus'),'#E8A33B'],['Расходы',s('gexp'),'#B9ADB2'],['Vanguard чистыми',Math.max(0,L3.reduce((a,f)=>a+f.netExp,0)),acc]].filter(x=>x[1]>0);
       if(!parts.length){el('ai-where').parentNode.innerHTML='<div class="small muted">За 3 месяца закрытых сделок нет</div>';return}
       S.charts.push(new Chart(el('ai-where'),{type:'doughnut',data:{labels:parts.map(x=>x[0]),datasets:[{data:parts.map(x=>x[1]),backgroundColor:parts.map(x=>x[2]),borderWidth:0,borderRadius:6,spacing:3}]},
         options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:innerWidth<600?'bottom':'right',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+c.label+': '+money(c.raw)}}}}}))}
   })}
+async function aiSaveNotes(){if(!isOwner())return;const c=$('#ai-cash'),t=$('#ai-text');if(!c||!t)return;
+  const v=c.value.trim();const data={cash:v===''?'':num(v),text:t.value.slice(0,2000),at:nowIso(),by:S.uid||''};
+  try{await setDoc(BASE+'/ai/notes',data);S.ai={...(S.ai||{}),notes:{id:'notes',...data}};S.aiNotesOpen=true;toast('Заметки сохранены');render()}catch(e){}}
 async function aiRun(){
   if(S.aiBusy||!isOwner())return;S.aiBusy=true;S.aiErr='';render();
   try{const data=aiData();
@@ -5158,6 +5195,7 @@ function bindView(r){
     if(d.act==='bonusAll'){e.stopPropagation();return bonusAllDialog()}
     if(d.act==='revList'){e.stopPropagation();return revListDialog()}
     if(d.act==='aiRun'){e.stopPropagation();return aiRun()}
+    if(d.act==='aiNotes'){e.stopPropagation();return aiSaveNotes()}
     if(d.act==='potList'){e.stopPropagation();S.an.o_pot=true;render();setTimeout(()=>{const el=document.getElementById('det-pot');if(el){el.open=true;const y=el.getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:'smooth'})}},120);return}
     if(d.unbonus){e.preventDefault();e.stopPropagation();return unBonus(d.unbonus)}
     if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
