@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
   const KEY = Deno.env.get("ANTHROPIC_API_KEY");
   if (!KEY) return json({ error: "Не задан ключ ИИ (ANTHROPIC_API_KEY) в секретах Supabase" }, 500);
   const URL_ = Deno.env.get("SUPABASE_URL")!;
-  const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const ANON = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY")!;
   const auth = req.headers.get("Authorization") || "";
   if (!auth.startsWith("Bearer ")) return json({ error: "нужно войти" }, 401);
   const h = { apikey: ANON, Authorization: auth };
