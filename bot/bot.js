@@ -49,6 +49,8 @@ async function connectDb(client, login, pass) {
   col('employees', 'emps'); col('clients', 'clients'); col('expenses', 'expenses'); col('periods', 'periods');
   col('payments', 'payments'); col('schedule', 'sched'); col('leads', 'leads'); col('tasks', 'tasks'); col('viewers', 'viewers');
   S.db.doc(BASE + '/config/app').onSnapshot((d) => { S.config = d.exists ? d.data() : null; S.got.config = true; });
+  S.db.doc(BASE + '/config/rules').onSnapshot((d) => { S.rules = d.exists ? d.data() : null; });
+  col('ai', 'ai'); col('bonuses', 'bonuses');
   S.db.doc(STATE).onSnapshot((d) => { BOT = d.exists ? d.data() : {}; onStateChange(); });
   await st.loadAll();
   st.startRealtime();
@@ -206,29 +208,39 @@ async function book(e, o, city, det) {
   });
 }
 
+const X = require('./extra')({ ctx, S, BASE, SITE, log, asUserAsync, book });
+
 async function handleText(chat, who, e, text, isGroup, reply, dm) {
   const t = text.trim(); const key = PKEY(chat, who); const p = pending.get(key);
   if (p && Date.now() - p.at > 20 * 60 * 1000) pending.delete(key);
   const cur = pending.get(key);
   if (!t.startsWith('/')) {
     if (!cur) return;
+    if (await X.onPlain({ t, cur, key, pending, reply })) return;
     if (cur.kind === 'pick') {
       const m = t.match(/^(\d{1,2})\b\s*(.*)$/s); if (!m) return;
-      const o = cur.opts[Number(m[1]) - 1]; if (!o) return reply('Нет такого варианта. Напишите номер из списка.');
-      const det = parseDetails(m[2]);
+      let o = cur.opts[Number(m[1]) - 1]; if (!o) return reply('Нет такого варианта. Напишите номер из списка.');
+      let rest = m[2]; const tm = rest.match(/^\s*(\d{1,2}):(\d{2})\b/);
+      if (tm) {
+        const want = ctx.pad(Number(tm[1])) + ':' + tm[2]; rest = rest.slice(tm[0].length);
+        if (o.last && (want < o.start || want > o.last)) return reply(`В этом окне можно начать с ${o.start} до ${o.last}.`);
+        o = { ...o, start: want };
+      }
+      const det = parseDetails(rest); if (!det.exam && cur.exam) det.exam = cur.exam;
       if (det.name && det.amount) { pending.delete(key); return reply(await book(e, o, cur.city, det)); }
-      pending.set(key, { kind: 'details', o, city: cur.city, at: Date.now() });
+      pending.set(key, { kind: 'details', o, city: cur.city, exam: cur.exam, at: Date.now() });
       return reply(`Держу ${wd(o.date)} ${dd(o.date)} · ${o.start} · ${ctx.empName(o.techId)} + ${ctx.empName(o.teacherId)}.\nНапишите одной строкой: *имя, экзамен, сумма, оплата*\nНапример: _Айгерим TOEFL 210000 50/50_`);
     }
     if (cur.kind === 'details') {
-      const det = parseDetails(t);
-      if (!det.name || !det.amount) return reply('Не хватает имени или суммы. Пример: _Айгерим TOEFL 210000 50/50_');
+      const det = parseDetails(t); if (!det.exam && cur.exam) det.exam = cur.exam;
+      if (!det.name || !det.amount) return reply('Не хватает имени или суммы. Пример: _Айгерим 210000 50/50_');
       pending.delete(key); return reply(await book(e, cur.o, cur.city, det));
     }
     return;
   }
   const [cmd0, ...rest] = t.slice(1).split(/\s+/); const cmd = cmd0.toLowerCase(); const arg = rest.join(' ');
-  if (['помощь', 'help', 'команды', 'start', 'старт'].includes(cmd)) return reply(HELP);
+  if (['помощь', 'help', 'команды', 'start', 'старт', 'меню'].includes(cmd)) return reply(X.HELP);
+  if (cmd !== 'отмена' && await X.handle({ cmd, arg, e, key, pending, reply })) return;
   if (cmd === 'отмена') { pending.delete(key); return reply('Ок, отменил.'); }
   if (['расписание', 'свободно', 'связки', 'бронь'].includes(cmd)) {
     const city = cityFromText(arg) || defaultCity(e);
@@ -322,7 +334,7 @@ async function onStateChange() {
   }
 }
 
-if (require.main !== module) { module.exports = { ctx, S, connectDb, handleText, parseDetails, freeOptions }; } else (async () => {
+if (require.main !== module) { module.exports = { ctx, S, connectDb, handleText, parseDetails, freeOptions, X }; } else (async () => {
   await connectDb();
   await startWa();
   setInterval(() => { if (sock && sock.user) setState({ beat: ctx.nowIso(), status: 'online' }); }, 5 * 60 * 1000);

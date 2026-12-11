@@ -16,7 +16,7 @@ if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22
   sudo apt-get install -y nodejs >/dev/null
 fi
 DIR="$HOME/vanguard"
-if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone https://github.com/Yelzhas2003/vanguard.git "$DIR"; fi
+if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone https://github.com/Yelzhas2003/Vanguard.git "$DIR"; fi
 cd "$DIR/bot"
 npm install --omit=dev --no-audit --no-fund
 if [ ! -f .env ]; then
@@ -26,6 +26,13 @@ if [ ! -f .env ]; then
   read -r -s -p "Пароль бота: " P </dev/tty; echo
   printf 'BOT_LOGIN=%s\nBOT_PASSWORD=%s\nTZ=Asia/Almaty\n' "$L" "$P" > .env
   chmod 600 .env
+fi
+# ключ ИИ для /новый и /вопрос (необязательно; без него бот работает, но без ИИ)
+if ! grep -q '^ANTHROPIC_API_KEY=' .env; then
+  echo
+  echo "Ключ ИИ (Anthropic) для команд /новый и /вопрос. Можно пропустить — нажмите Enter."
+  read -r -s -p "Ключ ИИ: " K </dev/tty; echo
+  if [ -n "$K" ]; then printf 'ANTHROPIC_API_KEY=%s\n' "$K" >> .env; chmod 600 .env; echo "Ключ сохранён только на этом сервере."; fi
 fi
 sudo tee /etc/systemd/system/vanguard-bot.service >/dev/null <<UNIT
 [Unit]
