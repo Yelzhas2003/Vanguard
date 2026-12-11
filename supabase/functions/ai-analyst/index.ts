@@ -34,9 +34,11 @@ const MARKET = `СПРАВКА О РЫНКЕ (Казахстан, декабрь
 
 const SYSTEM = `Ты бизнес- и финансовый аналитик компании Vanguard (Казахстан). Vanguard честно готовит клиентов к экзаменам TOEFL iBT, Duolingo, IELTS, CSCA, GMAT/GRE и сопровождает их в день экзамена (организация, техника, поддержка). Никогда не предлагай ничего, что нарушает правила экзаменов. Города: Астана, Алматы, Шымкент, Бишкек, остальные регионы.
 Тебе дают: итоги CRM по 12 месяцам в тенге (новые клиенты и лиды по экзаменам и городам, выручка, сделки, доля команды, возвраты, бонусы, расходы, чистые), воронку лидов по источникам и причинам отказа, сделки в работе, долг команде, заметки владельца (возможно, остаток денег на счёте) и справку о рынке. Текущий месяц неполный.
+РЕГЛАМЕНТ ВЛАДЕЛЬЦА (доля Vanguard чистыми от суммы сделки): Алматы и Шымкент — 50%, если продал кто-то из команды (продажник) — 40%; Астана — 70%, через продажника — 60%; если клиента полностью ведёт сам Vanguard — может быть до 100%. В данных есть фактическая маржа по каждому городу и по тому, кто продал (cityEconomics12m: revenue — выручка после возвратов, vanguard — чистые Vanguard, marginPct, avgCheck, team — доля команды в тенге, self — сделки, которые продал сам Vanguard, team_sold — сделки, которые продал кто-то из команды, bySeller — маржа по каждому продажнику, marginDistribution — сколько сделок с какой маржой). Чистые и прогноз считай ТОЛЬКО через эту фактическую маржу по городам и через долю продаж «сами / через продажника»; сверяй её с регламентом и укажи, где факт отличается от регламента и почему это важно. Не завышай чистые: чистые = выручка × маржа − расходы − бонусы.
+Если в данных есть marketResearch — это свежие найденные в интернете новости, паблики и спрос с источниками; опирайся на них.
 Задача: максимально помочь бизнесу расти.
 1) Спрос и его динамика по каждому экзамену; сравни с сезонами рынка.
-2) Прогноз на 3 следующих месяца с учётом сезонов из справки.
+2) Прогноз на 3 следующих месяца с учётом сезонов из справки и фактической маржи по городам.
 3) Риск банкротства: если есть остаток на счёте — посчитай, на сколько месяцев хватит при текущих расходах; если нет — оцени по тренду прибыли после расходов.
 4) Кому нужен каждый экзамен (сегменты: докторантура, магистратура, Болашак, стажировки, ЕНТ-конвертация, учёба за рубежом, Китай/CSCA, MBA/GRE/GMAT, иностранные студенты в РК, работа) и как продавать каждому.
 5) Календарь спроса на 6 месяцев вперёд: что происходит и что продвигать.
@@ -53,8 +55,77 @@ const SYSTEM = `Ты бизнес- и финансовый аналитик ко
 "channels":[{"name":"канал","how":"как именно использовать"}] — 4–6,
 "sales":["конкретные шаги для роста продаж"] — 4–6,
 "pricing":"2–3 предложения о ценах с учётом доходов",
+"cities":[{"city":"город","text":"2–3 предложения: маржа факт против регламента, средний чек, что улучшить"}] — по каждому городу, где есть сделки,
 "insights":["до 5 наблюдений по цифрам CRM"],
 "actions":["до 5 главных действий на ближайший месяц"]}`;
+
+const MARKET_SYS = `Ты маркетолог-исследователь компании Vanguard (Казахстан): честная подготовка к экзаменам TOEFL iBT, Duolingo English Test, IELTS, CSCA, GMAT/GRE. Ищи в интернете (web_search) только реальные, проверяемые сведения за последние 6 месяцев, приоритет — официальные сайты (gov.kz, egov.kz, testcenter.kz, bolashak.gov.kz, вузы, ETS, Duolingo, CSC), крупные СМИ Казахстана (tengrinews, kursiv, inform.kz, zakon.kz, kapital.kz, nur.kz, informburo), а также публичные страницы и каналы (Instagram, Telegram, TikTok, YouTube) с аудиторией абитуриентов, магистрантов, докторантов, студентов, стипендиатов.
+Найди: 1) новости, которые влияют на спрос (Болашак, ЕНТ и конвертация сертификатов, магистратура и докторантура, гранты, стипендии Китая и CSCA, признание Duolingo, изменения TOEFL/IELTS, цены экзаменов); 2) признаки спроса на каждый экзамен в Казахстане; 3) паблики, каналы и сообщества, где сидит целевая аудитория и где можно размещать рекламу или делать коллаборации; 4) рекламные площадки и форматы.
+Сделай не больше 6 поисков. Каждый пункт ОБЯЗАТЕЛЬНО со ссылкой url, которую ты реально нашёл в поиске; без ссылки пункт не включай. Ничего не выдумывай.
+Пиши по-русски, коротко. Ответь ТОЛЬКО одним JSON без markdown-обёрток:
+{"summary":"2–3 предложения главного о рынке сейчас",
+"news":[{"title":"заголовок","text":"1–2 предложения: что произошло и как влияет на спрос","date":"когда","source":"издание","url":"ссылка"}] — 4–8,
+"demand":[{"exam":"TOEFL iBT|Duolingo|IELTS|CSCA|GMAT/GRE","text":"кому и зачем нужен сейчас, признаки спроса","url":"ссылка"}],
+"publics":[{"name":"название паблика/канала/сообщества","platform":"Instagram|Telegram|TikTok|YouTube|сайт","audience":"кто там","idea":"что предложить: реклама, коллаборация, полезный пост","url":"ссылка"}] — 4–10,
+"ads":[{"where":"площадка","how":"формат и подача","url":"ссылка"}] — 3–6}`;
+
+const SEARCH_TOOLS = ["web_search_20260318", "web_search_20250305"];
+
+async function marketResearch(KEY: string): Promise<Response> {
+  const today = new Date().toISOString().slice(0, 10);
+  let messages: unknown[] = [{ role: "user", content: "Сегодня " + today + ". Проведи исследование рынка по инструкции и верни JSON." }];
+  const sources = new Map<string, { title: string; url: string; age?: string }>();
+  let text = "", searches = 0, usage: Record<string, number> = {};
+  for (let ti = 0; ti < SEARCH_TOOLS.length; ti++) {
+    text = ""; sources.clear(); searches = 0;
+    let ok = true;
+    for (let turn = 0; turn < 4; turn++) {
+      const ai = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({
+          model: MODEL, max_tokens: 8000, system: MARKET_SYS, messages,
+          tools: [{ type: SEARCH_TOOLS[ti], name: "web_search", max_uses: 6,
+            user_location: { type: "approximate", country: "KZ", city: "Almaty", timezone: "Asia/Almaty" } }],
+        }),
+      });
+      if (!ai.ok) {
+        const t = await ai.text();
+        console.error("market: ai error", ai.status, t.slice(0, 400));
+        if (ai.status === 400 && ti < SEARCH_TOOLS.length - 1 && /web_search|tool/i.test(t)) { ok = false; break; }
+        const hint = /disabled|not enabled|web search/i.test(t) ? " (проверьте, что поиск в интернете включён в консоли Anthropic: Settings → Privacy/Features → Web search)" : "";
+        return json({ error: "ИИ не ответил: " + ai.status + hint + " " + t.slice(0, 200) }, 502);
+      }
+      const out = await ai.json();
+      usage = out.usage || usage;
+      for (const b of out.content || []) {
+        if (b.type === "text") text += b.text || "";
+        if (b.type === "server_tool_use") searches++;
+        if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+          for (const r of b.content) if (r && r.url) sources.set(r.url, { title: r.title || r.url, url: r.url, age: r.page_age });
+        }
+      }
+      if (out.stop_reason === "pause_turn") { messages = [...messages, { role: "assistant", content: out.content }]; continue; }
+      console.log("market: stop", out.stop_reason, "searches", searches, "usage", JSON.stringify(out.usage));
+      break;
+    }
+    if (ok) break;
+  }
+  const market = parseReport(text) as Record<string, unknown> | null;
+  if (!market) {
+    console.error("market: не JSON", text.slice(0, 300), "...", text.slice(-300));
+    return json({ error: "ИИ ответил не по формату, попробуйте ещё раз" }, 502);
+  }
+  // оставляем только ссылки, которые реально пришли из поиска
+  const known = new Set(sources.keys());
+  for (const k of ["news", "demand", "publics", "ads"]) {
+    const arr = market[k];
+    if (Array.isArray(arr)) market[k] = arr.filter((x: { url?: string }) => x && x.url && (known.has(x.url) || [...known].some((u) => u.split("#")[0] === String(x.url).split("#")[0])));
+  }
+  market.sources = [...sources.values()].slice(0, 40);
+  market.searches = searches;
+  return json({ market, model: MODEL, usage });
+}
 
 Deno.serve(async (req) => {
   setCors(req);
@@ -91,10 +162,12 @@ async function handle(req: Request): Promise<Response> {
   const ok = me && (((me.roles as string[]) || []).includes("owner") || me.access === "captain");
   if (!ok) return json({ error: "ИИ-аналитик доступен только тренеру и капитану" }, 403);
 
-  let body: { data?: unknown };
+  let body: { data?: unknown; mode?: string; market?: unknown };
   try { body = await req.json(); } catch { return json({ error: "плохой запрос" }, 400); }
-  const data = JSON.stringify(body.data ?? {});
-  if (data.length > 60000) return json({ error: "слишком много данных" }, 413);
+  if (body.mode === "market") return await marketResearch(KEY);
+  const payload = { ...(body.data as Record<string, unknown> ?? {}), marketResearch: body.market ?? null };
+  const data = JSON.stringify(payload);
+  if (data.length > 90000) return json({ error: "слишком много данных" }, 413);
 
   const ai = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
