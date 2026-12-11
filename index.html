@@ -1165,7 +1165,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:43</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:55</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -3100,12 +3100,16 @@ async function aiRun(){
   if(S.aiBusy||!isOwner())return;S.aiBusy=true;S.aiErr='';render();
   try{const data=aiData();
     const {data:res,error}=await SB.functions.invoke('ai-analyst',{body:{data}});
-    if(error){let m='';try{const j=await error.context.json();m=j&&j.error}catch(e){}throw new Error(m||error.message||'ошибка')}
+    if(error){let m='',st=0;try{st=error.context&&error.context.status||0;const j=await error.context.json();m=j&&j.error}catch(e){}
+      const E=new Error(m||error.message||'ошибка');E.st=st;E.kind=error.name||'';throw E}
     if(!res||!res.report)throw new Error((res&&res.error)||'пустой ответ');
     const me=myEmp();const rep={...res.report,at:nowIso(),by:S.uid||'',byName:me?me.name:'',model:res.model||''};
     await setDoc(BASE+'/ai/report',{report:rep});S.ai={...(S.ai||{}),report:{id:'report',report:rep}};toast('Отчёт обновлён');
-  }catch(e){const m=String((e&&e.message)||e);
-    S.aiErr=/Failed to send|Function not found|404|not found/i.test(m)?'ИИ-аналитик ещё не подключён: функцию ai-analyst нужно выложить в Supabase (см. инструкцию).':/ключ|key/i.test(m)?'Не задан ключ ИИ в секретах Supabase.':'Не удалось составить отчёт: '+m}
+  }catch(e){const m=String((e&&e.message)||e),st=e&&e.st,k=(e&&e.kind)||'';
+    S.aiErr=k==='FunctionsFetchError'||/Failed to send|Failed to fetch/i.test(m)?'Сайт не смог достучаться до функции ai-analyst. Чаще всего причина одна из двух: в настройках функции включено «Verify JWT with legacy secret» (выключите и нажмите Save changes) или последние изменения не выложены (нажмите Deploy updates). Тех. текст: '+m
+      :st===401?'Supabase не пустил запрос (401). Выключите «Verify JWT with legacy secret» в Settings функции и нажмите Save changes. Тех. текст: '+m
+      :st===404?'Функция ai-analyst не найдена (404): проверьте имя и нажмите Deploy. Тех. текст: '+m
+      :'Не удалось составить отчёт'+(st?' ('+st+')':'')+': '+m}
   S.aiBusy=false;render()}
 
 /* ===== АНАЛИТИКА ===== */
