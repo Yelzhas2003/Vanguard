@@ -1243,7 +1243,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 23:40</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 23:45</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -3103,7 +3103,13 @@ const RULES_DEFAULT={v:1,cities:[
     {title:'Наличные',text:'Наличные деньги сразу вносим через терминал и переводим.'}]};
 function rulesData(){const r=S.rules;return r&&Array.isArray(r.cities)?r:RULES_DEFAULT}
 function rulesClone(x){return JSON.parse(JSON.stringify(x))}
-function rulesEmp(n){const k=String(n||'').trim().toLowerCase();if(!k)return null;return liveEmps().find(e=>String(e.name||'').trim().toLowerCase()===k)||liveEmps().find(e=>String(e.name||'').trim().toLowerCase().startsWith(k+' '))||null}
+const RL_TR={а:'a',ә:'a',б:'b',в:'v',г:'g',ғ:'g',д:'d',е:'e',ё:'yo',ж:'zh',з:'z',и:'i',й:'y',к:'k',қ:'k',л:'l',м:'m',н:'n',ң:'n',о:'o',ө:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ұ:'u',ү:'u',ф:'f',х:'h',һ:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',і:'i',ь:'',э:'e',ю:'yu',я:'ya'};
+/* Ключ имени: кириллица и латиница приводятся к одному виду, чтобы «Елжас» находил профиль «Yelzhas» */
+function rulesKey(n){let t=String(n||'').trim().toLowerCase().split(/\s+/)[0]||'';t=t.replace(/[\u0400-\u04ff]/g,ch=>RL_TR[ch]!==undefined?RL_TR[ch]:ch);
+  return t.replace(/[^a-z]/g,'').replace(/^ye/,'e').replace(/yo/g,'o').replace(/yu/g,'u').replace(/ya/g,'a').replace(/kh/g,'h').replace(/q/g,'k').replace(/w/g,'v').replace(/y/g,'i').replace(/(.)\1+/g,'$1')}
+function rulesEmp(n){const k=String(n||'').trim().toLowerCase();if(!k)return null;const L=liveEmps();
+  const hit=L.find(e=>String(e.name||'').trim().toLowerCase()===k)||L.find(e=>String(e.name||'').trim().toLowerCase().startsWith(k+' '));if(hit)return hit;
+  const rk=rulesKey(n);if(rk.length<3)return null;const M=L.filter(e=>rulesKey(e.name)===rk);return M.length===1?M[0]:null}
 function rulesWho(n,size){const e=rulesEmp(n);return e?avatar(e,size||30):`<span class="rl-ini" style="width:${size||30}px;height:${size||30}px">${esc(String(n||'?').trim().charAt(0).toUpperCase()||'?')}</span>`}
 function rulesPie(parts){const R=26,C=2*Math.PI*R;let off=0;const cols=['var(--accent)','#D48A9C','#E8A33B'];
   return `<svg viewBox="0 0 64 64" class="rl-pie">${parts.map((p,i)=>{const l=C*p;const s=`<circle cx="32" cy="32" r="${R}" fill="none" stroke="${cols[i%3]}" stroke-width="12" stroke-dasharray="${(l-1.5).toFixed(1)} ${(C-l+1.5).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 32 32)"/>`;off+=l;return s}).join('')}</svg>`}
