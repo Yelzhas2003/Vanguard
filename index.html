@@ -1069,6 +1069,22 @@ h3{letter-spacing:-.012em}
 .an-sl{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--text2)}.an-sl>div{display:flex;align-items:center;gap:6px}.an-sl i{width:9px;height:9px;border-radius:50%;display:inline-block}.an-sl b{color:var(--text)}.an-sl em{font-style:normal}
 @media (max-width:1200px){.an-tiles{grid-template-columns:repeat(3,1fr)}.an-row3{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.an-top,.an-row2,.an-row3{grid-template-columns:1fr}.an-tiles{grid-template-columns:1fr 1fr}}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:18px 20px!important}
+.ai-head .btn[disabled]{opacity:.6;pointer-events:none}
+.ai-sum p{font-size:15px;line-height:1.55;margin:10px 0 0;color:var(--text)}
+.ai-fcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ai-fcl>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ai-fcl span{font-size:12px;color:var(--muted)}.ai-fcl b{font-size:16px;font-variant-numeric:tabular-nums}.ai-fcl em{font-style:normal;font-size:12px;color:var(--text2)}
+.ai-risk{text-align:center}.ai-gauge{width:min(220px,100%);display:block;margin:8px auto 0}
+.ai-gauge .fg{transition:stroke-dashoffset 1.2s var(--ease-out,ease-out)}
+.ai-gv{font-size:34px;font-weight:700;fill:var(--text)}.ai-gl{font-size:11px;fill:var(--muted)}
+.ai-lv{font-weight:700;font-size:16px;margin-top:2px}
+.ai-tr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.ai-tr:first-of-type{border-top:0}
+.ai-tr>i{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}
+.ai-list{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+@media(max-width:600px){.ai-fcl{gap:6px}.ai-fcl>div{padding:8px 9px}.ai-fcl b{font-size:13px}.ai-fcl em{font-size:11px}.ai-head .btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.ai-gauge .fg{transition:none}}
+
 @media (max-width:560px){.an-hero{font-size:32px}.an-fh .an-spark{display:none}.an-bub{grid-template-columns:repeat(3,1fr);row-gap:14px}.an-rings{width:124px;height:124px}.an-t .v{font-size:20px}.an-er{grid-template-columns:22px 1fr 70px 26px 34px}}
 
 /* мобильная подгонка аналитики: ничего не вылезает за край */
@@ -1140,7 +1156,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 05:30</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:30</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2965,6 +2981,96 @@ function openEmpCard(id){
 }
 function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'2–10':p===2?'11–20':'21–1')+'.'+pad(m)}
 
+/* ===== ИИ-АНАЛИТИК =====
+   Отчёт хранится в vg/main/ai/report. Открытие вкладки бесплатно — показывается последний отчёт.
+   ИИ вызывается только по кнопке «Обновить» (функция Supabase ai-analyst, модель Claude Haiku).
+   Наружу уходят только итоги по месяцам, экзаменам и городам — без имён и телефонов. */
+const AI_EXC={'TOEFL iBT':'#9B1F4D','Duolingo':'#0F766E','IELTS':'#E8A33B','CSCA':'#C2410C','GMAT/GRE':'#D48A9C','Другое':'#B9ADB2'};
+function aiMonths(n){const t=today();let [y,m]=t.split('-').map(Number);const out=[];
+  for(let i=0;i<n;i++){out.unshift({ym:y+'-'+pad(m),label:MONTHS[m-1].slice(0,3)+' '+String(y).slice(2),rng:{start:isoDate(y,m,1),end:isoDate(y,m,new Date(y,m,0).getDate())}});m--;if(m<1){m=12;y--}}
+  return out}
+function aiNextMonths(n){const t=today();let [y,m]=t.split('-').map(Number);const out=[];
+  for(let i=0;i<n;i++){m++;if(m>12){m=1;y++}out.push({ym:y+'-'+pad(m),label:MONTHS[m-1].slice(0,3)+' '+String(y).slice(2)})}return out}
+function aiExamOf(x){const e=x&&x.exam;return EXAMS.includes(e)?e:'Другое'}
+function aiData(){
+  const M=aiMonths(12);const C=liveClients();const Ld=Object.values(S.leads||{}).filter(x=>!x.deleted);
+  const months=M.map(mo=>{const f=fin('all',mo.rng);
+    const nc=C.filter(c=>kzDay(c.createdAt||'')&&kzDay(c.createdAt).slice(0,7)===mo.ym);
+    const byExam={},byCity={};nc.forEach(c=>{const e=aiExamOf(c);byExam[e]=(byExam[e]||0)+1;const ct=CITY_NAME[c.city]||'Другое';byCity[ct]=(byCity[ct]||0)+1});
+    const nl=Ld.filter(l=>String(leadDate(l)).slice(0,7)===mo.ym);const lEx={};nl.forEach(l=>{const e=aiExamOf(l);lEx[e]=(lEx[e]||0)+1});
+    return {month:mo.ym,newClients:nc.length,byExam,byCity,newLeads:nl.length,leadsByExam:lEx,
+      contracts:Math.round(nc.reduce((a,c)=>a+calcClient(c).cost,0)),revenue:Math.round(f.revenue),closedDeals:f.closedN,closedSum:Math.round(f.closedSum),
+      team:Math.round(f.team),refunds:Math.round(f.refund),bonuses:Math.round(f.bonus),expenses:Math.round(f.gexp),netVanguard:Math.round(f.net),netAfterExpenses:Math.round(f.netExp),successPct:f.success}});
+  const cur=fin('all',M[M.length-1].rng);
+  let debt=0;try{debt=teamDebt(ledger()).reduce((a,r)=>a+Math.max(0,r.due),0)}catch(e){}
+  const avg={};const last6=C.filter(c=>kzDay(c.createdAt||'')>=M[6].rng.start);last6.forEach(c=>{const e=aiExamOf(c);(avg[e]=avg[e]||[]).push(calcClient(c).cost)});
+  Object.keys(avg).forEach(k=>{const L=avg[k];avg[k]=Math.round(L.reduce((a,b)=>a+b,0)/L.length)});
+  return {today:today(),currency:'KZT',cities:CITIES.map(c=>c.name),exams:EXAMS,months,
+    now:{dealsInWork:cur.potList.length,inWorkVanguardIfAllPaid:Math.round(cur.potVan),waitingClients:cur.waitN,waitingContracts:Math.round(cur.waitSum),teamOwedNow:Math.round(debt)},
+    avgContractByExam6m:avg,note:'Остатка денег на счёте в данных нет. Текущий месяц неполный.'}}
+function aiRep(){const d=S.ai&&S.ai.report;return d&&d.report&&typeof d.report==='object'?d.report:null}
+function aiWhen(at){try{return new Date(at).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' ·')}catch(e){return ''}}
+function aiRisk(r){r=r||{};const sc=Math.max(0,Math.min(100,Math.round(num(r.score))));const lv=String(r.level||'').toLowerCase();
+  const col=sc>=67?'#C2410C':sc>=34?'#E8A33B':'#0F766E';const R=70,L=Math.PI*R;const off=L*(1-sc/100);
+  return `<div class="card ai-risk"><div class="an-lbl">Риск банкротства ${ii('Оценка ИИ от 0 до 100: насколько велик риск уйти в минус. Учитывает чистую прибыль после расходов по месяцам, её тренд, долг команде и сделки в работе. Остатка денег на счёте CRM не знает.')}</div>
+    <svg viewBox="0 0 180 104" class="ai-gauge"><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="${col}" stroke-opacity=".16" stroke-width="16" stroke-linecap="round"/>
+    <path class="fg" d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${L.toFixed(1)}" data-off="${off.toFixed(1)}"/>
+    <text x="90" y="80" text-anchor="middle" class="ai-gv">${sc}</text><text x="90" y="98" text-anchor="middle" class="ai-gl">из 100</text></svg>
+    <div class="ai-lv" style="color:${col}">${esc(lv?lv[0].toUpperCase()+lv.slice(1):'—')}</div><p class="small" style="margin:6px 0 0">${esc(r.text||'')}</p></div>`}
+function aiTrends(){const M=aiMonths(6);const C=liveClients();const cnt=(rs,re)=>{const o={};C.forEach(c=>{const d=kzDay(c.createdAt||'');if(d&&d>=rs&&d<=re){const e=aiExamOf(c);o[e]=(o[e]||0)+1}});return o};
+  const a=cnt(M[0].rng.start,M[2].rng.end),b=cnt(M[3].rng.start,M[5].rng.end);
+  return EXAMS.map(e=>({e,prev:a[e]||0,now:b[e]||0})).filter(x=>x.prev||x.now).sort((x,y)=>y.now-x.now)}
+function viewAI(){
+  if(!isOwner())return '<div class="card empty"><b>ИИ-аналитик доступен тренеру и капитану</b></div>';
+  const R=aiRep();const busy=S.aiBusy;
+  const btn=`<button class="btn pri" data-act="aiRun" ${busy?'disabled':''}>${busy?'Анализирую…':R?'Обновить':'Составить отчёт'}</button>`;
+  const head=`<div class="card ai-head"><div><div class="an-lbl">ИИ-аналитик ${ii('Отчёт строится только по кнопке «Обновить» — тогда и тратятся деньги за ИИ (меньше 1 ₸ за отчёт). Открывать вкладку можно сколько угодно — показывается последний отчёт. ИИ получает только итоги по месяцам, экзаменам и городам, без имён и телефонов клиентов.')}</div>
+    <div class="small muted">${R?'Отчёт от '+aiWhen(R.at)+(R.byName?' · '+esc(R.byName):'')+' · по данным за 12 месяцев':'Отчёта ещё нет'}</div>${S.aiErr?`<div class="small" style="color:var(--danger);margin-top:6px">${esc(S.aiErr)}</div>`:''}</div>${btn}</div>`;
+  const tr=aiTrends();const dem=((R&&R.demand)||[]);const demTx=e=>{const d=dem.find(x=>x&&x.exam===e);return d?esc(d.text||''):''};
+  const trends=`<div class="card"><div class="an-ch"><div class="an-lbl">Спрос по экзаменам ${ii('Новые клиенты: последние 3 месяца против трёх месяцев до них. Текст — вывод ИИ.')}</div></div>
+    ${tr.length?tr.map(x=>{const d=pctDelta(x.now,x.prev);return `<div class="ai-tr"><i style="background:${AI_EXC[x.e]}"></i><div><b>${esc(x.e)}</b> <span class="muted small">${x.prev} → ${x.now}</span> ${anDelta(d)}${demTx(x.e)?`<div class="small muted">${demTx(x.e)}</div>`:''}</div></div>`}).join(''):'<div class="small muted">Новых клиентов за полгода нет</div>'}</div>`;
+  const charts=`<div class="card an-main"><div class="an-ch"><div><div class="an-lbl">Спрос по месяцам</div><div class="small muted">Новые клиенты по видам экзаменов</div></div></div><div class="cv" style="height:260px"><canvas id="ai-dem"></canvas></div></div>
+    <div class="card an-main"><div class="an-ch"><div><div class="an-lbl">Деньги и прогноз ${ii('Столбики — выручка по месяцам. Линия — чистые Vanguard после бонусов и расходов. Пунктир — прогноз ИИ на 3 месяца вперёд.')}</div><div class="small muted">12 месяцев и прогноз на 3 вперёд</div></div></div><div class="cv" style="height:280px"><canvas id="ai-fc"></canvas></div></div>`;
+  const where=`<div class="card"><div class="an-lbl">Куда уходят деньги · 3 месяца ${ii('Закрытые сделки за последние 3 месяца: возвраты, команда, бонусы, расходы и что остаётся Vanguard.')}</div><div class="cv" style="height:220px;margin-top:10px"><canvas id="ai-where"></canvas></div></div>`;
+  if(!R)return head+`<div class="card empty"><b>Нажмите «Составить отчёт»</b>ИИ изучит спрос на экзамены, динамику денег, даст прогноз на 3 месяца и оценит риск банкротства.</div>`+charts+`<div class="an-row2">${trends}${where}</div>`;
+  const li=(t,L)=>L&&L.length?`<div class="card"><div class="an-lbl">${t}</div><ol class="ai-list">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:'';
+  return head+`<div class="an-top"><div class="card ai-sum"><div class="an-lbl">Главное</div><p>${esc(R.summary||'')}</p>${(R.forecast||[]).length?`<div class="ai-fcl">${R.forecast.map(x=>`<div><span>${esc(x.label||x.month||'')}</span><b>${money(num(x.revenue))}</b><em>чистыми ${money(num(x.net))}</em></div>`).join('')}</div>`:''}</div>${aiRisk(R.risk)}</div>`
+    +charts+`<div class="an-row2">${trends}${where}</div><div class="an-row2">${li('Что заметил ИИ',R.insights)}${li('Что сделать',R.actions)}</div>`
+    +`<div class="tiny muted" style="margin:4px 2px 0">Прогноз — оценка ИИ по прошлым месяцам, не гарантия. Проверяйте важные решения по цифрам в «Аналитике».</div>`}
+function drawAI(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.ai-gauge .fg').forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
+  withChart(()=>{if(S.route!=='analytics'||S.an.mode!=='ai')return;const el=id=>document.getElementById(id);
+    const cs=getComputedStyle(document.documentElement);const acc=cs.getPropertyValue('--accent').trim()||'#9B1F4D';
+    const M=aiMonths(12);const C=liveClients();const R=aiRep();
+    if(el('ai-dem')){const ex=EXAMS.filter(e=>C.some(c=>aiExamOf(c)===e));const o=chartOpts();o.scales.x.stacked=true;o.scales.y.stacked=true;o.scales.y.ticks.callback=v=>v;o.scales.y.ticks.precision=0;
+      S.charts.push(new Chart(el('ai-dem'),{type:'bar',data:{labels:M.map(m=>m.label),datasets:ex.map(e=>({label:e,isCount:true,data:M.map(m=>C.filter(c=>aiExamOf(c)===e&&kzDay(c.createdAt||'').slice(0,7)===m.ym).length),backgroundColor:e==='TOEFL iBT'?acc:AI_EXC[e],borderRadius:4,maxBarThickness:30}))},options:o}))}
+    const F=M.map(m=>fin('all',m.rng));
+    if(el('ai-fc')){const N=aiNextMonths(3);const fc=(R&&R.forecast)||[];const fv=(k)=>N.map((n,i)=>{const x=fc.find(z=>z&&z.month===n.ym)||fc[i];return x?num(x[k]):null});
+      const pad3=a=>a.concat([null,null,null]);const last=F.length-1;
+      const fNet=Array(last).fill(null).concat([F[last].netExp]).concat(fv('net'));const fRev=Array(12).fill(null).concat(fv('revenue'));
+      const ds=[{type:'bar',label:'Выручка',data:pad3(F.map(f=>f.revenue)),backgroundColor:'#D48A9C',borderRadius:{topLeft:8,topRight:8},borderSkipped:'bottom',maxBarThickness:30,order:2},
+        {type:'line',label:'Чистые после расходов',data:pad3(F.map(f=>f.netExp)),borderColor:acc,backgroundColor:acc,borderWidth:3,pointRadius:3,pointBackgroundColor:'#fff',pointBorderColor:acc,tension:.35,order:0}];
+      if(fc.length){ds.push({type:'bar',label:'Прогноз выручки',data:fRev,backgroundColor:'rgba(212,138,156,.35)',borderColor:'#D48A9C',borderWidth:1.5,borderDash:[4,3],borderRadius:{topLeft:8,topRight:8},borderSkipped:'bottom',maxBarThickness:30,order:3});
+        ds.push({type:'line',label:'Прогноз чистых',data:fNet,borderColor:acc,borderDash:[6,5],borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#fff',pointBorderColor:acc,tension:.35,order:1,spanGaps:true})}
+      S.charts.push(new Chart(el('ai-fc'),{data:{labels:M.map(m=>m.label).concat(N.map(n=>n.label)),datasets:ds},options:chartOpts()}))}
+    if(el('ai-where')){const L3=F.slice(-3);const s=k=>L3.reduce((a,f)=>a+Math.max(0,f[k]||0),0);
+      const parts=[['Возвраты',s('refund'),'#C2410C'],['Команде',s('team'),'#D48A9C'],['Бонусы',s('bonus'),'#E8A33B'],['Расходы',s('gexp'),'#B9ADB2'],['Vanguard чистыми',Math.max(0,L3.reduce((a,f)=>a+f.netExp,0)),acc]].filter(x=>x[1]>0);
+      if(!parts.length){el('ai-where').parentNode.innerHTML='<div class="small muted">За 3 месяца закрытых сделок нет</div>';return}
+      S.charts.push(new Chart(el('ai-where'),{type:'doughnut',data:{labels:parts.map(x=>x[0]),datasets:[{data:parts.map(x=>x[1]),backgroundColor:parts.map(x=>x[2]),borderWidth:0,borderRadius:6,spacing:3}]},
+        options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:innerWidth<600?'bottom':'right',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+c.label+': '+money(c.raw)}}}}}))}
+  })}
+async function aiRun(){
+  if(S.aiBusy||!isOwner())return;S.aiBusy=true;S.aiErr='';render();
+  try{const data=aiData();
+    const {data:res,error}=await SB.functions.invoke('ai-analyst',{body:{data}});
+    if(error){let m='';try{const j=await error.context.json();m=j&&j.error}catch(e){}throw new Error(m||error.message||'ошибка')}
+    if(!res||!res.report)throw new Error((res&&res.error)||'пустой ответ');
+    const me=myEmp();const rep={...res.report,at:nowIso(),by:S.uid||'',byName:me?me.name:'',model:res.model||''};
+    await setDoc(BASE+'/ai/report',{report:rep});S.ai={...(S.ai||{}),report:{id:'report',report:rep}};toast('Отчёт обновлён');
+  }catch(e){const m=String((e&&e.message)||e);
+    S.aiErr=/Failed to send|Function not found|404|not found/i.test(m)?'ИИ-аналитик ещё не подключён: функцию ai-analyst нужно выложить в Supabase (см. инструкцию).':/ключ|key/i.test(m)?'Не задан ключ ИИ в секретах Supabase.':'Не удалось составить отчёт: '+m}
+  S.aiBusy=false;render()}
+
 /* ===== АНАЛИТИКА ===== */
 function anRange(){
   const a=S.an;
@@ -3101,13 +3207,14 @@ function viewAnalytics(){
   const a=S.an;const rng=anRange();const s=stats(a.city,rng);
   const keys=allPeriodKeys();
   const tb=`<div class="toolbar">
-    <select class="select" id="an-city"><option value="all">Все города</option>${CITIES.map(c=>`<option value="${c.id}" ${a.city===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
-    <div class="tabs">${[['today','Сегодня'],['decade','10 дней'],['month','Месяц'],['custom','Даты'],['pot','Потенциально']].map(([k,n])=>`<button data-anmode="${k}" class="${a.mode===k?'on':''}">${n}</button>`).join('')}</div>
+    ${a.mode==='ai'?'':`<select class="select" id="an-city"><option value="all">Все города</option>${CITIES.map(c=>`<option value="${c.id}" ${a.city===c.id?'selected':''}>${c.name}</option>`).join('')}</select>`}
+    <div class="tabs">${[['today','Сегодня'],['decade','10 дней'],['month','Месяц'],['custom','Даты'],['pot','Потенциально']].concat(isOwner()?[['ai','ИИ-аналитик']]:[]).map(([k,n])=>`<button data-anmode="${k}" class="${a.mode===k?'on':''}">${n}</button>`).join('')}</div>
     ${a.mode==='decade'?`<select class="select" id="an-period">${keys.map(k=>`<option value="${k}" ${(a.period||currentKey())===k?'selected':''}>${periodLabel(k)}</option>`).join('')}</select>`:''}
     ${a.mode==='month'?`<input type="month" class="input" id="an-month" value="${a.month||today().slice(0,7)}">`:''}
     ${a.mode==='custom'?`<input type="date" class="input" id="an-from" value="${a.from}"><span class="muted">—</span><input type="date" class="input" id="an-to" value="${a.to}">`:''}
   </div>`;
   if(a.mode==='pot')return tb+potView(a.city);
+  if(a.mode==='ai')return tb+viewAI();
   const n=Math.round((new Date(rng.end)-new Date(rng.start))/864e5)+1;
   const pr=a.mode==='month'?(()=>{let [y,m]=rng.start.split('-').map(Number);m--;if(m<1){m=12;y--}return {start:isoDate(y,m,1),end:isoDate(y,m,new Date(y,m,0).getDate())}})()
     :a.mode==='decade'?periodRange(prevPeriod(periodKeyOf(rng.start))):{start:addDays(rng.start,-n),end:addDays(rng.start,-1)};
@@ -3204,6 +3311,7 @@ function chartOpts(horizontal,single){
     scales:horizontal?{x:valAx,y:catAx}:{x:catAx,y:valAx}};
 }
 function drawAnalytics(){
+  if(S.an.mode==='ai')return drawAI();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.an-rings .fg').forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
   withChart(()=>{
     if(S.route!=='analytics'||S.an.mode==='pot')return;
@@ -5049,6 +5157,7 @@ function bindView(r){
     if(d.act==='bonus'){e.stopPropagation();return bonusDialog(d.emp)}
     if(d.act==='bonusAll'){e.stopPropagation();return bonusAllDialog()}
     if(d.act==='revList'){e.stopPropagation();return revListDialog()}
+    if(d.act==='aiRun'){e.stopPropagation();return aiRun()}
     if(d.act==='potList'){e.stopPropagation();S.an.o_pot=true;render();setTimeout(()=>{const el=document.getElementById('det-pot');if(el){el.open=true;const y=el.getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:'smooth'})}},120);return}
     if(d.unbonus){e.preventDefault();e.stopPropagation();return unBonus(d.unbonus)}
     if(d.wst){e.stopPropagation();const [id,st]=d.wst.split('|');return setClientStatus(id,st)}
@@ -5192,7 +5301,7 @@ async function init(){
   SB.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
   const st=makeStore(SB);S.db=st.db;S.uid=session.user.id;S.email=(session.user.email||'').toLowerCase();S.ownerAcc=false;
   const col=(name,key)=>S.db.collection(BASE+'/'+name).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]={id:d.id,...d.data()});S[key]=o;S.got[key]=true;S.fresh[key]=true;schedule();afterData()});
-  col('employees','emps');col('clients','clients');col('expenses','expenses');col('periods','periods');col('payments','payments');col('viewers','viewers');col('schedule','sched');col('leads','leads');col('tasks','tasks');col('log','log');col('bot','bot');col('bonuses','bonuses');
+  col('employees','emps');col('clients','clients');col('expenses','expenses');col('periods','periods');col('payments','payments');col('viewers','viewers');col('schedule','sched');col('leads','leads');col('tasks','tasks');col('log','log');col('bot','bot');col('bonuses','bonuses');col('ai','ai');
   S.db.doc(BASE+'/config/app').onSnapshot(d=>{S.config=d.exists?d.data():null;S.got.config=true;S.fresh.config=true;schedule();afterData()});
   try{await st.loadAll()}catch(e){
     if(e&&e.code==='invalid_argument'){await SB.auth.signOut();return}
