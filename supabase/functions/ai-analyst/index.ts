@@ -3,7 +3,8 @@
 // Ключ ИИ хранится только в секретах Supabase: ANTHROPIC_API_KEY. В коде и на сайте его нет.
 // Пускает только вошедшего тренера или капитана.
 
-const MODEL = Deno.env.get("AI_MODEL") || "claude-haiku-5-5"; // самая дешёвая модель
+const MODEL = Deno.env.get("AI_MODEL") || "claude-haiku-5-5"; // дешёвая модель: поиск по рынку
+const REPORT_MODEL = Deno.env.get("AI_REPORT_MODEL") || "claude-sonnet-5-5"; // умнее для отчёта (≈20–40 ₸); если недоступна — Haiku
 // Заголовки для браузера: пропускаем любые заголовки, которые просит сайт (новые версии supabase-js добавляют свои)
 let CORS: Record<string, string> = {};
 const setCors = (req: Request) => {
@@ -61,7 +62,7 @@ const SYSTEM = `Ты бизнес- и финансовый аналитик ко
 
 const MARKET_SYS = `Ты маркетолог-исследователь компании Vanguard (Казахстан): честная подготовка к экзаменам TOEFL iBT, Duolingo English Test, IELTS, CSCA, GMAT/GRE. Ищи в интернете (web_search) только реальные, проверяемые сведения за последние 6 месяцев, приоритет — официальные сайты (gov.kz, egov.kz, testcenter.kz, bolashak.gov.kz, вузы, ETS, Duolingo, CSC), крупные СМИ Казахстана (tengrinews, kursiv, inform.kz, zakon.kz, kapital.kz, nur.kz, informburo), а также публичные страницы и каналы (Instagram, Telegram, TikTok, YouTube) с аудиторией абитуриентов, магистрантов, докторантов, студентов, стипендиатов.
 Найди: 1) новости, которые влияют на спрос (Болашак, ЕНТ и конвертация сертификатов, магистратура и докторантура, гранты, стипендии Китая и CSCA, признание Duolingo, изменения TOEFL/IELTS, цены экзаменов); 2) признаки спроса на каждый экзамен в Казахстане; 3) паблики, каналы и сообщества, где сидит целевая аудитория и где можно размещать рекламу или делать коллаборации; 4) рекламные площадки и форматы.
-Сделай не больше 6 поисков. Каждый пункт ОБЯЗАТЕЛЬНО со ссылкой url, которую ты реально нашёл в поиске; без ссылки пункт не включай. Ничего не выдумывай.
+Сделай не больше 8 поисков; ищи по-русски и по-английски, с упоминанием Казахстана. Каждый пункт ОБЯЗАТЕЛЬНО со ссылкой url, которую ты реально нашёл в поиске; без ссылки пункт не включай. Ничего не выдумывай.
 Пиши по-русски, коротко. Ответь ТОЛЬКО одним JSON без markdown-обёрток:
 {"summary":"2–3 предложения главного о рынке сейчас",
 "news":[{"title":"заголовок","text":"1–2 предложения: что произошло и как влияет на спрос","date":"когда","source":"издание","url":"ссылка"}] — 4–8,
@@ -77,10 +78,14 @@ async function askAI(KEY: string, body: Record<string, unknown>): Promise<Respon
     headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify(b),
   });
-  const r = await send({ ...body, output_config: { effort: "low" } });
+  let r = await send({ ...body, output_config: { effort: "low" } });
   if (r.status === 400) {
     const t = await r.clone().text();
-    if (/output_config|effort/i.test(t)) { console.log("askAI: без effort"); return await send(body); }
+    if (/output_config|effort/i.test(t)) { console.log("askAI: без effort"); r = await send(body); }
+  }
+  if ((r.status === 404 || r.status === 400) && body.model !== MODEL) {
+    const t = await r.clone().text();
+    if (/model/i.test(t)) { console.log("askAI: модель", body.model, "недоступна, беру", MODEL); return await askAI(KEY, { ...body, model: MODEL }); }
   }
   return r;
 }
@@ -98,13 +103,12 @@ async function marketResearch(KEY: string): Promise<Response> {
     for (let turn = 0; turn < 4; turn++) {
       const ai = await askAI(KEY, {
         model: MODEL, max_tokens: 20000, system: MARKET_SYS, messages,
-        tools: [{ type: SEARCH_TOOLS[ti], name: "web_search", max_uses: 6,
-          user_location: { type: "approximate", country: "KZ", city: "Almaty", timezone: "Asia/Almaty" } }],
+        tools: [{ type: SEARCH_TOOLS[ti], name: "web_search", max_uses: 8 }],
       });
       if (!ai.ok) {
         const t = await ai.text();
         console.error("market: ai error", ai.status, t.slice(0, 400));
-        if (ai.status === 400 && ti < SEARCH_TOOLS.length - 1 && /web_search|tool/i.test(t)) { ok = false; break; }
+        if (ai.status === 400 && ti < SEARCH_TOOLS.length - 1 && /web_search_2026|unknown tool|tool type|not supported for this model/i.test(t)) { ok = false; break; }
         const hint = /disabled|not enabled|web search/i.test(t) ? " (проверьте, что поиск в интернете включён в консоли Anthropic: Settings → Privacy/Features → Web search)" : "";
         return json({ error: "ИИ не ответил: " + ai.status + hint + " " + t.slice(0, 200) }, 502);
       }
@@ -182,7 +186,7 @@ async function handle(req: Request): Promise<Response> {
   if (data.length > 90000) return json({ error: "слишком много данных" }, 413);
 
   const ai = await askAI(KEY, {
-    model: MODEL,
+    model: REPORT_MODEL,
     max_tokens: 24000,
     system: SYSTEM,
     messages: [{ role: "user", content: MARKET + "\n\nДАННЫЕ CRM (JSON):\n" + data }],
@@ -203,7 +207,7 @@ async function handle(req: Request): Promise<Response> {
     console.error("ai-analyst: не JSON, начало:", text.slice(0, 300), "хвост:", text.slice(-300));
     return json({ error: "ИИ ответил не по формату, попробуйте ещё раз" }, 502);
   }
-  return json({ report, model: MODEL, usage: out.usage });
+  return json({ report, model: out.model || REPORT_MODEL, usage: out.usage });
 }
 
 // Достаём JSON из ответа ИИ: убираем ```json, лишние запятые перед } и ]

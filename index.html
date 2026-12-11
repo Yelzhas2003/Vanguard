@@ -1202,7 +1202,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 22:35</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 23:14</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -3100,8 +3100,8 @@ function viewAI(){
   const head=`<div class="ai-hero"><div class="ai-hero-t"><div class="ai-eyebrow">ИИ-аналитик ${ii('Отчёт и исследование рынка строятся только по кнопкам — тогда и тратятся деньги за ИИ. Открывать вкладку можно сколько угодно бесплатно. ИИ получает только итоги по месяцам, экзаменам и городам, без имён и телефонов клиентов.')}</div>
       <div class="ai-meta">${R?'Отчёт от <b>'+aiWhen(R.at)+'</b>':'Отчёта ещё нет'} · ${MK?'рынок от <b>'+aiWhen(MK.at)+'</b>':'рынок ещё не изучен'}</div>
       ${S.aiErr?`<div class="ai-err">${esc(S.aiErr)}</div>`:''}</div>
-    <div class="ai-btns"><button class="btn pri" data-act="aiRun" ${busy||mbusy?'disabled':''}>${busy?'Анализирую…':R?'Обновить отчёт':'Составить отчёт'}<span class="ai-cost">≈1–2 ₸</span></button>
-      <button class="btn" data-act="aiMarket" ${busy||mbusy?'disabled':''}>${mbusy?'Ищу в интернете…':'Изучить рынок и новости'}<span class="ai-cost">≈20–40 ₸</span></button></div></div>`;
+    <div class="ai-btns"><button class="btn pri" data-act="aiRun" ${busy||mbusy?'disabled':''}>${busy?'Анализирую…':R?'Обновить отчёт':'Составить отчёт'}<span class="ai-cost">≈20–40 ₸</span></button>
+      <button class="btn" data-act="aiMarket" ${busy||mbusy?'disabled':''}>${mbusy?'Ищу в интернете…':'Изучить рынок и новости'}<span class="ai-cost">≈40–60 ₸</span></button></div></div>`;
   const tabs=`<div class="tabs ai-tabs">${AI_TABS.map(([k,n])=>`<button data-aitab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</div>`;
   let body='';
   if(tab==='over')body=aiOver(R);else if(tab==='cities')body=aiCitiesView(R);else if(tab==='market')body=aiMarketView(R,MK);else body=aiSalesView(R,MK);
