@@ -1165,7 +1165,7 @@ h3{letter-spacing:-.012em}
   <aside class="side" id="side">
     <div class="logo"><i class="lg"><img src="assets/logo-v.png" alt="V"></i><div style="letter-spacing:.14em;font-weight:600">VANGUARD<small style="letter-spacing:0">CRM · подготовка к экзаменам</small></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 21:55</div>
+    <div class="tiny muted ver" style="margin-top:auto;padding:16px 10px 0">Версия 11.12 · 22:16</div>
   </aside>
   <div class="main">
     <header class="top">
@@ -2994,6 +2994,8 @@ function shortPeriod(k){const [y,m,p]=k.split('-').map(Number);return (p===1?'2�
    Отчёт хранится в vg/main/ai/report. Открытие вкладки бесплатно — показывается последний отчёт.
    ИИ вызывается только по кнопке «Обновить» (функция Supabase ai-analyst, модель Claude Haiku).
    Наружу уходят только итоги по месяцам, экзаменам и городам — без имён и телефонов. */
+/* Адрес функции в Supabase (slug). Название в панели — ai-analyst, адрес — hyper-action. */
+const AI_FN='hyper-action';
 const AI_EXC={'TOEFL iBT':'#9B1F4D','Duolingo':'#0F766E','IELTS':'#E8A33B','CSCA':'#C2410C','GMAT/GRE':'#D48A9C','Другое':'#B9ADB2'};
 function aiMonths(n){const t=today();let [y,m]=t.split('-').map(Number);const out=[];
   for(let i=0;i<n;i++){out.unshift({ym:y+'-'+pad(m),label:MONTHS[m-1].slice(0,3)+' '+String(y).slice(2),rng:{start:isoDate(y,m,1),end:isoDate(y,m,new Date(y,m,0).getDate())}});m--;if(m<1){m=12;y--}}
@@ -3099,7 +3101,7 @@ async function aiSaveNotes(){if(!isOwner())return;const c=$('#ai-cash'),t=$('#ai
 async function aiRun(){
   if(S.aiBusy||!isOwner())return;S.aiBusy=true;S.aiErr='';render();
   try{const data=aiData();
-    const {data:res,error}=await SB.functions.invoke('ai-analyst',{body:{data}});
+    const {data:res,error}=await SB.functions.invoke(AI_FN,{body:{data}});
     if(error){let m='',st=0;try{st=error.context&&error.context.status||0;const j=await error.context.json();m=j&&j.error}catch(e){}
       const E=new Error(m||error.message||'ошибка');E.st=st;E.kind=error.name||'';throw E}
     if(!res||!res.report)throw new Error((res&&res.error)||'пустой ответ');

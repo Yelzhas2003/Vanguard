@@ -14,6 +14,7 @@ CRM команды Vanguard: подготовка клиентов к экзам
 - Коллекции: `clients`, `employees`, `payments` (документ на период: `payments/{periodKey}.byEmp[empId] = [{amount, date, at, by, cid?, mig?, rest?}]`), `periods`, `bonuses`, `tasks`, `leads`, `schedule`, `expenses`, `viewers`, `log`.
 - `bot/` — WhatsApp-бот: Node.js, работает на сервере. Логику сайта он берёт из `index.html` через `bot/sitelogic.js`, поэтому функции расчёта (`money`, `calcClient` и др.) должны работать без браузера: никаких обращений к `window` или DOM на верхнем уровне.
 - `sw.js` — service worker.
+- ИИ-аналитик: Supabase Edge Function, в панели называется `ai-analyst`, но её адрес (slug) — `hyper-action` (константа `AI_FN` в `index.html`). Код — `supabase/functions/ai-analyst/index.ts`, выкладывать в функцию со slug `hyper-action`, verify_jwt = false (функция сама проверяет тренера/капитана). Ключ ИИ — секрет `ANTHROPIC_API_KEY`, его вводит только владелец.
 
 ## Главные правила
 
